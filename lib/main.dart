@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart' hide Text;
 import 'langue.dart';
+import 'accueil.dart';
 import 'sections.dart';
 
 const bleu = Color(0xFF0B4DFF), vert = Color(0xFF12B76A), violet = Color(0xFF8B4DFF);
@@ -126,35 +127,7 @@ class _AppliState extends State<Appli> {
     )));
   }
 
-  Widget accueil() => ListView(padding: const EdgeInsets.all(14), children: [
-    entree(0, Container(
-      height: 190,
-      margin: const EdgeInsets.all(6),
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(32),
-        gradient: const LinearGradient(colors: [Color(0xFF0636C9), Color(0xFF2F8CFF)]),
-        boxShadow: const [BoxShadow(color: Color(0x660B4DFF), blurRadius: 24, offset: Offset(0, 12))]),
-      child: Row(children: [
-        const Expanded(child: Text('Bienvenue sur\nFUN-SPACE !\nJoue • Partage',
-          style: TextStyle(color: Colors.white, fontSize: 23, height: 1.4, fontWeight: FontWeight.w900))),
-        Flottant(pic('🚀', 115)),
-      ]),
-    )),
-    entree(1, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Expanded(child: bloc('💬', 'Questions', 'Pose et réponds', const Color(0xFF1677FF),
-        () => ouvrir(const Questions()))),
-      Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
-    ]))),
-    entree(2, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Expanded(child: bloc('🏆', 'Défis', 'Ose !', const Color(0xFFFF6B35),
-        () => ouvrir(const Defis()))),
-      Expanded(child: bloc('🎮', 'Morpion', 'Joue à deux', violet, () => ouvrir(const Morpion()))),
-    ]))),
-    entree(3, bloc('👥', 'Communauté', 'Partage, réagis, participe !', violet, () => setState(() => page = 3))),
-    const Padding(padding: EdgeInsets.fromLTRB(8, 18, 8, 8),
-      child: Text('Activité récente 🔥', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900))),
-    for (final p in posts.take(2)) entree(4, carte(p)),
-  ]);
+  Widget accueil() => HomeHD((i) => setState(() => page = i), ouvrir);
 
   Widget fil() => ListView(padding: const EdgeInsets.all(12), children: [
     Wrap(spacing: 8, children: [
@@ -189,7 +162,7 @@ class _AppliState extends State<Appli> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(centerTitle: true, backgroundColor: Colors.white,
+    appBar: page == 0 ? null : AppBar(centerTitle: true, backgroundColor: Colors.white,
       actions: const [BoutonLangue()],
       title: const Text('★ FUN-SPACE', style: TextStyle(color: bleu, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic))),
     body: IndexedStack(index: page, children: [accueil(), const Roue(), const SizedBox(), fil(), Profil()]),
