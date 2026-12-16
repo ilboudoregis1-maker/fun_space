@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'langue.dart';
 export 'langue.dart';
+export 'donnees.dart';
 
 TextStyle st(double s, [Color c = Colors.white]) =>
     TextStyle(fontSize: s, color: c, fontWeight: FontWeight.w800);
@@ -27,22 +28,6 @@ Widget entete() => Padding(
           child: Text('☄️ FUN-SPACE', style: st(24))),
       const Icon(Icons.notifications, color: nuit),
     ]));
-
-class Post {
-  final String auteur, texte;
-  int likes;
-  bool aime = false;
-  final List<String> com = [];
-  Post(this.auteur, this.texte, this.likes);
-}
-
-final pseudo = ValueNotifier<String>('Régis_Officiel');
-final posts = ValueNotifier<List<Post>>([
-  Post('Moussa_22', 'Quel est ton plat préféré ?', 245),
-  Post('Cool_Gamer', 'Un bon fou rire entre amis, c’est la vie ! 😄❤️', 250),
-]);
-void publier(String s) =>
-    posts.value = [Post(pseudo.value, s, 0), ...posts.value];
 
 Future<void> saisir(BuildContext context, String label, void Function(String) ok) async {
   var s = '';

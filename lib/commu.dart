@@ -44,14 +44,11 @@ class _C extends State<PageCommu> {
         for (final c in p.com) Text('↳ $c'),
         Row(children: [
           TextButton.icon(
-              onPressed: () => setState(() {
-                    p.aime = !p.aime;
-                    p.likes += p.aime ? 1 : -1;
-                  }),
+              onPressed: () => aimer(p),
               icon: Icon(p.aime ? Icons.favorite : Icons.favorite_border, color: Colors.red),
               label: Text('${p.likes}')),
           TextButton.icon(
-              onPressed: () => saisir(context, t('Commenter', 'Comment'), (s) => setState(() => p.com.add(s))),
+              onPressed: () => saisir(context, t('Commenter', 'Comment'), (s) => commenter(p, s)),
               icon: const Icon(Icons.chat_bubble_outline),
               label: Text('${p.com.length}')),
         ]),

@@ -13,6 +13,9 @@ jobs:
           cache: true
       - run: flutter create . --project-name fun_space --platforms android
       - run: |
+          flutter pub add supabase_flutter:^2.18.0
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+      - run: |
           mkdir -p img
           for N in Rocket Speech_balloon Fire Game_die Video_game Busts_in_silhouette Trophy; do
             n=${N,,}; d=${N//_/%20}

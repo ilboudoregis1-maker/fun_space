@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+const adresse = 'https://ryxgvllnstcgcmqtyjev.supabase.co';
+const cle = 'sb_publishable_c40YYKEoAdZY9njIWNbdOg_ON9qRkLr';
+SupabaseClient get base => Supabase.instance.client;
+final messager = GlobalKey<ScaffoldMessengerState>();
+
+class Post {
+  final int id;
+  final String auteur, texte;
+  int likes;
+  bool aime = false;
+  final List<String> com;
+  Post(this.id, this.auteur, this.texte, this.likes, this.com);
+}
+
+final pseudo = ValueNotifier<String>('Régis_Officiel');
+final posts = ValueNotifier<List<Post>>([]);
+String couper(String s, int n) => s.length > n ? s.substring(0, n) : s;
+
+Future<void> essayer(Future<void> Function() action) async {
+  try {
+    await action();
+  } catch (e) {
+    messager.currentState?.showSnackBar(SnackBar(content: Text('Erreur : $e')));
+  }
+}
+
+Future<void> recharger() => essayer(() async {
+      final r = await base.from('posts').select('*, commentaires(texte)').order('created_at', ascending: false).limit(50);
+      final aimes = posts.value.where((p) => p.aime).map((p) => p.id).toSet();
+      posts.value = [
+        for (final m in r)
+          Post(m['id'], m['auteur'], m['texte'], m['likes'], [for (final c in m['commentaires']) c['texte'] as String])
+            ..aime = aimes.contains(m['id'])
+      ];
+    });
+
+Future<void> publier(String s) => essayer(() async {
+      await base.from('posts').insert({'auteur': couper(pseudo.value, 30), 'texte': couper(s, 500)});
+      await recharger();
+    });
+
+Future<void> commenter(Post p, String s) => essayer(() async {
+      await base.from('commentaires').insert({'post_id': p.id, 'texte': couper(s, 300)});
+      await recharger();
+    });
+
+Future<void> aimer(Post p) => essayer(() async {
+      if (p.aime) return;
+      p.aime = true;
+      await base.rpc('aimer', params: {'pid': p.id});
+      await recharger();
+    });

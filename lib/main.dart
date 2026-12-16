@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
 import 'accueil.dart';
 import 'roue.dart';
 import 'commu.dart';
 import 'profil.dart';
 
-void main() => runApp(MaterialApp(
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Supabase.initialize(url: adresse, publishableKey: cle);
+  recharger();
+  runApp(MaterialApp(
+    scaffoldMessengerKey: messager,
     debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: bleu, primary: bleu), scaffoldBackgroundColor: const Color(0xFFF3F6FF)),
     home: const Racine()));
+}
 
 class Racine extends StatefulWidget {
   const Racine({super.key});
@@ -18,7 +25,10 @@ class Racine extends StatefulWidget {
 
 class _S extends State<Racine> {
   int i = 0;
-  void aller(int n) => setState(() => i = n);
+  void aller(int n) {
+    setState(() => i = n);
+    if (n == 0 || n == 3) recharger();
+  }
   Widget item(int k, IconData ic, String nom) => Expanded(
       child: InkWell(
           onTap: () => aller(k),
