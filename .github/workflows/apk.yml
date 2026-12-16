@@ -13,6 +13,13 @@ jobs:
           cache: true
       - run: flutter create . --project-name fun_space --platforms android
       - run: |
+          mkdir -p img
+          for N in Rocket Speech_balloon Fire Game_die Video_game Busts_in_silhouette Trophy; do
+            n=${N,,}; d=${N//_/%20}
+            curl -fsSL -o img/$n.png "https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/$d/3D/${n}_3d.png" || echo "image absente : $n"
+          done
+          sed -i 's|^flutter:$|flutter:\n  assets:\n    - img/|' pubspec.yaml
+      - run: |
           RES=android/app/src/main/res
           mkdir -p $RES/mipmap-anydpi-v26 $RES/drawable ~/.android
           cp icon/ic_launcher.xml $RES/mipmap-anydpi-v26/

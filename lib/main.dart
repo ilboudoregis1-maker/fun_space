@@ -23,25 +23,45 @@ void main() => runApp(MaterialApp(
   home: const Appli(),
 ));
 
-Widget bloc(String emoji, String titre, String texte, Color c, VoidCallback action) => Padding(
-  padding: const EdgeInsets.all(6),
-  child: Material(
-    color: c,
-    elevation: 6,
-    shadowColor: c,
-    borderRadius: BorderRadius.circular(24),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(24),
+Widget pic(String e, double t) {
+  const noms = {'🚀': 'rocket', '💬': 'speech_balloon', '🔥': 'fire', '🎲': 'game_die', '🎮': 'video_game', '👥': 'busts_in_silhouette', '🏆': 'trophy'};
+  return Image.asset('img/${noms[e]}.png', width: t, height: t,
+    errorBuilder: (_, __, ___) => Text(e, style: TextStyle(fontSize: t * .75)));
+}
+
+Widget auteur(String nom) => Row(children: [
+  Container(width: 42, height: 42, alignment: Alignment.center,
+    decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [bleu, violet])),
+    child: Text(nom[0], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 18))),
+  const SizedBox(width: 10),
+  Text(nom, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+]);
+
+Widget bloc(String emoji, String titre, String texte, Color c, VoidCallback action) => TweenAnimationBuilder<double>(
+  tween: Tween(begin: .85, end: 1),
+  duration: const Duration(milliseconds: 600),
+  curve: Curves.easeOutBack,
+  builder: (_, t, child) => Transform.scale(scale: t, child: child),
+  child: Container(
+    margin: const EdgeInsets.all(6),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color.lerp(c, Colors.white, .3)!, c, Color.lerp(c, Colors.black, .15)!]),
+      border: Border.all(color: Colors.white.withAlpha(120), width: 1.5),
+      boxShadow: [BoxShadow(color: c.withAlpha(90), blurRadius: 18, offset: const Offset(0, 10))]),
+    child: Material(type: MaterialType.transparency, child: InkWell(
+      borderRadius: BorderRadius.circular(28),
       onTap: action,
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(emoji, style: const TextStyle(fontSize: 38)),
-          Text(titre, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+      child: Padding(padding: const EdgeInsets.all(18), child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(alignment: Alignment.centerRight, child: pic(emoji, 76)),
+          Text(titre, style: const TextStyle(color: Colors.white, fontSize: 22, height: 1.15, fontWeight: FontWeight.w900)),
+          const SizedBox(height: 4),
           Text(texte, style: const TextStyle(color: Colors.white)),
-        ]),
-      ),
-    ),
+        ])),
+    )),
   ),
 );
 
@@ -82,7 +102,7 @@ class _AppliState extends State<Appli> {
     return Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(14), child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(p.auteur, style: const TextStyle(fontWeight: FontWeight.bold)),
+        auteur(p.auteur),
         const SizedBox(height: 6),
         Text(p.texte),
         if (p.votes != null)
@@ -104,23 +124,21 @@ class _AppliState extends State<Appli> {
   }
 
   Widget accueil() => ListView(padding: const EdgeInsets.all(12), children: [
-    bloc('🚀', 'Bienvenue sur FUN-SPACE !', 'Joue • Échange • Partage', bleu, () => setState(() => page = 1)),
+    bloc('🚀', 'Bienvenue sur\nFUN-SPACE !', 'Joue • Échange • Partage', bleu, () => setState(() => page = 1)),
     IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: bloc('💬', 'Questions', 'Pose et réponds', const Color(0xFF1677FF),
         () => ouvrir(const Cartes('Questions', ['Ton super-pouvoir préféré ?', 'Ton plat préféré ?', 'Ton plus grand fou rire ?'])))),
-      Expanded(child: bloc('🔥', 'Défis', 'Ose !', const Color(0xFFFF6B35),
-        () => ouvrir(const Cartes('Défis', ['Imite un animal', 'Fais un compliment', 'Chante 10 secondes'])))),
+      Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
     ])),
     IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
+      Expanded(child: bloc('🏆', 'Défis', 'Ose !', const Color(0xFFFF6B35),
+        () => ouvrir(const Cartes('Défis', ['Imite un animal', 'Fais un compliment', 'Chante 10 secondes'])))),
       Expanded(child: bloc('🎮', 'Morpion', 'Joue à deux', violet, () => ouvrir(const Morpion()))),
     ])),
-    Card(color: Colors.white, child: ListTile(
-      leading: const Icon(Icons.groups, color: violet),
-      title: const Text('Communauté'),
-      trailing: const Icon(Icons.arrow_forward),
-      onTap: () => setState(() => page = 3),
-    )),
+    bloc('👥', 'Communauté', 'Partage, réagis, participe !', violet, () => setState(() => page = 3)),
+    const Padding(padding: EdgeInsets.fromLTRB(8, 18, 8, 8),
+      child: Text('Activité récente 🔥', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900))),
+    for (final p in posts.take(2)) carte(p),
   ]);
 
   Widget fil() => ListView(padding: const EdgeInsets.all(12), children: [
@@ -132,12 +150,26 @@ class _AppliState extends State<Appli> {
       if (filtre == 'Tous' || p.votes != null) carte(p),
   ]);
 
-  Widget profil() => ListView(padding: const EdgeInsets.all(24), children: [
-    const CircleAvatar(radius: 55, child: Text('😎', style: TextStyle(fontSize: 55))),
-    const SizedBox(height: 12),
-    const Text('Mon profil', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-    ListTile(leading: const Icon(Icons.article), title: const Text('Mes publications'), trailing: Text('${posts.where((p) => p.auteur == 'Moi').length}')),
-    ListTile(leading: const Icon(Icons.favorite), title: const Text('Mes j’aime'), trailing: Text('${posts.where((p) => p.aime).length}')),
+  Widget profil() => ListView(padding: const EdgeInsets.all(16), children: [
+    Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(32),
+        gradient: const LinearGradient(colors: [bleu, violet])),
+      child: Column(children: [
+        const CircleAvatar(radius: 52, backgroundColor: Colors.white, child: Text('😎', style: TextStyle(fontSize: 56))),
+        const SizedBox(height: 10),
+        const Text('Mon profil', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 14),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          for (final (n, l) in [
+            (posts.where((p) => p.auteur == 'Moi').length, 'Posts'),
+            (posts.where((p) => p.aime).length, 'J’aime'),
+            (posts.where((p) => p.choix != null).length, 'Votes'),
+          ])
+            Text('$n\n$l', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+        ]),
+      ]),
+    ),
   ]);
 
   @override
