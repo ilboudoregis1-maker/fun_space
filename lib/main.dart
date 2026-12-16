@@ -1,5 +1,7 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'langue.dart';
+import 'sections.dart';
 
 const bleu = Color(0xFF0B4DFF), vert = Color(0xFF12B76A), violet = Color(0xFF8B4DFF);
 
@@ -82,7 +84,7 @@ class _AppliState extends State<Appli> {
     showDialog(context: context, builder: (d) => AlertDialog(
       title: const Text('Publier'),
       content: TextField(autofocus: true, onChanged: (v) => texte = v,
-        decoration: const InputDecoration(hintText: 'Finis par ? pour un sondage')),
+        decoration: InputDecoration(hintText: tr('Finis par ? pour un sondage'))),
       actions: [FilledButton(onPressed: () {
         final t = texte.trim();
         if (t.isNotEmpty) {
@@ -119,6 +121,7 @@ class _AppliState extends State<Appli> {
           icon: Icon(p.aime ? Icons.favorite : Icons.favorite_border, color: Colors.red),
           label: Text('${p.likes}'),
         )),
+        TextButton.icon(onPressed: () => ouvrir(Discussion(p.texte)), icon: const Icon(Icons.chat_bubble_outline), label: Text('${fils[p.texte]?.length ?? 0} commentaires')),
       ],
     )));
   }
@@ -139,12 +142,12 @@ class _AppliState extends State<Appli> {
     )),
     entree(1, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: bloc('💬', 'Questions', 'Pose et réponds', const Color(0xFF1677FF),
-        () => ouvrir(const Cartes('Questions', ['Ton super-pouvoir préféré ?', 'Ton plat préféré ?', 'Ton plus grand fou rire ?'])))),
+        () => ouvrir(const Questions()))),
       Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
     ]))),
     entree(2, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: bloc('🏆', 'Défis', 'Ose !', const Color(0xFFFF6B35),
-        () => ouvrir(const Cartes('Défis', ['Imite un animal', 'Fais un compliment', 'Chante 10 secondes'])))),
+        () => ouvrir(const Defis()))),
       Expanded(child: bloc('🎮', 'Morpion', 'Joue à deux', violet, () => ouvrir(const Morpion()))),
     ]))),
     entree(3, bloc('👥', 'Communauté', 'Partage, réagis, participe !', violet, () => setState(() => page = 3))),
@@ -187,8 +190,9 @@ class _AppliState extends State<Appli> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(centerTitle: true, backgroundColor: Colors.white,
+      actions: const [BoutonLangue()],
       title: const Text('★ FUN-SPACE', style: TextStyle(color: bleu, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic))),
-    body: IndexedStack(index: page, children: [accueil(), const Roue(), const SizedBox(), fil(), profil()]),
+    body: IndexedStack(index: page, children: [accueil(), const Roue(), const SizedBox(), fil(), Profil()]),
     bottomNavigationBar: barre(page, (i) => i == 2 ? publier() : setState(() => page = i)),
   );
 }
@@ -241,7 +245,7 @@ class _RoueState extends State<Roue> {
         key: ValueKey('$resultat$tourne'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: bleu)),
     ))),
     TextField(
-      decoration: InputDecoration(hintText: 'Mes choix, séparés par des virgules', filled: true, fillColor: Colors.white,
+      decoration: InputDecoration(hintText: tr('Mes choix, séparés par des virgules'), filled: true, fillColor: Colors.white,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(20))),
       onSubmitted: (v) {
         final o = v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
@@ -265,13 +269,13 @@ class Secteurs extends CustomPainter {
       canvas.save();
       canvas.rotate((i + .5) * a);
       final t = TextPainter(textDirection: TextDirection.ltr,
-        text: TextSpan(text: options[i], style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)))..layout(maxWidth: 90);
+        text: TextSpan(text: tr(options[i]), style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)))..layout(maxWidth: 90);
       t.paint(canvas, Offset(-t.width / 2, -r * .75));
       canvas.restore();
     }
   }
   @override
-  bool shouldRepaint(Secteurs old) => old.options != options;
+  bool shouldRepaint(Secteurs old) => true;
 }
 
 class Cartes extends StatefulWidget {
