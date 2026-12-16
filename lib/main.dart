@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
+import 'barre.dart';
 import 'accueil.dart';
 import 'roue.dart';
 import 'commu.dart';
@@ -48,21 +49,8 @@ class _S extends State<Racine> {
       animation: Listenable.merge([langue, posts, pseudo]),
       builder: (context, _) => Scaffold(
           body: SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(aller), PageRoue(), const SizedBox(), PageCommu(), PageProfil()]))),
-          bottomNavigationBar: SafeArea(
-              child: Container(
-                  margin: const EdgeInsets.all(10),
-                  padding: const EdgeInsets.all(8),
-                  decoration: blanc(),
-                  child: Row(children: [
-                    item(0, Icons.home, t('Accueil', 'Home')),
-                    item(1, Icons.sports_esports, t('Jouer', 'Play')),
-                    GestureDetector(
-                        onTap: () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
-                              publier(s);
-                              aller(3);
-                            }),
-                        child: Container(width: 54, height: 54, decoration: neon(bleu), child: const Icon(Icons.add, color: Colors.white, size: 32))),
-                    item(3, Icons.groups, t('Communauté', 'Community')),
-                    item(4, Icons.person, t('Profil', 'Profile')),
-                  ])))));
+          bottomNavigationBar: Barre(i, aller, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
+                publier(s);
+                aller(3);
+              }))));
 }
