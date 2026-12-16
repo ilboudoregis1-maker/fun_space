@@ -1,24 +1,42 @@
 import 'package:flutter/material.dart';
+import 'langue.dart';
 import 'accueil.dart';
-import 'sections.dart';
 
-void main() => runApp(const FunSpace());
+void main() => runApp(MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: bleu),
+        scaffoldBackgroundColor: const Color(0xFFF5F7FF)),
+    home: const Racine()));
 
-class FunSpace extends StatelessWidget {
-  const FunSpace({super.key});
+class Racine extends StatefulWidget {
+  const Racine({super.key});
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'FUN-SPACE',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: Neon.fond,
-        colorScheme: ColorScheme.fromSeed(
-            seedColor: Neon.violet, brightness: Brightness.dark),
-      ),
-      home: const Accueil(),
-    );
-  }
+  State<Racine> createState() => _RacineState();
+}
+
+class _RacineState extends State<Racine> {
+  int i = 0;
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+      valueListenable: langue,
+      builder: (c, v, _) {
+        final noms = [t('Accueil', 'Home'), t('Jouer', 'Play'), t('Créer', 'Create'), t('Communauté', 'Community'), t('Profil', 'Profile')];
+        const icones = [Icons.home, Icons.sports_esports, Icons.add_circle, Icons.groups, Icons.person];
+        return Scaffold(
+            body: i == 0
+                ? PageAccueil()
+                : Center(child: Text('${noms[i]} : ${t('bientôt', 'soon')}')),
+            bottomNavigationBar: BottomNavigationBar(
+                type: BottomNavigationBarType.fixed,
+                currentIndex: i,
+                selectedItemColor: bleu,
+                onTap: (n) => setState(() => i = n),
+                items: [
+                  for (var k = 0; k < 5; k++)
+                    BottomNavigationBarItem(
+                        icon: Icon(icones[k], size: k == 2 ? 40 : 26),
+                        label: noms[k])
+                ]));
+      });
 }
