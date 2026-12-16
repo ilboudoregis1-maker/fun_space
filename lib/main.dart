@@ -8,88 +8,111 @@ final posts = <(String, int)>[('Bienvenue sur FUN-SPACE ! 🎉', 3)];
 final sondages = <(String, List<int>)>[('Pizza ce soir ?', [4, 2])];
 
 void main() => runApp(MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(useMaterial3: true)
-          .copyWith(scaffoldBackgroundColor: const Color(0xFF1B1140)),
-      home: const Accueil(),
-    ));
+  debugShowCheckedModeBanner: false,
+  theme: ThemeData(brightness: Brightness.dark, colorSchemeSeed: const Color(0xFF00E5FF)),
+  home: const Accueil(),
+));
 
-class Accueil extends StatelessWidget {
-  const Accueil({super.key});
+class Espace extends StatefulWidget {
+  final Widget child;
+  const Espace({required this.child, super.key});
   @override
-  Widget build(BuildContext context) {
-    final menu = <(String, String, Color, Widget)>[
-      ('🎮', 'Jeux', Colors.purple, const Morpion()),
-      ('❓', 'Questions', Colors.blue, const Cartes('Questions', Colors.blue, [
-        'Quel est ton plus beau souvenir ?',
-        'Quel super-pouvoir choisirais-tu ?',
-        'Quelle chanson te fait toujours danser ?',
-        'Ton plus grand fou rire ?',
-        'Où partirais-tu demain ?',
-      ])),
-      ('🔥', 'Défis', Colors.deepOrange, const Cartes('Défis', Colors.deepOrange, [
-        'Imite un animal pendant 10 secondes',
-        'Envoie un compliment à un ami',
-        'Fais 10 sauts sur place',
-        'Parle en chantant pendant une minute',
-        'Raconte ta meilleure blague',
-      ], defi: true)),
-      ('🎲', 'Tirage', Colors.teal, const Tirage()),
-      ('📊', 'Sondages', Colors.pink, const Sondages()),
-      ('💬', 'Communauté', Colors.indigo, const Communaute()),
-    ];
-    return Scaffold(
-      appBar: AppBar(title: const Text('FUN-SPACE 🎉')),
-      body: GridView.count(
-        crossAxisCount: 2,
-        padding: const EdgeInsets.all(16),
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        children: [
-          for (final (i, m) in menu.indexed)
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: Duration(milliseconds: 400 + i * 150),
-              curve: Curves.easeOutBack,
-              builder: (_, t, child) => Transform.scale(scale: t, child: child),
-              child: Material(
-                color: m.$3,
-                borderRadius: BorderRadius.circular(28),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(28),
-                  onTap: () => Navigator.push(
-                      context, MaterialPageRoute(builder: (_) => m.$4)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(m.$1, style: const TextStyle(fontSize: 52)),
-                      Text(m.$2, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  State<Espace> createState() => _EspaceState();
 }
 
-Widget page(String titre, Color c, Widget corps, [int fete = 0]) => Scaffold(
-      appBar: AppBar(title: Text(titre), backgroundColor: c),
-      body: Stack(fit: StackFit.expand, children: [
-        Padding(padding: const EdgeInsets.all(20), child: corps),
-        if (fete > 0)
-          IgnorePointer(
-            child: TweenAnimationBuilder<double>(
-              key: ValueKey(fete),
-              tween: Tween(begin: 0, end: 1),
-              duration: const Duration(seconds: 2),
-              builder: (_, t, __) => CustomPaint(painter: Confettis(t, fete)),
-            ),
-          ),
-      ]),
-    );
+class _EspaceState extends State<Espace> with SingleTickerProviderStateMixin {
+  late final anim = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
+  @override
+  void dispose() {
+    anim.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(gradient: LinearGradient(
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+      colors: [Color(0xFF070B24), Color(0xFF24105C), Color(0xFF05324A)])),
+    child: CustomPaint(painter: Etoiles(anim), child: widget.child),
+  );
+}
+
+class Etoiles extends CustomPainter {
+  final Animation<double> a;
+  Etoiles(this.a) : super(repaint: a);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final r = Random(7);
+    for (var i = 0; i < 80; i++) {
+      final x = r.nextDouble() * s.width;
+      final y = (r.nextDouble() + a.value) % 1 * s.height;
+      canvas.drawCircle(Offset(x, y), r.nextDouble() * 1.8, Paint()..color = Colors.white60);
+    }
+  }
+  @override
+  bool shouldRepaint(Etoiles old) => false;
+}
+
+class Accueil extends StatefulWidget {
+  const Accueil({super.key});
+  @override
+  State<Accueil> createState() => _AccueilState();
+}
+
+class _AccueilState extends State<Accueil> {
+  Widget tuile(IconData icone, String nom, Color c, Widget ecran) => Container(
+    height: 150,
+    margin: const EdgeInsets.only(bottom: 16),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(28),
+      border: Border.all(color: c, width: 1.5),
+      gradient: LinearGradient(colors: [c.withAlpha(130), c.withAlpha(20)]),
+      boxShadow: [BoxShadow(color: c.withAlpha(60), blurRadius: 22)]),
+    child: Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(28),
+        onTap: () async {
+          await Navigator.push(context, MaterialPageRoute(builder: (_) => ecran));
+          setState(() {});
+        },
+        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+          Icon(icone, size: 56),
+          Text(nom, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) => Espace(child: Scaffold(
+    backgroundColor: Colors.transparent,
+    body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
+      const Text('FUN-SPACE', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Color(0xFF00E5FF))),
+      Text('Ton score : $score'),
+      const SizedBox(height: 20),
+      tuile(Icons.casino, 'Tirage', const Color(0xFF00E5FF), const Tirage()),
+      tuile(Icons.sports_esports, 'Jeux', const Color(0xFFB44CFF), const Morpion()),
+      tuile(Icons.local_fire_department, 'Défis', const Color(0xFFFF6B35), const Cartes('Défis', Color(0xFF8A2E0F), ['Imite un animal', 'Fais un compliment', 'Raconte une blague'], defi: true)),
+      tuile(Icons.quiz, 'Questions', const Color(0xFF3D8BFF), const Cartes('Questions', Color(0xFF163A75), ['Ton plus beau souvenir ?', 'Quel super-pouvoir ?', 'Ton plus grand fou rire ?'])),
+      tuile(Icons.poll, 'Sondages', const Color(0xFFFF4FD8), const Sondages()),
+      tuile(Icons.forum, 'Communauté', const Color(0xFF38E8A0), const Communaute()),
+    ])),
+  ));
+}
+
+Widget page(String titre, Color c, Widget corps, [int fete = 0]) => Espace(child: Scaffold(
+  backgroundColor: Colors.transparent,
+  appBar: AppBar(title: Text(titre), backgroundColor: Colors.transparent),
+  body: Stack(fit: StackFit.expand, children: [
+    Padding(padding: const EdgeInsets.all(20), child: corps),
+    if (fete > 0) IgnorePointer(child: TweenAnimationBuilder<double>(
+      key: ValueKey(fete),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(seconds: 2),
+      builder: (_, t, __) => CustomPaint(painter: Confettis(t, fete)),
+    )),
+  ]),
+));
 
 class Confettis extends CustomPainter {
   final double t;
