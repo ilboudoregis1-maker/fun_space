@@ -30,7 +30,7 @@ String tr(String s) {
   if (mots[s] != null) return mots[s]!;
   return s.replaceAll('Au tour de', 'Turn:').replaceAll('gagne !', 'wins!').replaceAll('réponses', 'answers')
     .replaceAll('commentaires', 'comments').replaceAll('Niveau', 'Level')
-    .replaceAllMapped(m.RegExp(r'🎉 (.+) !'), (x) => '🎉 ${mots[x[1]] ?? x[1]}!');
+    .replaceAllMapped(RegExp(r'🎉 (.+) !'), (x) => '🎉 ${mots[x[1]] ?? x[1]}!');
 }
 
 class Text extends m.StatelessWidget {
