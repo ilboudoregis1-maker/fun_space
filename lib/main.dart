@@ -56,7 +56,7 @@ Widget bloc(String emoji, String titre, String texte, Color c, VoidCallback acti
       child: Padding(padding: const EdgeInsets.all(18), child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(alignment: Alignment.centerRight, child: pic(emoji, 76)),
+          Align(alignment: Alignment.centerRight, child: Flottant(pic(emoji, 76))),
           Text(titre, style: const TextStyle(color: Colors.white, fontSize: 22, height: 1.15, fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text(texte, style: const TextStyle(color: Colors.white)),
@@ -110,7 +110,7 @@ class _AppliState extends State<Appli> {
             InkWell(
               onTap: p.choix != null ? null : () => setState(() { p.choix = i; p.votes![i]++; }),
               child: Padding(padding: const EdgeInsets.only(top: 8), child: Stack(alignment: Alignment.center, children: [
-                LinearProgressIndicator(value: total == 0 ? 0 : p.votes![i] / total, minHeight: 36, borderRadius: BorderRadius.circular(10)),
+                jauge(total == 0 ? 0 : p.votes![i] / total, p.choix == i),
                 Text('$nom  ${total == 0 ? 0 : (p.votes![i] * 100 / total).round()} %', style: const TextStyle(fontWeight: FontWeight.bold)),
               ])),
             ),
@@ -123,22 +123,34 @@ class _AppliState extends State<Appli> {
     )));
   }
 
-  Widget accueil() => ListView(padding: const EdgeInsets.all(12), children: [
-    bloc('🚀', 'Bienvenue sur\nFUN-SPACE !', 'Joue • Échange • Partage', bleu, () => setState(() => page = 1)),
-    IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+  Widget accueil() => ListView(padding: const EdgeInsets.all(14), children: [
+    entree(0, Container(
+      height: 190,
+      margin: const EdgeInsets.all(6),
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(32),
+        gradient: const LinearGradient(colors: [Color(0xFF0636C9), Color(0xFF2F8CFF)]),
+        boxShadow: const [BoxShadow(color: Color(0x660B4DFF), blurRadius: 24, offset: Offset(0, 12))]),
+      child: Row(children: [
+        const Expanded(child: Text('Bienvenue sur\nFUN-SPACE !\nJoue • Partage',
+          style: TextStyle(color: Colors.white, fontSize: 23, height: 1.4, fontWeight: FontWeight.w900))),
+        Flottant(pic('🚀', 115)),
+      ]),
+    )),
+    entree(1, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: bloc('💬', 'Questions', 'Pose et réponds', const Color(0xFF1677FF),
         () => ouvrir(const Cartes('Questions', ['Ton super-pouvoir préféré ?', 'Ton plat préféré ?', 'Ton plus grand fou rire ?'])))),
       Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
-    ])),
-    IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    ]))),
+    entree(2, IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Expanded(child: bloc('🏆', 'Défis', 'Ose !', const Color(0xFFFF6B35),
         () => ouvrir(const Cartes('Défis', ['Imite un animal', 'Fais un compliment', 'Chante 10 secondes'])))),
       Expanded(child: bloc('🎮', 'Morpion', 'Joue à deux', violet, () => ouvrir(const Morpion()))),
-    ])),
-    bloc('👥', 'Communauté', 'Partage, réagis, participe !', violet, () => setState(() => page = 3)),
+    ]))),
+    entree(3, bloc('👥', 'Communauté', 'Partage, réagis, participe !', violet, () => setState(() => page = 3))),
     const Padding(padding: EdgeInsets.fromLTRB(8, 18, 8, 8),
       child: Text('Activité récente 🔥', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900))),
-    for (final p in posts.take(2)) carte(p),
+    for (final p in posts.take(2)) entree(4, carte(p)),
   ]);
 
   Widget fil() => ListView(padding: const EdgeInsets.all(12), children: [
@@ -177,18 +189,7 @@ class _AppliState extends State<Appli> {
     appBar: AppBar(centerTitle: true, backgroundColor: Colors.white,
       title: const Text('★ FUN-SPACE', style: TextStyle(color: bleu, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic))),
     body: IndexedStack(index: page, children: [accueil(), const Roue(), const SizedBox(), fil(), profil()]),
-    bottomNavigationBar: NavigationBar(
-      backgroundColor: Colors.white,
-      selectedIndex: page,
-      onDestinationSelected: (i) => i == 2 ? publier() : setState(() => page = i),
-      destinations: const [
-        NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
-        NavigationDestination(icon: Icon(Icons.sports_esports), label: 'Jouer'),
-        NavigationDestination(icon: Icon(Icons.add_circle, size: 44, color: bleu), label: ''),
-        NavigationDestination(icon: Icon(Icons.groups), label: 'Communauté'),
-        NavigationDestination(icon: Icon(Icons.person), label: 'Profil'),
-      ],
-    ),
+    bottomNavigationBar: barre(page, (i) => i == 2 ? publier() : setState(() => page = i)),
   );
 }
 
@@ -211,22 +212,37 @@ class _RoueState extends State<Roue> {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
-    const Text('Roue du hasard 🎯', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
-    const Icon(Icons.arrow_drop_down, size: 48, color: bleu),
-    Center(child: AnimatedRotation(
-      turns: tours,
-      duration: const Duration(seconds: 4),
-      curve: Curves.easeOutCubic,
-      onEnd: () => setState(() {
-        tourne = false;
-        resultat = options[(((1 - tours % 1) % 1) * options.length).floor()];
-      }),
-      child: CustomPaint(size: const Size(290, 290), painter: Secteurs(options)),
-    )),
-    Text(resultat.isEmpty ? ' ' : '🎉 $resultat !', textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-    FilledButton(onPressed: lancer, child: const Text('Lancer la roue 🎉')),
+    const Text('Roue du hasard 🎯', textAlign: TextAlign.center, style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),
+    const SizedBox(height: 16),
+    Center(child: SizedBox(width: 310, height: 310, child: Stack(alignment: Alignment.center, children: [
+      Container(
+        padding: const EdgeInsets.all(10),
+        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x668B4DFF), blurRadius: 30, spreadRadius: 4)]),
+        child: AnimatedRotation(
+          turns: tours,
+          duration: const Duration(seconds: 4),
+          curve: Curves.easeOutQuart,
+          onEnd: () => setState(() {
+            tourne = false;
+            resultat = options[(((1 - tours % 1) % 1) * options.length).floor()];
+          }),
+          child: CustomPaint(size: const Size(290, 290), painter: Secteurs(options)),
+        ),
+      ),
+      FloatingActionButton.large(heroTag: null, shape: const CircleBorder(), backgroundColor: bleu,
+        onPressed: lancer, child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 50)),
+      const Positioned(top: -18, child: Icon(Icons.arrow_drop_down, size: 64, color: Color(0xFF0A1F6B))),
+    ]))),
+    SizedBox(height: 70, child: Center(child: AnimatedSwitcher(
+      duration: const Duration(milliseconds: 600),
+      transitionBuilder: (w, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: w),
+      child: Text(resultat.isEmpty ? (tourne ? 'Ça tourne…' : 'À toi de jouer !') : '🎉 $resultat !',
+        key: ValueKey('$resultat$tourne'), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: bleu)),
+    ))),
     TextField(
-      decoration: const InputDecoration(hintText: 'Mes choix, séparés par des virgules'),
+      decoration: InputDecoration(hintText: 'Mes choix, séparés par des virgules', filled: true, fillColor: Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20))),
       onSubmitted: (v) {
         final o = v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
         if (o.length > 1 && !tourne) setState(() { options = o; resultat = ''; });
@@ -240,19 +256,19 @@ class Secteurs extends CustomPainter {
   Secteurs(this.options);
   @override
   void paint(Canvas canvas, Size s) {
+    const couleurs = [Color(0xFFFF3D8B), Color(0xFF8B4DFF), Color(0xFF1677FF), Color(0xFF12B76A), Color(0xFFFF8A1F), Color(0xFFFFC414)];
     final a = 2 * pi / options.length, r = s.width / 2;
     canvas.translate(r, r);
     for (var i = 0; i < options.length; i++) {
       canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: r), -pi / 2 + i * a, a, true,
-        Paint()..color = Colors.primaries[(i * 3) % Colors.primaries.length]);
+        Paint()..color = couleurs[i % couleurs.length]);
       canvas.save();
-      canvas.rotate((i + 0.5) * a);
+      canvas.rotate((i + .5) * a);
       final t = TextPainter(textDirection: TextDirection.ltr,
-        text: TextSpan(text: options[i], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))..layout(maxWidth: 80);
-      t.paint(canvas, Offset(-t.width / 2, -r * 0.72));
+        text: TextSpan(text: options[i], style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900)))..layout(maxWidth: 90);
+      t.paint(canvas, Offset(-t.width / 2, -r * .75));
       canvas.restore();
     }
-    canvas.drawCircle(Offset.zero, 24, Paint()..color = Colors.white);
   }
   @override
   bool shouldRepaint(Secteurs old) => old.options != options;
@@ -269,11 +285,26 @@ class Cartes extends StatefulWidget {
 class _CartesState extends State<Cartes> {
   int i = 0;
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.titre)),
-    body: Center(child: bloc('✨', widget.textes[i], 'Touche pour la suivante', bleu,
-      () => setState(() => i = (i + 1) % widget.textes.length))),
-  );
+  Widget build(BuildContext context) => fond(widget.titre, Padding(padding: const EdgeInsets.all(24), child: Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        transitionBuilder: (w, a) => ScaleTransition(scale: a, child: RotationTransition(turns: Tween(begin: .9, end: 1.0).animate(a), child: w)),
+        child: Container(
+          key: ValueKey(i), height: 300, width: double.infinity, alignment: Alignment.center,
+          padding: const EdgeInsets.all(28),
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(36)),
+          child: Text(widget.textes[i], textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: bleu)),
+        ),
+      ),
+      const SizedBox(height: 28),
+      FilledButton.icon(
+        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: bleu, minimumSize: const Size.fromHeight(58)),
+        onPressed: () => setState(() => i = (i + 1) % widget.textes.length),
+        icon: const Icon(Icons.arrow_forward_rounded), label: const Text('Suivant')),
+    ],
+  )));
 }
 
 class Morpion extends StatefulWidget {
@@ -289,22 +320,84 @@ class _MorpionState extends State<Morpion> {
     .any((l) => l.every((k) => c[k] == x));
   @override
   Widget build(BuildContext context) {
-    final fin = gagne('❌') ? '❌ gagne !' : gagne('⭕') ? '⭕ gagne !' : !c.contains('') ? 'Égalité' : null;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Morpion')),
-      body: Column(children: [
-        Text(fin ?? 'Au tour de $j', style: const TextStyle(fontSize: 26)),
-        GridView.count(shrinkWrap: true, crossAxisCount: 3, padding: const EdgeInsets.all(20), children: [
-          for (var i = 0; i < 9; i++)
-            GestureDetector(
-              onTap: () {
-                if (fin == null && c[i] == '') setState(() { c[i] = j; j = j == '❌' ? '⭕' : '❌'; });
-              },
-              child: Card(color: Colors.white, child: Center(child: Text(c[i], style: const TextStyle(fontSize: 40)))),
-            ),
-        ]),
-        FilledButton(onPressed: () => setState(() => c = List.filled(9, '')), child: const Text('Rejouer')),
+    final fin = gagne('❌') ? '❌ gagne ! 🎉' : gagne('⭕') ? '⭕ gagne ! 🎉' : !c.contains('') ? 'Égalité' : null;
+    return fond('Morpion', Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+      Text(fin ?? 'Au tour de $j', style: const TextStyle(fontSize: 30, color: Colors.white, fontWeight: FontWeight.w900)),
+      GridView.count(shrinkWrap: true, crossAxisCount: 3, mainAxisSpacing: 12, crossAxisSpacing: 12, padding: const EdgeInsets.all(24), children: [
+        for (var i = 0; i < 9; i++)
+          GestureDetector(
+            onTap: () {
+              if (fin == null && c[i] == '') setState(() { c[i] = j; j = j == '❌' ? '⭕' : '❌'; });
+            },
+            child: Container(alignment: Alignment.center,
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
+              child: AnimatedScale(scale: c[i] == '' ? 0 : 1, duration: const Duration(milliseconds: 350), curve: Curves.elasticOut,
+                child: Text(c[i], style: const TextStyle(fontSize: 46)))),
+          ),
       ]),
-    );
+      FilledButton(onPressed: () => setState(() => c = List.filled(9, '')), child: const Text('Rejouer')),
+    ]));
   }
 }
+
+Widget fond(String titre, Widget corps) => Container(
+  decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [bleu, violet])),
+  child: Scaffold(backgroundColor: Colors.transparent,
+    appBar: AppBar(title: Text(titre), backgroundColor: Colors.transparent, foregroundColor: Colors.white),
+    body: corps),
+);
+
+Widget entree(int i, Widget w) => TweenAnimationBuilder<double>(
+  tween: Tween(begin: 0, end: 1),
+  duration: Duration(milliseconds: 450 + i * 160),
+  curve: Curves.easeOutCubic,
+  builder: (_, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, 60 * (1 - t)), child: child)),
+  child: w,
+);
+
+class Flottant extends StatefulWidget {
+  final Widget child;
+  const Flottant(this.child, {super.key});
+  @override
+  State<Flottant> createState() => _FlottantState();
+}
+
+class _FlottantState extends State<Flottant> with SingleTickerProviderStateMixin {
+  late final a = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+  @override
+  void dispose() {
+    a.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: a, child: widget.child,
+    builder: (_, child) => Transform.translate(offset: Offset(0, -10 * Curves.easeInOut.transform(a.value)), child: child));
+}
+
+Widget jauge(double v, bool choisi) => TweenAnimationBuilder<double>(
+  tween: Tween(begin: 0, end: v),
+  duration: const Duration(milliseconds: 700),
+  curve: Curves.easeOutCubic,
+  builder: (_, t, __) => LinearProgressIndicator(value: t, minHeight: 46, borderRadius: BorderRadius.circular(16),
+    color: choisi ? const Color(0xFF8FB4FF) : const Color(0xFFCBDBFF), backgroundColor: const Color(0xFFEEF3FF)),
+);
+
+Widget barre(int page, ValueChanged<int> aller) => Container(
+  decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    boxShadow: [BoxShadow(color: Color(0x220B4DFF), blurRadius: 20)]),
+  child: SafeArea(child: SizedBox(height: 74, child: Row(children: [
+    for (final (i, (icone, nom)) in const [
+      (Icons.home_rounded, 'Accueil'), (Icons.casino_rounded, 'Roue'), (Icons.add_rounded, 'Publier'),
+      (Icons.forum_rounded, 'Communauté'), (Icons.person_rounded, 'Profil'),
+    ].indexed)
+      Expanded(child: InkResponse(onTap: () => aller(i), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          width: i == 2 ? 52 : (page == i ? 52 : 36), height: i == 2 ? 44 : 34,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(18),
+            color: i == 2 ? bleu : page == i ? const Color(0xFFE3EBFF) : Colors.transparent),
+          child: Icon(icone, size: 28, color: i == 2 ? Colors.white : page == i ? bleu : Colors.blueGrey)),
+        Text(nom, maxLines: 1, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: page == i ? bleu : Colors.blueGrey)),
+      ]))),
+  ]))),
+);
