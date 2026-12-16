@@ -29,7 +29,7 @@ Widget entete() => Padding(
       ShaderMask(
           shaderCallback: (r) => const LinearGradient(colors: [nuit, bleu, violet]).createShader(r),
           child: Text('☄️ FUN-SPACE', style: st(24))),
-      Builder(builder: (c) => IconButton(icon: const Icon(Icons.notifications, color: nuit), onPressed: () { recharger(); ouvrir(c, () => t('Nouveautés', 'What’s new'), () => fil(posts.value.take(20))); })),
+      Builder(builder: (c) => IconButton(icon: const Icon(Icons.notifications, color: nuit), onPressed: () {})),
     ]));
 
 Future<void> saisir(BuildContext context, String label, void Function(String) ok) async {
