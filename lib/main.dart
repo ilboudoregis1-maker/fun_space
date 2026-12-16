@@ -1,234 +1,247 @@
-import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
-final hasard = Random();
-int score = 0;
-final posts = <(String, int)>[('Bienvenue sur FUN-SPACE ! 🎉', 3)];
-final sondages = <(String, List<int>)>[('Pizza ce soir ?', [4, 2])];
+const bleu = Color(0xFF0B4DFF), vert = Color(0xFF12B76A), violet = Color(0xFF8B4DFF);
+
+class Post {
+  final String auteur, texte;
+  int likes;
+  bool aime = false;
+  int? choix;
+  final List<int>? votes;
+  Post(this.auteur, this.texte, this.likes, [this.votes]);
+}
+
+final posts = <Post>[
+  Post('Amina_Fun', 'Plutôt été ou hiver ? (Oui = été)', 120, [7, 5]),
+  Post('Cool_Gamer', 'Un bon fou rire entre amis, c’est la vie ! 😄', 250),
+];
 
 void main() => runApp(MaterialApp(
   debugShowCheckedModeBanner: false,
-  theme: ThemeData(brightness: Brightness.dark, colorSchemeSeed: const Color(0xFF00E5FF)),
-  home: const Accueil(),
+  theme: ThemeData(colorSchemeSeed: bleu, scaffoldBackgroundColor: const Color(0xFFF6F8FF)),
+  home: const Appli(),
 ));
 
-class Espace extends StatefulWidget {
-  final Widget child;
-  const Espace({required this.child, super.key});
-  @override
-  State<Espace> createState() => _EspaceState();
-}
-
-class _EspaceState extends State<Espace> with SingleTickerProviderStateMixin {
-  late final anim = AnimationController(vsync: this, duration: const Duration(seconds: 12))..repeat();
-  @override
-  void dispose() {
-    anim.dispose();
-    super.dispose();
-  }
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(gradient: LinearGradient(
-      begin: Alignment.topLeft, end: Alignment.bottomRight,
-      colors: [Color(0xFF070B24), Color(0xFF24105C), Color(0xFF05324A)])),
-    child: CustomPaint(painter: Etoiles(anim), child: widget.child),
-  );
-}
-
-class Etoiles extends CustomPainter {
-  final Animation<double> a;
-  Etoiles(this.a) : super(repaint: a);
-  @override
-  void paint(Canvas canvas, Size s) {
-    final r = Random(7);
-    for (var i = 0; i < 80; i++) {
-      final x = r.nextDouble() * s.width;
-      final y = (r.nextDouble() + a.value) % 1 * s.height;
-      canvas.drawCircle(Offset(x, y), r.nextDouble() * 1.8, Paint()..color = Colors.white60);
-    }
-  }
-  @override
-  bool shouldRepaint(Etoiles old) => false;
-}
-
-class Accueil extends StatefulWidget {
-  const Accueil({super.key});
-  @override
-  State<Accueil> createState() => _AccueilState();
-}
-
-class _AccueilState extends State<Accueil> {
-  Widget tuile(IconData icone, String nom, Color c, Widget ecran) => Container(
-    height: 150,
-    margin: const EdgeInsets.only(bottom: 16),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(28),
-      border: Border.all(color: c, width: 1.5),
-      gradient: LinearGradient(colors: [c.withAlpha(130), c.withAlpha(20)]),
-      boxShadow: [BoxShadow(color: c.withAlpha(60), blurRadius: 22)]),
-    child: Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(28),
-        onTap: () async {
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => ecran));
-          setState(() {});
-        },
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-          Icon(icone, size: 56),
-          Text(nom, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900)),
+Widget bloc(String emoji, String titre, String texte, Color c, VoidCallback action) => Padding(
+  padding: const EdgeInsets.all(6),
+  child: Material(
+    color: c,
+    elevation: 6,
+    shadowColor: c,
+    borderRadius: BorderRadius.circular(24),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(24),
+      onTap: action,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(emoji, style: const TextStyle(fontSize: 38)),
+          Text(titre, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
+          Text(texte, style: const TextStyle(color: Colors.white)),
         ]),
       ),
     ),
-  );
+  ),
+);
 
+class Appli extends StatefulWidget {
+  const Appli({super.key});
   @override
-  Widget build(BuildContext context) => Espace(child: Scaffold(
-    backgroundColor: Colors.transparent,
-    body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
-      const Text('FUN-SPACE', style: TextStyle(fontSize: 44, fontWeight: FontWeight.w900, color: Color(0xFF00E5FF))),
-      Text('Ton score : $score'),
-      const SizedBox(height: 20),
-      tuile(Icons.casino, 'Tirage', const Color(0xFF00E5FF), const Tirage()),
-      tuile(Icons.sports_esports, 'Jeux', const Color(0xFFB44CFF), const Morpion()),
-      tuile(Icons.local_fire_department, 'Défis', const Color(0xFFFF6B35), const Cartes('Défis', Color(0xFF8A2E0F), ['Imite un animal', 'Fais un compliment', 'Raconte une blague'], defi: true)),
-      tuile(Icons.quiz, 'Questions', const Color(0xFF3D8BFF), const Cartes('Questions', Color(0xFF163A75), ['Ton plus beau souvenir ?', 'Quel super-pouvoir ?', 'Ton plus grand fou rire ?'])),
-      tuile(Icons.poll, 'Sondages', const Color(0xFFFF4FD8), const Sondages()),
-      tuile(Icons.forum, 'Communauté', const Color(0xFF38E8A0), const Communaute()),
-    ])),
-  ));
+  State<Appli> createState() => _AppliState();
 }
 
-Widget page(String titre, Color c, Widget corps, [int fete = 0]) => Espace(child: Scaffold(
-  backgroundColor: Colors.transparent,
-  appBar: AppBar(title: Text(titre), backgroundColor: Colors.transparent),
-  body: Stack(fit: StackFit.expand, children: [
-    Padding(padding: const EdgeInsets.all(20), child: corps),
-    if (fete > 0) IgnorePointer(child: TweenAnimationBuilder<double>(
-      key: ValueKey(fete),
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(seconds: 2),
-      builder: (_, t, __) => CustomPaint(painter: Confettis(t, fete)),
-    )),
-  ]),
-));
+class _AppliState extends State<Appli> {
+  int page = 0;
+  String filtre = 'Tous';
 
-class Confettis extends CustomPainter {
-  final double t;
-  final int graine;
-  Confettis(this.t, this.graine);
+  void ouvrir(Widget w) => Navigator.push(context, MaterialPageRoute(builder: (_) => w));
+
+  void publier() {
+    var texte = '';
+    showDialog(context: context, builder: (d) => AlertDialog(
+      title: const Text('Publier'),
+      content: TextField(autofocus: true, onChanged: (v) => texte = v,
+        decoration: const InputDecoration(hintText: 'Finis par ? pour un sondage')),
+      actions: [FilledButton(onPressed: () {
+        final t = texte.trim();
+        if (t.isNotEmpty) {
+          setState(() {
+            posts.insert(0, Post('Moi', t, 0, t.endsWith('?') ? [0, 0] : null));
+            page = 3;
+            filtre = 'Tous';
+          });
+        }
+        Navigator.pop(d);
+      }, child: const Text('Envoyer'))],
+    ));
+  }
+
+  Widget carte(Post p) {
+    final total = p.votes == null ? 0 : p.votes![0] + p.votes![1];
+    return Card(color: Colors.white, child: Padding(padding: const EdgeInsets.all(14), child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(p.auteur, style: const TextStyle(fontWeight: FontWeight.bold)),
+        const SizedBox(height: 6),
+        Text(p.texte),
+        if (p.votes != null)
+          for (final (i, nom) in ['Oui', 'Non'].indexed)
+            InkWell(
+              onTap: p.choix != null ? null : () => setState(() { p.choix = i; p.votes![i]++; }),
+              child: Padding(padding: const EdgeInsets.only(top: 8), child: Stack(alignment: Alignment.center, children: [
+                LinearProgressIndicator(value: total == 0 ? 0 : p.votes![i] / total, minHeight: 36, borderRadius: BorderRadius.circular(10)),
+                Text('$nom  ${total == 0 ? 0 : (p.votes![i] * 100 / total).round()} %', style: const TextStyle(fontWeight: FontWeight.bold)),
+              ])),
+            ),
+        Align(alignment: Alignment.centerLeft, child: TextButton.icon(
+          onPressed: () => setState(() { p.aime = !p.aime; p.likes += p.aime ? 1 : -1; }),
+          icon: Icon(p.aime ? Icons.favorite : Icons.favorite_border, color: Colors.red),
+          label: Text('${p.likes}'),
+        )),
+      ],
+    )));
+  }
+
+  Widget accueil() => ListView(padding: const EdgeInsets.all(12), children: [
+    bloc('🚀', 'Bienvenue sur FUN-SPACE !', 'Joue • Échange • Partage', bleu, () => setState(() => page = 1)),
+    IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: bloc('💬', 'Questions', 'Pose et réponds', const Color(0xFF1677FF),
+        () => ouvrir(const Cartes('Questions', ['Ton super-pouvoir préféré ?', 'Ton plat préféré ?', 'Ton plus grand fou rire ?'])))),
+      Expanded(child: bloc('🔥', 'Défis', 'Ose !', const Color(0xFFFF6B35),
+        () => ouvrir(const Cartes('Défis', ['Imite un animal', 'Fais un compliment', 'Chante 10 secondes'])))),
+    ])),
+    IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Expanded(child: bloc('🎲', 'Hasard !', 'Lance la roue', vert, () => setState(() => page = 1))),
+      Expanded(child: bloc('🎮', 'Morpion', 'Joue à deux', violet, () => ouvrir(const Morpion()))),
+    ])),
+    Card(color: Colors.white, child: ListTile(
+      leading: const Icon(Icons.groups, color: violet),
+      title: const Text('Communauté'),
+      trailing: const Icon(Icons.arrow_forward),
+      onTap: () => setState(() => page = 3),
+    )),
+  ]);
+
+  Widget fil() => ListView(padding: const EdgeInsets.all(12), children: [
+    Wrap(spacing: 8, children: [
+      for (final f in ['Tous', 'Sondages'])
+        ChoiceChip(label: Text(f), selected: filtre == f, onSelected: (_) => setState(() => filtre = f)),
+    ]),
+    for (final p in posts)
+      if (filtre == 'Tous' || p.votes != null) carte(p),
+  ]);
+
+  Widget profil() => ListView(padding: const EdgeInsets.all(24), children: [
+    const CircleAvatar(radius: 55, child: Text('😎', style: TextStyle(fontSize: 55))),
+    const SizedBox(height: 12),
+    const Text('Mon profil', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+    ListTile(leading: const Icon(Icons.article), title: const Text('Mes publications'), trailing: Text('${posts.where((p) => p.auteur == 'Moi').length}')),
+    ListTile(leading: const Icon(Icons.favorite), title: const Text('Mes j’aime'), trailing: Text('${posts.where((p) => p.aime).length}')),
+  ]);
+
   @override
-  void paint(Canvas canvas, Size s) {
-    if (t >= 1) return;
-    final r = Random(graine);
-    for (var i = 0; i < 120; i++) {
-      final x = r.nextDouble() * s.width;
-      final y = t * s.height * (0.6 + r.nextDouble()) - r.nextDouble() * 200;
-      canvas.drawCircle(Offset(x, y), 3 + r.nextDouble() * 4,
-          Paint()..color = Colors.primaries[r.nextInt(Colors.primaries.length)]);
-    }
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(centerTitle: true, backgroundColor: Colors.white,
+      title: const Text('★ FUN-SPACE', style: TextStyle(color: bleu, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic))),
+    body: IndexedStack(index: page, children: [accueil(), const Roue(), const SizedBox(), fil(), profil()]),
+    bottomNavigationBar: NavigationBar(
+      backgroundColor: Colors.white,
+      selectedIndex: page,
+      onDestinationSelected: (i) => i == 2 ? publier() : setState(() => page = i),
+      destinations: const [
+        NavigationDestination(icon: Icon(Icons.home), label: 'Accueil'),
+        NavigationDestination(icon: Icon(Icons.sports_esports), label: 'Jouer'),
+        NavigationDestination(icon: Icon(Icons.add_circle, size: 44, color: bleu), label: ''),
+        NavigationDestination(icon: Icon(Icons.groups), label: 'Communauté'),
+        NavigationDestination(icon: Icon(Icons.person), label: 'Profil'),
+      ],
+    ),
+  );
+}
+
+class Roue extends StatefulWidget {
+  const Roue({super.key});
+  @override
+  State<Roue> createState() => _RoueState();
+}
+
+class _RoueState extends State<Roue> {
+  var options = ['Danser', 'Chanter', 'Glace', 'Défi', 'Film', 'Autre'];
+  double tours = 0;
+  String resultat = '';
+  bool tourne = false;
+
+  void lancer() {
+    if (tourne) return;
+    setState(() { tourne = true; resultat = ''; tours += 5 + Random().nextDouble(); });
   }
 
   @override
-  bool shouldRepaint(Confettis old) => old.t != t;
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(20), children: [
+    const Text('Roue du hasard 🎯', textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+    const Icon(Icons.arrow_drop_down, size: 48, color: bleu),
+    Center(child: AnimatedRotation(
+      turns: tours,
+      duration: const Duration(seconds: 4),
+      curve: Curves.easeOutCubic,
+      onEnd: () => setState(() {
+        tourne = false;
+        resultat = options[(((1 - tours % 1) % 1) * options.length).floor()];
+      }),
+      child: CustomPaint(size: const Size(290, 290), painter: Secteurs(options)),
+    )),
+    Text(resultat.isEmpty ? ' ' : '🎉 $resultat !', textAlign: TextAlign.center, style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
+    FilledButton(onPressed: lancer, child: const Text('Lancer la roue 🎉')),
+    TextField(
+      decoration: const InputDecoration(hintText: 'Mes choix, séparés par des virgules'),
+      onSubmitted: (v) {
+        final o = v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList();
+        if (o.length > 1 && !tourne) setState(() { options = o; resultat = ''; });
+      },
+    ),
+  ]);
+}
+
+class Secteurs extends CustomPainter {
+  final List<String> options;
+  Secteurs(this.options);
+  @override
+  void paint(Canvas canvas, Size s) {
+    final a = 2 * pi / options.length, r = s.width / 2;
+    canvas.translate(r, r);
+    for (var i = 0; i < options.length; i++) {
+      canvas.drawArc(Rect.fromCircle(center: Offset.zero, radius: r), -pi / 2 + i * a, a, true,
+        Paint()..color = Colors.primaries[(i * 3) % Colors.primaries.length]);
+      canvas.save();
+      canvas.rotate((i + 0.5) * a);
+      final t = TextPainter(textDirection: TextDirection.ltr,
+        text: TextSpan(text: options[i], style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)))..layout(maxWidth: 80);
+      t.paint(canvas, Offset(-t.width / 2, -r * 0.72));
+      canvas.restore();
+    }
+    canvas.drawCircle(Offset.zero, 24, Paint()..color = Colors.white);
+  }
+  @override
+  bool shouldRepaint(Secteurs old) => old.options != options;
 }
 
 class Cartes extends StatefulWidget {
   final String titre;
-  final Color couleur;
   final List<String> textes;
-  final bool defi;
-  const Cartes(this.titre, this.couleur, this.textes, {this.defi = false, super.key});
+  const Cartes(this.titre, this.textes, {super.key});
   @override
   State<Cartes> createState() => _CartesState();
 }
 
 class _CartesState extends State<Cartes> {
-  int i = 0, fete = 0;
-  void suivant() => setState(() => i = (i + 1 + hasard.nextInt(widget.textes.length - 1)) % widget.textes.length);
+  int i = 0;
   @override
-  Widget build(BuildContext context) => page(
-        widget.titre,
-        widget.couleur,
-        Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 400),
-            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
-            child: Card(
-              key: ValueKey(i),
-              color: widget.couleur,
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Text(widget.textes[i], textAlign: TextAlign.center, style: const TextStyle(fontSize: 26)),
-              ),
-            ),
-          ),
-          const SizedBox(height: 32),
-          if (widget.defi) ...[
-            FilledButton(
-              onPressed: () {
-                score++;
-                fete++;
-                suivant();
-              },
-              child: const Text('Défi réussi !'),
-            ),
-            Text('Score : $score'),
-          ],
-          TextButton(onPressed: suivant, child: const Text('Suivant')),
-        ]),
-        fete,
-      );
-}
-
-class Tirage extends StatefulWidget {
-  const Tirage({super.key});
-  @override
-  State<Tirage> createState() => _TirageState();
-}
-
-class _TirageState extends State<Tirage> {
-  final champ = TextEditingController(text: 'Awa, Marc, Lina, Paul');
-  String resultat = '?';
-  int fete = 0;
-  Timer? timer;
-
-  void lancer() {
-    final noms = champ.text.split(',').map((n) => n.trim()).where((n) => n.isNotEmpty).toList();
-    if (noms.isEmpty || (timer?.isActive ?? false)) return;
-    var tours = 0;
-    timer = Timer.periodic(const Duration(milliseconds: 90), (t) {
-      setState(() {
-        resultat = noms[hasard.nextInt(noms.length)];
-        if (++tours == 25) {
-          t.cancel();
-          fete++;
-        }
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    timer?.cancel();
-    champ.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => page(
-        'Tirage au sort',
-        Colors.teal,
-        ListView(children: [
-          TextField(controller: champ, decoration: const InputDecoration(labelText: 'Noms séparés par des virgules')),
-          const SizedBox(height: 60),
-          Text(resultat, textAlign: TextAlign.center, style: const TextStyle(fontSize: 56)),
-          const SizedBox(height: 60),
-          FilledButton(onPressed: lancer, child: const Text('Tirer au sort')),
-        ]),
-        fete,
-      );
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.titre)),
+    body: Center(child: bloc('✨', widget.textes[i], 'Touche pour la suivante', bleu,
+      () => setState(() => i = (i + 1) % widget.textes.length))),
+  );
 }
 
 class Morpion extends StatefulWidget {
@@ -238,129 +251,28 @@ class Morpion extends StatefulWidget {
 }
 
 class _MorpionState extends State<Morpion> {
-  var cases = List.filled(9, '');
-  var joueur = '❌';
-  String? gagnant;
-  int fete = 0;
-
-  void jouer(int i) {
-    if (cases[i] != '' || gagnant != null) return;
-    setState(() {
-      cases[i] = joueur;
-      const lignes = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-      if (lignes.any((l) => l.every((c) => cases[c] == joueur))) {
-        gagnant = joueur;
-        fete++;
-      }
-      joueur = joueur == '❌' ? '⭕' : '❌';
-    });
-  }
-
+  var c = List.filled(9, '');
+  var j = '❌';
+  bool gagne(String x) => const [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+    .any((l) => l.every((k) => c[k] == x));
   @override
-  Widget build(BuildContext context) => page(
-        'Morpion à deux',
-        Colors.purple,
-        Column(children: [
-          Text(gagnant != null ? '$gagnant gagne !' : cases.contains('') ? 'Au tour de $joueur' : 'Égalité', style: const TextStyle(fontSize: 26)),
-          const SizedBox(height: 20),
-          GridView.count(
-            shrinkWrap: true,
-            crossAxisCount: 3,
-            children: [
-              for (var i = 0; i < 9; i++)
-                GestureDetector(
-                  onTap: () => jouer(i),
-                  child: Card(child: Center(child: Text(cases[i], style: const TextStyle(fontSize: 44)))),
-                ),
-            ],
-          ),
-          FilledButton(
-            onPressed: () => setState(() {
-              cases = List.filled(9, '');
-              gagnant = null;
-            }),
-            child: const Text('Rejouer'),
-          ),
+  Widget build(BuildContext context) {
+    final fin = gagne('❌') ? '❌ gagne !' : gagne('⭕') ? '⭕ gagne !' : !c.contains('') ? 'Égalité' : null;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Morpion')),
+      body: Column(children: [
+        Text(fin ?? 'Au tour de $j', style: const TextStyle(fontSize: 26)),
+        GridView.count(shrinkWrap: true, crossAxisCount: 3, padding: const EdgeInsets.all(20), children: [
+          for (var i = 0; i < 9; i++)
+            GestureDetector(
+              onTap: () {
+                if (fin == null && c[i] == '') setState(() { c[i] = j; j = j == '❌' ? '⭕' : '❌'; });
+              },
+              child: Card(color: Colors.white, child: Center(child: Text(c[i], style: const TextStyle(fontSize: 40)))),
+            ),
         ]),
-        fete,
-      );
-}
-
-Widget saisie(TextEditingController c, String aide, VoidCallback envoyer) => TextField(
-      controller: c,
-      onSubmitted: (_) => envoyer(),
-      decoration: InputDecoration(
-          hintText: aide, suffixIcon: IconButton(icon: const Icon(Icons.send), onPressed: envoyer)),
+        FilledButton(onPressed: () => setState(() => c = List.filled(9, '')), child: const Text('Rejouer')),
+      ]),
     );
-
-class Sondages extends StatefulWidget {
-  const Sondages({super.key});
-  @override
-  State<Sondages> createState() => _SondagesState();
-}
-
-class _SondagesState extends State<Sondages> {
-  final champ = TextEditingController();
-  void creer() {
-    if (champ.text.trim().isEmpty) return;
-    setState(() => sondages.insert(0, (champ.text.trim(), [0, 0])));
-    champ.clear();
   }
-
-  @override
-  Widget build(BuildContext context) => page(
-        'Sondages',
-        Colors.pink,
-        ListView(children: [
-          saisie(champ, 'Pose une question oui / non', creer),
-          for (final s in sondages)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(children: [
-                  Text(s.$1, style: const TextStyle(fontSize: 20)),
-                  for (final (i, choix) in ['Oui', 'Non'].indexed)
-                    TextButton(
-                      onPressed: () => setState(() => s.$2[i]++),
-                      child: Text('$choix : ${s.$2[i]} vote(s)'),
-                    ),
-                ]),
-              ),
-            ),
-        ]),
-      );
-}
-
-class Communaute extends StatefulWidget {
-  const Communaute({super.key});
-  @override
-  State<Communaute> createState() => _CommunauteState();
-}
-
-class _CommunauteState extends State<Communaute> {
-  final champ = TextEditingController();
-  void publier() {
-    if (champ.text.trim().isEmpty) return;
-    setState(() => posts.insert(0, (champ.text.trim(), 0)));
-    champ.clear();
-  }
-
-  @override
-  Widget build(BuildContext context) => page(
-        'Communauté',
-        Colors.indigo,
-        ListView(children: [
-          saisie(champ, 'Partage quelque chose', publier),
-          for (final (i, p) in posts.indexed)
-            Card(
-              child: ListTile(
-                title: Text(p.$1),
-                trailing: TextButton(
-                  onPressed: () => setState(() => posts[i] = (p.$1, p.$2 + 1)),
-                  child: Text('❤️ ${p.$2}'),
-                ),
-              ),
-            ),
-        ]),
-      );
 }
