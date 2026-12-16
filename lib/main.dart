@@ -1,42 +1,52 @@
 import 'package:flutter/material.dart';
-import 'langue.dart';
+import 'commun.dart';
 import 'accueil.dart';
+import 'roue.dart';
+import 'commu.dart';
+import 'profil.dart';
 
 void main() => runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: bleu),
-        scaffoldBackgroundColor: const Color(0xFFF5F7FF)),
+    theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: bleu, primary: bleu), scaffoldBackgroundColor: const Color(0xFFF3F6FF)),
     home: const Racine()));
 
 class Racine extends StatefulWidget {
   const Racine({super.key});
   @override
-  State<Racine> createState() => _RacineState();
+  State<Racine> createState() => _S();
 }
 
-class _RacineState extends State<Racine> {
+class _S extends State<Racine> {
   int i = 0;
+  void aller(int n) => setState(() => i = n);
+  Widget item(int k, IconData ic, String nom) => Expanded(
+      child: InkWell(
+          onTap: () => aller(k),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(ic, color: i == k ? bleu : Colors.blueGrey),
+            Text(nom, style: st(10, i == k ? bleu : Colors.blueGrey)),
+          ])));
+
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<String>(
-      valueListenable: langue,
-      builder: (c, v, _) {
-        final noms = [t('Accueil', 'Home'), t('Jouer', 'Play'), t('Créer', 'Create'), t('Communauté', 'Community'), t('Profil', 'Profile')];
-        const icones = [Icons.home, Icons.sports_esports, Icons.add_circle, Icons.groups, Icons.person];
-        return Scaffold(
-            body: i == 0
-                ? PageAccueil()
-                : Center(child: Text('${noms[i]} : ${t('bientôt', 'soon')}')),
-            bottomNavigationBar: BottomNavigationBar(
-                type: BottomNavigationBarType.fixed,
-                currentIndex: i,
-                selectedItemColor: bleu,
-                onTap: (n) => setState(() => i = n),
-                items: [
-                  for (var k = 0; k < 5; k++)
-                    BottomNavigationBarItem(
-                        icon: Icon(icones[k], size: k == 2 ? 40 : 26),
-                        label: noms[k])
-                ]));
-      });
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: Listenable.merge([langue, posts, pseudo]),
+      builder: (context, _) => Scaffold(
+          body: SafeArea(child: IndexedStack(index: i, children: [PageAccueil(aller), PageRoue(), const SizedBox(), PageCommu(), PageProfil()])),
+          bottomNavigationBar: SafeArea(
+              child: Container(
+                  margin: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(8),
+                  decoration: blanc(),
+                  child: Row(children: [
+                    item(0, Icons.home, t('Accueil', 'Home')),
+                    item(1, Icons.sports_esports, t('Jouer', 'Play')),
+                    GestureDetector(
+                        onTap: () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
+                              publier(s);
+                              aller(3);
+                            }),
+                        child: Container(width: 54, height: 54, decoration: neon(bleu), child: const Icon(Icons.add, color: Colors.white, size: 32))),
+                    item(3, Icons.groups, t('Communauté', 'Community')),
+                    item(4, Icons.person, t('Profil', 'Profile')),
+                  ])))));
 }
