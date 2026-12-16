@@ -21,7 +21,7 @@ jobs:
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}
-      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
       - run: gh release create "v${{ github.run_number }}" build/app/outputs/flutter-apk/app-release.apk
         env:
           GH_TOKEN: ${{ github.token }}
