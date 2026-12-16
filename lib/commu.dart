@@ -33,7 +33,7 @@ class _C extends State<PageCommu> {
         for (var k = 0; k < 3; k++) ChoiceChip(label: Text(noms[k]), selected: onglet == k, onSelected: (_) => setState(() => onglet = k))
       ]),
       const SizedBox(height: 12),
-      if (onglet != 1) boite(Column(children: [Text('Été ou hiver ? ❄️☀️', style: st(17, nuit)), choix(0, 'Été ☀️', 7), choix(1, 'Hiver ❄️', 5)])),
+      if (onglet != 1) boite(Column(children: [Text(t('Été ou hiver ? ❄️☀️', 'Summer or winter? ❄️☀️'), style: st(17, nuit)), choix(0, t('Été ☀️', 'Summer ☀️'), 7), choix(1, t('Hiver ❄️', 'Winter ❄️'), 5)])),
       if (onglet != 2) for (final p in liste) carte(p),
     ]);
   }
