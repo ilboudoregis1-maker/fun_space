@@ -13,6 +13,7 @@ void main() async {
   runApp(MaterialApp(
     scaffoldMessengerKey: messager,
     debugShowCheckedModeBanner: false,
+    scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: bleu, primary: bleu), scaffoldBackgroundColor: const Color(0xFFF3F6FF)),
     home: const Racine()));
 }
@@ -30,18 +31,23 @@ class _S extends State<Racine> {
     if (n == 0 || n == 3) recharger();
   }
   Widget item(int k, IconData ic, String nom) => Expanded(
-      child: InkWell(
+      child: Presse(
           onTap: () => aller(k),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ic, color: i == k ? bleu : Colors.blueGrey),
-            Text(nom, style: st(10, i == k ? bleu : Colors.blueGrey)),
-          ])));
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutBack,
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(color: bleu.withOpacity(i == k ? 0.14 : 0), borderRadius: BorderRadius.circular(18)),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AnimatedScale(scale: i == k ? 1.25 : 1, duration: const Duration(milliseconds: 300), child: Icon(ic, color: i == k ? bleu : Colors.blueGrey)),
+                Text(nom, maxLines: 1, style: st(10, i == k ? bleu : Colors.blueGrey)),
+              ]))));
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
       animation: Listenable.merge([langue, posts, pseudo]),
       builder: (context, _) => Scaffold(
-          body: SafeArea(child: IndexedStack(index: i, children: [PageAccueil(aller), PageRoue(), const SizedBox(), PageCommu(), PageProfil()])),
+          body: SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(aller), PageRoue(), const SizedBox(), PageCommu(), PageProfil()]))),
           bottomNavigationBar: SafeArea(
               child: Container(
                   margin: const EdgeInsets.all(10),

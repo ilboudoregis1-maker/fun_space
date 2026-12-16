@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'langue.dart';
+import 'anim.dart';
+export 'anim.dart';
 export 'langue.dart';
 export 'donnees.dart';
 
@@ -12,9 +14,9 @@ BoxDecoration blanc() => BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [BoxShadow(color: bleu.withOpacity(0.12), blurRadius: 18)]);
-Widget boite(Widget w) => Container(
+Widget boite(Widget w) => Apparait(Container(
     margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16),
-    decoration: blanc(), child: w);
+    decoration: blanc(), child: w));
 Widget titre(String s) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 12), child: Text(s, style: st(19, nuit)));
 Widget entete() => Padding(

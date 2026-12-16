@@ -6,36 +6,41 @@ class PageAccueil extends StatelessWidget {
   final ValueChanged<int> aller;
   const PageAccueil(this.aller, {super.key});
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(18), children: [
         entete(),
-        Container(
-            padding: const EdgeInsets.all(24),
-            decoration: neon(bleu),
+        Apparait(Container(
+            padding: const EdgeInsets.all(22),
+            decoration: neon(bleu).copyWith(gradient: const LinearGradient(colors: [Color(0xFF0536C9), bleu, violet])),
             child: Row(children: [
-              Expanded(child: Text(t('Bienvenue sur\nFUN-SPACE !\nJoue • Échange • Partage', 'Welcome to\nFUN-SPACE!\nPlay • Chat • Share'), style: st(21))),
-              const Text('🚀', style: TextStyle(fontSize: 58)),
-            ])),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(child: carte(bleu, '💬', t('Questions & Défis', 'Questions & Dares'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PageDefis())))),
-          const SizedBox(width: 12),
-          Expanded(child: carte(vert, '🎲', t('Hasard !', 'Random!'), () => aller(1))),
-        ]),
+              Expanded(child: Text(t('Bienvenue sur\nFUN-SPACE !\nJoue • Échange • Partage', 'Welcome to\nFUN-SPACE!\nPlay • Chat • Share'), style: st(20))),
+              Flotte(img('rocket', 100)),
+            ]))),
+        const SizedBox(height: 18),
+        Apparait(delai: 120, Row(children: [
+          Expanded(child: carte(bleu, 'speech_balloon', t('Questions\n& Défis', 'Questions\n& Dares'), () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PageDefis())))),
+          const SizedBox(width: 14),
+          Expanded(child: carte(vert, 'game_die', t('Hasard !\nLa roue', 'Random!\nThe wheel'), () => aller(1))),
+        ])),
         const SizedBox(height: 14),
-        carte(violet, '👥', t('Communauté', 'Community'), () => aller(3)),
+        Apparait(delai: 240, carte(violet, 'busts_in_silhouette', t('Communauté\nPartage et réagis', 'Community\nShare and react'), () => aller(3))),
         titre(t('Activité récente 🔥', 'Recent activity 🔥')),
         for (final p in posts.value.take(3))
-          boite(Text('${p.auteur} : ${p.texte}\n❤️ ${p.likes}   💬 ${p.com.length}', style: st(14, nuit))),
+          boite(ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(backgroundColor: violet, child: Text(p.auteur[0], style: st(18))),
+              title: Text(p.auteur, style: st(14, nuit)),
+              subtitle: Text('${p.texte}\n❤️ ${p.likes}   💬 ${p.com.length}'))),
       ]);
 
-  Widget carte(Color c, String e, String nom, VoidCallback f) => GestureDetector(
+  Widget carte(Color c, String image, String nom, VoidCallback f) => Presse(
       onTap: f,
       child: Container(
-          height: 150,
+          height: 180,
+          width: double.infinity,
           decoration: neon(c),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(e, style: const TextStyle(fontSize: 46)),
-            Text(nom, textAlign: TextAlign.center, style: st(17)),
-            const Icon(Icons.arrow_circle_right, color: Colors.white),
+            img(image, 82),
+            const SizedBox(height: 8),
+            Text(nom, textAlign: TextAlign.center, style: st(16)),
           ])));
 }
