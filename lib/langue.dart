@@ -1,52 +1,51 @@
-import 'dart:ui';
-import 'package:flutter/material.dart' as m;
+import 'package:flutter/material.dart';
+import 'sections.dart';
 
-final anglais = m.ValueNotifier(PlatformDispatcher.instance.locale.languageCode == 'en');
+final ValueNotifier<String> langue = ValueNotifier<String>('fr');
+String t(String fr, String en) => langue.value == 'fr' ? fr : en;
+String tr(List<String> p) => langue.value == 'fr' ? p[0] : p[1];
 
-const mots = {
-  'Accueil': 'Home', 'Roue': 'Wheel', 'Publier': 'Post', 'Communauté': 'Community', 'Profil': 'Profile',
-  'Bienvenue sur\nFUN-SPACE !\nJoue • Partage': 'Welcome to\nFUN-SPACE!\nPlay • Share',
-  'Pose et réponds': 'Ask and answer', 'Hasard !': 'Lucky spin!', 'Lance la roue': 'Spin the wheel',
-  'Défis': 'Challenges', 'Ose !': 'Dare!', 'Morpion': 'Tic-tac-toe', 'Joue à deux': 'Two players',
-  'Partage, réagis, participe !': 'Share, react, join in!', 'Activité récente 🔥': 'Recent activity 🔥',
-  'Roue du hasard 🎯': 'Lucky wheel 🎯', 'Ça tourne…': 'Spinning…', 'À toi de jouer !': 'Your turn!',
-  'Mes choix, séparés par des virgules': 'My choices, separated by commas',
-  'Danser': 'Dance', 'Chanter': 'Sing', 'Glace': 'Ice cream', 'Défi': 'Dare', 'Film': 'Movie', 'Autre': 'Other',
-  'Tous': 'All', 'Sondages': 'Polls', 'Oui': 'Yes', 'Non': 'No', 'Envoyer': 'Send', 'Rejouer': 'Play again', 'Égalité': 'Draw',
-  'Finis par ? pour un sondage': 'End with ? to make a poll',
-  'Plutôt été ou hiver ? (Oui = été)': 'Summer or winter? (Yes = summer)',
-  'Un bon fou rire entre amis, c’est la vie ! 😄': 'A good laugh with friends, that’s life! 😄',
-  'Ton super-pouvoir préféré ?': 'Your favourite superpower?', 'Ton plat préféré ?': 'Your favourite dish?',
-  'Ton plus grand fou rire ?': 'Your biggest laugh ever?', 'Où partirais-tu demain ?': 'Where would you go tomorrow?',
-  'Ta chanson du moment ?': 'Your song right now?', 'Questions': 'Questions',
-  'Imite un animal': 'Imitate an animal', 'Fais un compliment': 'Give a compliment', 'Chante 10 secondes': 'Sing for 10 seconds', 'Fais 10 sauts': 'Do 10 jumps',
-  'Écris ta réponse': 'Write your answer', 'Sois le premier à répondre !': 'Be the first to answer!',
-  'Relever': 'Start', 'J’ai réussi !': 'I did it!', 'Réussi ✅': 'Done ✅', 'Mes publications': 'My posts',
-  'Mon pseudo': 'My nickname', 'English': 'English',
-};
-
-String tr(String s) {
-  if (!anglais.value) return s;
-  if (mots[s] != null) return mots[s]!;
-  return s.replaceAll('Au tour de', 'Turn:').replaceAll('gagne !', 'wins!').replaceAll('réponses', 'answers')
-    .replaceAll('commentaires', 'comments').replaceAll('Niveau', 'Level')
-    .replaceAllMapped(RegExp(r'🎉 (.+) !'), (x) => '🎉 ${mots[x[1]] ?? x[1]}!');
-}
-
-class Text extends m.StatelessWidget {
-  final String data;
-  final m.TextStyle? style;
-  final m.TextAlign? textAlign;
-  final int? maxLines;
-  const Text(this.data, {this.style, this.textAlign, this.maxLines, super.key});
+class Ecoute extends StatelessWidget {
+  final Widget Function(BuildContext) construire;
+  const Ecoute(this.construire, {super.key});
   @override
-  m.Widget build(m.BuildContext context) => m.ValueListenableBuilder(valueListenable: anglais,
-    builder: (_, __, ___) => m.Text(tr(data), style: style, textAlign: textAlign, maxLines: maxLines));
+  Widget build(BuildContext context) => ValueListenableBuilder<String>(
+      valueListenable: langue, builder: (c, _, __) => construire(c));
 }
 
-class BoutonLangue extends m.StatelessWidget {
+class BoutonLangue extends StatelessWidget {
   const BoutonLangue({super.key});
+  Widget _p(String label, String code, String cur) {
+    final actif = cur == code;
+    return GestureDetector(
+      onTap: () => langue.value = code,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 11),
+        decoration: BoxDecoration(
+            gradient: actif ? Neon.degrade : null,
+            borderRadius: BorderRadius.circular(20)),
+        child: Text(label,
+            style: TextStyle(
+                color: actif ? Colors.white : Neon.doux,
+                fontWeight: FontWeight.w800)),
+      ),
+    );
+  }
+
   @override
-  m.Widget build(m.BuildContext context) => m.ValueListenableBuilder(valueListenable: anglais,
-    builder: (_, en, __) => m.TextButton(onPressed: () => anglais.value = !en, child: m.Text(en ? 'FR' : 'EN')));
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: langue,
+      builder: (c, v, _) => Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+            color: Neon.fond,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Neon.violet.withOpacity(0.4))),
+        child: Row(mainAxisSize: MainAxisSize.min,
+            children: [_p('FR', 'fr', v), _p('EN', 'en', v)]),
+      ),
+    );
+  }
 }
