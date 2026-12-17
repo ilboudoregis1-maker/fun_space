@@ -74,7 +74,7 @@ class _Porte extends State<Porte> {
 
   Future<void> connecter() async {
     final ok = await essayer(() async {
-      await base.auth.signInWithPassword(email: '${nom.text.trim().toLowerCase()}@funspace.app', password: passe.text);
+      await base.auth.signInWithPassword(email: nom.text.trim().toLowerCase(), password: passe.text);
     });
     if (ok) await verifier();
   }
@@ -94,7 +94,7 @@ class _Porte extends State<Porte> {
       const Icon(Icons.admin_panel_settings_rounded, size: 90),
       const Center(child: Text('FUN-SPACE Admin', style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900))),
       const SizedBox(height: 30),
-      TextField(controller: nom, autocorrect: false, decoration: const InputDecoration(labelText: 'Pseudo administrateur', border: OutlineInputBorder())),
+      TextField(controller: nom, autocorrect: false, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'E-mail administrateur', border: OutlineInputBorder())),
       const SizedBox(height: 12),
       TextField(controller: passe, obscureText: true, decoration: const InputDecoration(labelText: 'Mot de passe', border: OutlineInputBorder())),
       const SizedBox(height: 16),
