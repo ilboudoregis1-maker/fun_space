@@ -7,6 +7,9 @@ import 'commun.dart';
 import 'contenu.dart';
 import 'gages.dart';
 import 'roue.dart';
+import 'compte.dart';
+
+const maxJoueurs = 10;
 
 // Roues de décision : leur résultat ne devient jamais une dette.
 const _sansDette = ['Vérité', 'Oui ou Non', 'Repas', 'Sortie', 'Nombre', 'Qui commence'];
@@ -81,21 +84,23 @@ class _E extends State<PageSalle> {
                             noms.remove(n);
                             garder();
                           })),
-                ActionChip(
+                if (noms.length < maxJoueurs) ActionChip(
                     avatar: const Icon(Icons.person_add_rounded, size: 18),
                     label: Text(t('Ajouter', 'Add')),
                     onPressed: () => saisir(context, t('Prénom du joueur', 'Player name'), (s) {
                           final x = couper(s, 20);
-                          if (!noms.contains(x)) {
+                          if (!noms.contains(x) && noms.length < maxJoueurs) {
                             setState(() => noms.add(x));
                             garder();
                           }
                         })),
               ]),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
+              Text('${noms.length} / $maxJoueurs ${t('joueurs', 'players')}', style: TextStyle(color: doux)),
+              const SizedBox(height: 6),
               FilledButton(
-                  onPressed: noms.length < 2 ? null : () => aller(context, PagePartie(locaux: [...noms])),
-                  child: Text(noms.length < 2 ? t('Ajoute au moins 2 joueurs', 'Add at least 2 players') : t('Commencer', 'Start'))),
+                  onPressed: noms.isEmpty ? null : () => aller(context, PagePartie(locaux: [...noms])),
+                  child: Text(noms.length == 1 ? t('Jouer en solo', 'Play solo') : t('Commencer', 'Start'))),
             ])),
         const SizedBox(height: 14),
         OutlinedButton.icon(
@@ -146,7 +151,11 @@ class PagePartie extends StatefulWidget {
   State<PagePartie> createState() => _J();
 }
 
-class _J extends State<PagePartie> {
+class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
+  late final onglets = TabController(length: enLigne ? 3 : 2, vsync: this);
+  final saisie = TextEditingController();
+  List<Map<String, dynamic>> discussion = [];
+  int nonLus = 0;
   final _r = Random();
   RealtimeChannel? canal;
   bool connecte = false;
@@ -154,18 +163,22 @@ class _J extends State<PagePartie> {
   Map<String, dynamic> etat = {'v': 0, 'n': 0, 'distance': true, 'scores': <String, dynamic>{}, 'tour': null};
 
   bool get enLigne => widget.code != null;
-  List<String> get joueurs => enLigne ? presents : widget.locaux!;
+  List<String> get joueurs => enLigne ? presents.take(maxJoueurs).toList() : widget.locaux!;
+  bool get complet => enLigne && presents.indexOf(pseudo.value) >= maxJoueurs;
   int get n => (etat['n'] as num).toInt();
   String get actif => joueurs.isEmpty ? '' : joueurs[n % joueurs.length];
   String get creancier => joueurs.length < 2 ? '' : joueurs[(n + 1) % joueurs.length];
   bool get monTour => !enLigne || actif == pseudo.value;
   bool get chef => !enLigne || (joueurs.isNotEmpty && joueurs.first == pseudo.value);
-  bool get distance => enLigne && etat['distance'] == true;
+  bool get distance => enLigne && joueurs.length > 1 && etat['distance'] == true;
   Map<String, dynamic>? get tour => etat['tour'] == null ? null : Map<String, dynamic>.from(etat['tour'] as Map);
 
   @override
   void initState() {
     super.initState();
+    onglets.addListener(() => setState(() {
+          if (onglets.index == 2) nonLus = 0;
+        }));
     if (enLigne) connecter();
   }
 
@@ -179,6 +192,13 @@ class _J extends State<PagePartie> {
           final brut = p['payload'] is Map ? p['payload'] as Map : p;
           final e = Map<String, dynamic>.from(brut);
           if (mounted && e['v'] is num && (e['v'] as num) > (etat['v'] as num)) setState(() => etat = e);
+        }).onBroadcast(
+        event: 'chat',
+        callback: (p) => recevoir([p['payload'] is Map ? p['payload'] as Map : p])).onBroadcast(
+        event: 'historique',
+        callback: (p) {
+          final brut = p['payload'] is Map ? p['payload'] as Map : p;
+          recevoir(brut['messages'] as List);
         }).onPresenceSync((_) {
       final l = <Map<String, dynamic>>[
         for (final s in c.presenceState())
@@ -189,7 +209,10 @@ class _J extends State<PagePartie> {
       if (!mounted) return;
       setState(() => presents = noms);
       // le premier arrivé renvoie la partie en cours aux nouveaux
-      if (nouveau && chef && (etat['v'] as num) > 0) envoyer();
+      if (nouveau && chef) {
+        if ((etat['v'] as num) > 0) envoyer();
+        if (discussion.isNotEmpty) c.sendBroadcastMessage(event: 'historique', payload: {'messages': discussion});
+      }
     }).subscribe((status, [erreur]) async {
       if (!mounted) return;
       final ok = status == RealtimeSubscribeStatus.subscribed;
@@ -198,8 +221,35 @@ class _J extends State<PagePartie> {
     });
   }
 
+  /// Ajoute les messages reçus, sans doublon, du plus ancien au plus récent.
+  void recevoir(List recus) {
+    if (!mounted) return;
+    setState(() {
+      for (final r in recus) {
+        final m = Map<String, dynamic>.from(r as Map);
+        if (m['id'] == null || discussion.any((x) => x['id'] == m['id'])) continue;
+        discussion.add(m);
+        if (onglets.index != 2 && m['nom'] != pseudo.value) nonLus++;
+      }
+      discussion.sort((a, b) => (a['h'] as num).compareTo(b['h'] as num));
+      if (discussion.length > 100) discussion.removeRange(0, discussion.length - 100);
+    });
+  }
+
+  void ecrire() {
+    final texte = saisie.text.trim();
+    if (texte.isEmpty || !connecte || complet) return;
+    final h = DateTime.now().millisecondsSinceEpoch;
+    final m = {'id': '${pseudo.value}-$h', 'nom': pseudo.value, 'msg': couper(texte, 300), 'h': h};
+    canal?.sendBroadcastMessage(event: 'chat', payload: m);
+    saisie.clear();
+    recevoir([m]);
+  }
+
   @override
   void dispose() {
+    onglets.dispose();
+    saisie.dispose();
     if (canal != null) base.removeChannel(canal!);
     super.dispose();
   }
@@ -215,7 +265,12 @@ class _J extends State<PagePartie> {
         'tour': {...d, 'id': '${DateTime.now().microsecondsSinceEpoch}', 'de': actif, 'a': creancier}
       });
 
-  void suivant() => maj({'n': n + 1, 'tour': null});
+  void suivant() {
+    final x = tour;
+    final journal = List.from(etat['journal'] as List? ?? []);
+    if (x != null) journal.insert(0, {'n': n + 1, 'nom': x['de'], 'jeu': x['jeu']});
+    maj({'n': n + 1, 'tour': null, 'journal': journal.take(20).toList()});
+  }
 
   void point() {
     final s = Map<String, dynamic>.from(etat['scores'] as Map);
@@ -314,7 +369,7 @@ class _J extends State<PagePartie> {
         final cible = (x['cible'] as num).toInt();
         final k = langue.value == 'fr' ? 0 : 1;
         final cat = x['cat'] as String;
-        final dette = distance && !_sansDette.any(cat.contains);
+        final dette = distance && x['a'] != '' && !_sansDette.any(cat.contains);
         return [
           RoueSync(
               key: ValueKey(x['id']),
@@ -375,50 +430,143 @@ class _J extends State<PagePartie> {
       final d = defis[(x['i'] as num).toInt()].texte.split('|');
       noterDette(x, d.first, d.last);
     }
-    final scores = Map<String, dynamic>.from(etat['scores'] as Map);
+    final enAttente = enLigne && (!connecte || complet);
     return Scaffold(
-        appBar: AppBar(title: Text(enLigne ? '${t('Salle', 'Room')} ${widget.code}' : t('Partie locale', 'Local game')), actions: [
-          IconButton(icon: const Icon(Icons.receipt_long_rounded), onPressed: () => aller(context, const PageDettes())),
-        ]),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
-          if (enLigne && !connecte)
-            boite(Text(t('Connexion à la salle…', 'Joining the room…'), style: TextStyle(color: clair))),
-          if (enLigne)
-            boite(Row(children: [
-              Expanded(child: Text('${t('Code à partager', 'Code to share')} : ${widget.code}', style: st(16, clair))),
-              IconButton(
-                  icon: Icon(Icons.copy_rounded, color: accent),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: widget.code!));
-                    message(t('Code copié', 'Code copied'));
-                  }),
-            ])),
-          Wrap(spacing: 8, runSpacing: 8, children: [
-            for (final j in joueurs)
-              Chip(
-                  backgroundColor: j == actif ? bleu : surface,
-                  side: BorderSide(color: j == actif ? cyan : doux),
-                  label: Text('$j  ·  ${scores[j] ?? 0}', style: st(13, j == actif ? Colors.white : clair))),
-          ]),
-          if (enLigne)
-            SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(t('À distance (les gages deviennent des dettes)', 'Remote (dares become debts)'), style: TextStyle(color: clair, fontSize: 14)),
-                value: etat['distance'] == true,
-                onChanged: chef && connecte ? (v) => maj({'distance': v}) : null),
-          const SizedBox(height: 10),
-          if (joueurs.length < 2)
-            boite(Text(t('En attente d’au moins un autre joueur…', 'Waiting for another player…'), textAlign: TextAlign.center, style: TextStyle(color: clair)))
-          else ...[
-            Center(child: Text(monTour && enLigne ? t('À TOI DE JOUER', 'YOUR TURN') : '${t('Au tour de', 'Turn of')} $actif', style: st(18, accent))),
-            const SizedBox(height: 14),
-            if (x == null) ...menu() else ...vueTour(x),
-            if (x != null && (monTour || chef)) ...[
-              const SizedBox(height: 8),
-              bouton(t('Tour suivant', 'Next turn'), suivant),
+        appBar: AppBar(
+            title: Text(enLigne ? '${t('Salle', 'Room')} ${widget.code}' : t('Partie locale', 'Local game')),
+            actions: [
+              if (enLigne)
+                IconButton(
+                    tooltip: t('Copier le code', 'Copy code'),
+                    icon: const Icon(Icons.copy_rounded),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: widget.code!));
+                      message(t('Code copié', 'Code copied'));
+                    }),
+              IconButton(tooltip: t('Qui doit quoi', 'Who owes what'), icon: const Icon(Icons.receipt_long_rounded), onPressed: () => aller(context, const PageDettes())),
             ],
-          ],
-        ]));
+            bottom: TabBar(controller: onglets, tabs: [
+              Tab(icon: const Icon(Icons.sports_esports_rounded), text: t('Jeu', 'Game')),
+              Tab(icon: const Icon(Icons.leaderboard_rounded), text: '${t('Joueurs', 'Players')} ${joueurs.length}/$maxJoueurs'),
+              if (enLigne) Tab(icon: Badge(isLabelVisible: nonLus > 0, label: Text('$nonLus'), child: const Icon(Icons.chat_rounded)), text: t('Discussion', 'Chat')),
+            ])),
+        body: enAttente
+            ? Center(
+                child: Padding(
+                    padding: const EdgeInsets.all(30),
+                    child: Text(
+                        complet ? t('Salle complète : 10 joueurs maximum', 'Room full: 10 players maximum') : t('Connexion à la salle…', 'Joining the room…'),
+                        textAlign: TextAlign.center,
+                        style: st(17, clair))))
+            : IndexedStack(index: onglets.index, children: [ongletJeu(), ongletJoueurs(), if (enLigne) ongletDiscussion()]));
+  }
+
+  Widget ongletJeu() {
+    final x = tour;
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      Container(
+          padding: const EdgeInsets.all(14),
+          decoration: verre(),
+          child: Row(children: [
+            avatar(actif, 24),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${t('TOUR', 'TURN')} ${n + 1}', style: st(11, accent).copyWith(letterSpacing: 3)),
+              Text(enLigne && monTour ? t('À toi de jouer', 'Your turn') : '${t('Au tour de', 'Turn of')} $actif', style: st(18, clair)),
+              if (joueurs.length > 1) Text('${t('Ensuite', 'Next')} : $creancier', style: TextStyle(color: doux, fontSize: 12)),
+            ])),
+          ])),
+      const SizedBox(height: 14),
+      if (x == null) ...menu() else ...vueTour(x),
+      if (x != null && (monTour || chef)) ...[
+        const SizedBox(height: 8),
+        bouton(t('Tour suivant', 'Next turn'), suivant),
+      ],
+    ]);
+  }
+
+  Widget ongletJoueurs() {
+    final scores = Map<String, dynamic>.from(etat['scores'] as Map);
+    int score(String j) => ((scores[j] ?? 0) as num).toInt();
+    final classement = [...joueurs]..sort((a, b) => score(b) - score(a));
+    final journal = etat['journal'] as List? ?? [];
+    final jeux = {'roue': t('Roue', 'Wheel'), 'defi': t('Défi', 'Dare'), 'quiz': 'Quiz', 'choix': t('Tu préfères ?', 'Would you rather?'), 'question': 'Question'};
+    return ListView(padding: const EdgeInsets.all(16), children: [
+      titre(t('Classement', 'Ranking')),
+      for (var k = 0; k < classement.length; k++)
+        boite(
+            Row(children: [
+              SizedBox(width: 30, child: Text('${k + 1}', style: st(18, k == 0 ? dore : doux))),
+              avatar(classement[k], 20),
+              const SizedBox(width: 12),
+              Expanded(child: Text(classement[k], style: st(15, clair))),
+              if (classement[k] == actif) Padding(padding: const EdgeInsets.only(right: 10), child: Icon(Icons.play_arrow_rounded, color: accent)),
+              Text('${score(classement[k])} pts', style: st(15, accent)),
+            ]),
+            classement[k] == actif ? accent : doux),
+      if (enLigne)
+        SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(t('À distance', 'Remote'), style: st(15, clair)),
+            subtitle: Text(t('Les gages deviennent des dettes. Réglé par le créateur.', 'Dares become debts. Set by the host.'), style: TextStyle(color: doux)),
+            value: etat['distance'] == true,
+            onChanged: chef ? (v) => maj({'distance': v}) : null),
+      titre(t('Règles', 'Rules')),
+      boite(Text(
+          t('• De 1 à 10 joueurs, chacun son tour.\n• Le joueur actif choisit le jeu.\n• Défi réussi ou bonne réponse au quiz : +1 point.\n• À distance, un gage devient « tu dois à » le joueur suivant.\n• Chacun peut passer un gage qui le met mal à l’aise.',
+              '• 1 to 10 players, one turn each.\n• The active player picks the game.\n• Completed dare or right quiz answer: +1 point.\n• When remote, a dare becomes a debt to the next player.\n• Anyone may skip a dare that makes them uncomfortable.'),
+          style: TextStyle(color: clair, height: 1.6))),
+      if (journal.isNotEmpty) titre(t('Historique', 'History')),
+      for (final h in journal)
+        Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Text('${t('Tour', 'Turn')} ${h['n']}  ·  ${h['nom']}  ·  ${jeux[h['jeu']]}', style: TextStyle(color: doux))),
+    ]);
+  }
+
+  Widget ongletDiscussion() => Column(children: [
+        Expanded(
+            child: discussion.isEmpty
+                ? Center(child: Text(t('Écris le premier message', 'Send the first message'), style: TextStyle(color: doux)))
+                : ListView(reverse: true, padding: const EdgeInsets.all(14), children: [
+                    for (final m in discussion.reversed) bulle(m),
+                  ])),
+        SafeArea(
+            top: false,
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+                child: TextField(
+                    controller: saisie,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 300,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                        hintText: t('Ton message…', 'Your message…'),
+                        counterText: '',
+                        filled: true,
+                        fillColor: surface,
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(26)),
+                        suffixIcon: IconButton(icon: Icon(Icons.send_rounded, color: accent), onPressed: ecrire))))),
+      ]);
+
+  Widget bulle(Map<String, dynamic> m) {
+    final moi = m['nom'] == pseudo.value;
+    final d = DateTime.fromMillisecondsSinceEpoch((m['h'] as num).toInt());
+    final heure = '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+    return Align(
+        alignment: moi ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+            constraints: const BoxConstraints(maxWidth: 290),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(color: moi ? bleu : surface, borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (!moi) Text('${m['nom']}', style: st(11, accent)),
+              Text('${m['msg']}', style: TextStyle(color: moi ? Colors.white : clair, fontSize: 15)),
+              Text(heure, style: TextStyle(color: moi ? Colors.white70 : doux, fontSize: 10)),
+            ])));
   }
 }
 
