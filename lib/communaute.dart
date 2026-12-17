@@ -34,7 +34,7 @@ void _msg(BuildContext c, String t) =>
     ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(t)));
 
 String _code() {
-  a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   final r = Random.secure();
   return List.generate(6, (_) => a[r.nextInt(a.length)]).join();
 }
@@ -53,7 +53,7 @@ Widget _avatar(String n, {double r = 20}) => CircleAvatar(
     radius: r,
     backgroundColor: _violet,
     child: Text(n.isEmpty ? '?' : n[0].toUpperCase(),
-        style: TextStyle(
+        style: const TextStyle(
             color: Colors.white, fontWeight: FontWeight.bold)));
 
 Widget _champ(TextEditingController c, String h) => TextField(
@@ -66,14 +66,14 @@ class _Composer extends StatelessWidget {
   final VoidCallback onSend;
   final String hint;
   final Widget? haut;
-  _Composer(this.c, this.onSend, this.hint, {this.haut});
+  const _Composer(this.c, this.onSend, this.hint, {this.haut});
 
   @override
   Widget build(BuildContext context) => SafeArea(
         top: false,
         child: Container(
           color: _card,
-          padding: EdgeInsets.fromLTRB(14, 6, 6, 6),
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             if (haut != null) haut!,
             Row(children: [
@@ -86,7 +86,7 @@ class _Composer extends StatelessWidget {
                 style: _b,
                 decoration: InputDecoration(
                     hintText: hint,
-                    hintStyle: TextStyle(color: Colors.white38),
+                    hintStyle: const TextStyle(color: Colors.white38),
                     border: InputBorder.none),
               )),
               IconButton(
@@ -137,9 +137,9 @@ class _PCState extends State<PageCommunaute>
 
   @override
   Widget build(BuildContext context) {
-    if (_uid == null) return PageCommu();
+    if (_uid == null) return const PageCommu();
 if (_uid == null) {
-      return Scaffold(
+      return const Scaffold(
           backgroundColor: _bg,
           body: Center(
               child: Text('Connecte-toi pour accéder à la communauté',
@@ -156,7 +156,7 @@ if (_uid == null) {
           indicatorColor: _cyan,
           labelColor: _cyan,
           unselectedLabelColor: Colors.white54,
-          tabs: [
+          tabs: const [
             Tab(text: 'Public'),
             Tab(text: 'Communautés'),
             Tab(text: 'Messages'),
@@ -165,7 +165,7 @@ if (_uid == null) {
       ),
       body: TabBarView(
           controller: _t,
-          children: [PageCommu(), _Communautes(), _Messages()]),
+          children: const [PageCommu(), _Communautes(), _Messages()]),
     );
   }
 }
@@ -214,13 +214,13 @@ class _FPState extends State<FilPosts> {
                     child: Text('Erreur : ${s.error}', style: _g));
               }
               if (!s.hasData) {
-                return Center(child: CircularProgressIndicator());
+                return const Center(child: CircularProgressIndicator());
               }
               final all = s.data!;
               final racines =
                   all.where((p) => p['parent_id'] == null).toList();
               if (racines.isEmpty) {
-                return Center(
+                return const Center(
                     child: Text('Aucune publication. Lance la discussion !',
                         style: _g));
               }
@@ -250,24 +250,24 @@ class _PostTuile extends StatelessWidget {
   final _M p;
   final int nb;
   final VoidCallback onTap;
-  _PostTuile(this.p, this.nb, this.onTap);
+  const _PostTuile(this.p, this.nb, this.onTap);
 
   @override
   Widget build(BuildContext context) {
     final nom = '${p['author_name']}';
     return Card(
       color: _card,
-      margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: EdgeInsets.all(14),
+          padding: const EdgeInsets.all(14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               _avatar(nom, r: 18),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Expanded(
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,13 +277,13 @@ class _PostTuile extends StatelessWidget {
                     Text(_heure(p['created_at']), style: _g),
                   ])),
             ]),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Text('${p['content']}', style: _b),
-            SizedBox(height: 10),
+            const SizedBox(height: 10),
             Row(children: [
-              Icon(Icons.chat_bubble_outline_rounded,
+              const Icon(Icons.chat_bubble_outline_rounded,
                   size: 16, color: _cyan),
-              SizedBox(width: 6),
+              const SizedBox(width: 6),
               Text(nb == 0 ? 'Répondre' : '$nb réponse${nb > 1 ? 's' : ''}',
                   style: TextStyle(color: _cyan, fontSize: 13)),
             ]),
@@ -337,7 +337,7 @@ class _PFState extends State<PageFil> {
         appBar: AppBar(
             backgroundColor: _bg,
             foregroundColor: Colors.white,
-            title: Text('Discussion')),
+            title: const Text('Discussion')),
         body: Column(children: [
           Expanded(
             child: StreamBuilder<List<_M>>(
@@ -348,14 +348,14 @@ class _PFState extends State<PageFil> {
                     .toList();
                 return ListView(children: [
                   _PostTuile(widget.post, rep.length, () {}),
-                  Padding(
+                  const Padding(
                       padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text('Réponses', style: _g)),
                   for (final r in rep)
                     Padding(
-                      padding: EdgeInsets.fromLTRB(28, 4, 12, 4),
+                      padding: const EdgeInsets.fromLTRB(28, 4, 12, 4),
                       child: Container(
-                        padding: EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                             color: _card,
                             borderRadius: BorderRadius.circular(14)),
@@ -364,27 +364,27 @@ class _PFState extends State<PageFil> {
                             children: [
                               Row(children: [
                                 _avatar('${r['author_name']}', r: 13),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text('${r['author_name']}',
                                     style: _b.copyWith(
                                         fontWeight: FontWeight.bold)),
-                                Spacer(),
+                                const Spacer(),
                                 Text(_heure(r['created_at']), style: _g),
                               ]),
-                              SizedBox(height: 8),
+                              const SizedBox(height: 8),
                               Text('${r['content']}', style: _b),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
                                     onPressed: () => setState(
                                         () => _cible = '${r['author_name']}'),
-                                    child: Text('Répondre',
+                                    child: const Text('Répondre',
                                         style: TextStyle(color: _cyan))),
                               ),
                             ]),
                       ),
                     ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                 ]);
               },
             ),
@@ -400,7 +400,7 @@ class _PFState extends State<PageFil> {
                         child: Text('Réponse à @$_cible',
                             style: TextStyle(color: _cyan))),
                     IconButton(
-                        icon: Icon(Icons.close,
+                        icon: const Icon(Icons.close,
                             size: 18, color: Colors.white54),
                         onPressed: () => setState(() => _cible = null)),
                   ]),
@@ -412,7 +412,7 @@ class _PFState extends State<PageFil> {
 // ───────────────────────── COMMUNAUTÉS ─────────────────────────
 
 class _Communautes extends StatefulWidget {
-  _Communautes();
+  const _Communautes();
   @override
   State<_Communautes> createState() => _CState();
 }
@@ -452,7 +452,7 @@ class _CState extends State<_Communautes> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: Text('Nouvelle communauté', style: _b),
+              title: const Text('Nouvelle communauté', style: _b),
               content: Column(mainAxisSize: MainAxisSize.min, children: [
                 _champ(n, 'Nom'),
                 _champ(d, 'Description'),
@@ -460,10 +460,10 @@ class _CState extends State<_Communautes> {
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text('Annuler')),
+                    child: const Text('Annuler')),
                 FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: Text('Créer')),
+                    child: const Text('Créer')),
               ],
             ));
     if (ok != true || n.text.trim().isEmpty) return;
@@ -492,15 +492,15 @@ class _CState extends State<_Communautes> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: Text('Rejoindre avec un code', style: _b),
+              title: const Text('Rejoindre avec un code', style: _b),
               content: _champ(k, 'Code (6 caractères)'),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text('Annuler')),
+                    child: const Text('Annuler')),
                 FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: Text('Rejoindre')),
+                    child: const Text('Rejoindre')),
               ],
             ));
     if (ok != true || k.text.trim().isEmpty) return;
@@ -521,12 +521,12 @@ class _CState extends State<_Communautes> {
               backgroundColor: _card,
               onPressed: _rejoindre,
               child: Icon(Icons.vpn_key_rounded, color: _cyan)),
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           FloatingActionButton(
               heroTag: 'fs_new',
               backgroundColor: _violet,
               onPressed: _creer,
-              child: Icon(Icons.group_add_rounded, color: Colors.white)),
+              child: const Icon(Icons.group_add_rounded, color: Colors.white)),
         ]),
         body: FutureBuilder<List<dynamic>>(
           future: _f,
@@ -535,18 +535,18 @@ class _CState extends State<_Communautes> {
               return Center(child: Text('Erreur : ${s.error}', style: _g));
             }
             if (!s.hasData) {
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             }
             final membres = s.data![0] as List;
             final invs = s.data![1] as List;
             return RefreshIndicator(
               onRefresh: () async => _maj(),
-              child: ListView(padding: EdgeInsets.only(bottom: 140), children: [
+              child: ListView(padding: const EdgeInsets.only(bottom: 140), children: [
                 for (final i in invs)
                   Card(
                     color: _card,
                     margin:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     child: ListTile(
                       leading: Icon(Icons.mail_rounded, color: _cyan),
                       title: Text(
@@ -555,18 +555,18 @@ class _CState extends State<_Communautes> {
                       subtitle: Text('de ${i['from_name'] ?? ''}', style: _g),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
-                            icon: Icon(Icons.check_circle,
+                            icon: const Icon(Icons.check_circle,
                                 color: Colors.greenAccent),
                             onPressed: () => _repondre(i['id'], true)),
                         IconButton(
-                            icon: Icon(Icons.cancel,
+                            icon: const Icon(Icons.cancel,
                                 color: Colors.redAccent),
                             onPressed: () => _repondre(i['id'], false)),
                       ]),
                     ),
                   ),
                 if (membres.isEmpty && invs.isEmpty)
-                  Padding(
+                  const Padding(
                       padding: EdgeInsets.all(40),
                       child: Center(
                           child: Text(
@@ -584,7 +584,7 @@ class _CState extends State<_Communautes> {
 
   Widget _tuileCom(BuildContext ctx, _M c) => Card(
         color: _card,
-        margin: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: ListTile(
           leading: _avatar('${c['name']}'),
@@ -592,7 +592,7 @@ class _CState extends State<_Communautes> {
               style: _b.copyWith(fontWeight: FontWeight.bold)),
           subtitle: Text('${c['description'] ?? ''}',
               maxLines: 1, overflow: TextOverflow.ellipsis, style: _g),
-          trailing: Icon(Icons.chevron_right, color: Colors.white38),
+          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
           onTap: () => Navigator.push(ctx,
                   MaterialPageRoute(builder: (_) => _PageCom(c)))
               .then((_) => _maj()),
@@ -602,7 +602,7 @@ class _CState extends State<_Communautes> {
 
 class _PageCom extends StatelessWidget {
   final _M c;
-  _PageCom(this.c);
+  const _PageCom(this.c);
 
   void _info(BuildContext ctx) {
     final inv = TextEditingController();
@@ -622,18 +622,18 @@ class _PageCom extends StatelessWidget {
                   style: _b.copyWith(fontSize: 20, fontWeight: FontWeight.bold)),
               if ('${c['description'] ?? ''}'.isNotEmpty)
                 Padding(
-                    padding: EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: 6),
                     child: Text('${c['description']}', style: _g)),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Row(children: [
-                Text('Code : ', style: _b),
+                const Text('Code : ', style: _b),
                 SelectableText('${c['code']}',
                     style: _b.copyWith(
                         color: _cyan,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 3,
                         fontSize: 18)),
-                Spacer(),
+                const Spacer(),
                 IconButton(
                     icon: Icon(Icons.copy_rounded, color: _cyan),
                     onPressed: () {
@@ -665,10 +665,10 @@ class _PageCom extends StatelessWidget {
                         }
                       }),
                 ]),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               TextButton.icon(
-                icon: Icon(Icons.logout_rounded, color: Colors.redAccent),
-                label: Text('Quitter la communauté',
+                icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                label: const Text('Quitter la communauté',
                     style: TextStyle(color: Colors.redAccent)),
                 onPressed: () async {
                   try {
@@ -698,7 +698,7 @@ class _PageCom extends StatelessWidget {
           title: Text('${c['name']}'),
           actions: [
             IconButton(
-                icon: Icon(Icons.info_outline_rounded),
+                icon: const Icon(Icons.info_outline_rounded),
                 onPressed: () => _info(context)),
           ],
         ),
@@ -709,7 +709,7 @@ class _PageCom extends StatelessWidget {
 // ───────────────────────── MESSAGES PRIVÉS ─────────────────────────
 
 class _Messages extends StatefulWidget {
-  _Messages();
+  const _Messages();
   @override
   State<_Messages> createState() => _MState();
 }
@@ -726,15 +726,15 @@ class _MState extends State<_Messages> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: Text('Nouveau message', style: _b),
+              title: const Text('Nouveau message', style: _b),
               content: _champ(k, 'Pseudo exact'),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, false),
-                    child: Text('Annuler')),
+                    child: const Text('Annuler')),
                 FilledButton(
                     onPressed: () => Navigator.pop(ctx, true),
-                    child: Text('Ouvrir')),
+                    child: const Text('Ouvrir')),
               ],
             ));
     if (ok != true || k.text.trim().isEmpty) return;
@@ -760,7 +760,7 @@ class _MState extends State<_Messages> {
         floatingActionButton: FloatingActionButton(
             backgroundColor: _violet,
             onPressed: _nouveau,
-            child: Icon(Icons.edit_rounded, color: Colors.white)),
+            child: const Icon(Icons.edit_rounded, color: Colors.white)),
         body: StreamBuilder<List<_M>>(
           stream: _s,
           builder: (ctx, s) {
@@ -768,7 +768,7 @@ class _MState extends State<_Messages> {
               return Center(child: Text('Erreur : ${s.error}', style: _g));
             }
             if (!s.hasData) {
-              return Center(child: CircularProgressIndicator());
+              return const Center(child: CircularProgressIndicator());
             }
             final conv = <String, _M>{};
             for (final m in s.data!) {
@@ -776,7 +776,7 @@ class _MState extends State<_Messages> {
               conv.putIfAbsent(peer, () => m);
             }
             if (conv.isEmpty) {
-              return Center(
+              return const Center(
                   child: Text('Aucune conversation. Appuie sur ✎ pour écrire.',
                       style: _g));
             }
@@ -844,7 +844,7 @@ class _DMState extends State<PageDM> {
           foregroundColor: Colors.white,
           title: Row(children: [
             _avatar(widget.peerName, r: 16),
-            SizedBox(width: 10),
+            const SizedBox(width: 10),
             Text(widget.peerName),
           ]),
         ),
@@ -860,7 +860,7 @@ class _DMState extends State<PageDM> {
                         m['receiver_id'] == _uid)).toList();
                 return ListView.builder(
                   reverse: true,
-                  padding: EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
                   itemCount: l.length,
                   itemBuilder: (_, i) {
                     final m = l[i];
@@ -869,9 +869,9 @@ class _DMState extends State<PageDM> {
                       alignment:
                           moi ? Alignment.centerRight : Alignment.centerLeft,
                       child: Container(
-                        constraints: BoxConstraints(maxWidth: 280),
-                        margin: EdgeInsets.symmetric(vertical: 3),
-                        padding: EdgeInsets.fromLTRB(14, 10, 14, 6),
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        margin: const EdgeInsets.symmetric(vertical: 3),
+                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
                         decoration: BoxDecoration(
                           color: moi ? _violet : _card,
                           borderRadius: BorderRadius.circular(18),
@@ -880,9 +880,9 @@ class _DMState extends State<PageDM> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text('${m['content']}', style: _b),
-                              SizedBox(height: 2),
+                              const SizedBox(height: 2),
                               Text(_heure(m['created_at']),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       color: Colors.white60, fontSize: 10)),
                             ]),
                       ),
