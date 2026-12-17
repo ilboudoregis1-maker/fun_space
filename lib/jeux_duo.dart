@@ -9,10 +9,23 @@ import 'distant.dart';
 final _r = Random();
 const _types = ['Vérité', 'Action'];
 const _sections = ['Famille', 'Amis', 'Amour', 'Collègues', 'Proches', 'Soirée'];
-const _base = <String, List<String>>{};
+final _base = <String, List<String>>{
+  "Vérité Famille": ["Ton plus gros mensonge à tes parents ?", "Qui est ton préféré dans la famille ?", "Ton pire souvenir de vacances en famille ?", "Un truc jamais dit à ta mère ?", "Ta plus grosse bêtise d'enfant ?", "Qui te comprend le mieux chez toi ?"],
+  "Vérité Amis": ["Ton secret gardé le plus longtemps ?", "Qui ici t'agace le plus ?", "Ton plus gros fou rire ?", "Un ami que tu as déjà déçu ?", "Qui ici est le plus drôle ?", "Ta pire honte devant un ami ?"],
+  "Vérité Amour": ["Ton premier crush ?", "Déjà ghosté quelqu'un ?", "Ton plus gros râteau ?", "Le geste qui te fait craquer ?", "Tu crois au coup de foudre ?", "Déjà stalké un ex ?"],
+  "Vérité Collègues": ["Un collègue que tu évites ?", "Déjà fait semblant d'être malade ?", "Ton pire moment au boulot ?", "Ton métier de rêve ?", "Une règle du boulot que tu détestes ?", "Le plus drôle de l'équipe ?"],
+  "Vérité Proches": ["Qui compte le plus pour toi ?", "Une promesse non tenue ?", "Ce que tu admires chez nous ?", "Ton plus grand regret ?", "Ta dernière fois en larmes ?", "Un truc que tu caches à tous ?"],
+  "Vérité Soirée": ["Ton pire moment en soirée ?", "Ta chanson honteuse préférée ?", "Dernier message envoyé tard la nuit ?", "Déjà fui une soirée ?", "Ton plus gros fail en public ?", "Déjà dansé comme un fou ?"],
+  "Action Famille": ["Imite ton père 10 secondes.", "Fais un câlin à quelqu'un.", "Chante une berceuse.", "Raconte une blague nulle.", "Parle comme un bébé 1 minute.", "Fais un compliment à chacun."],
+  "Action Amis": ["Danse 15 secondes sans t'arrêter.", "Imite un autre joueur.", "Parle en robot pendant 2 tours.", "Fais 10 pompes.", "Dis un truc gentil à ton voisin.", "Envoie un emoji bizarre à un ami."],
+  "Action Amour": ["Dis une phrase d'amour dramatique.", "Fais un regard de film romantique.", "Invente un mini poème d'amour.", "Fais un compliment sincère.", "Mime une demande en mariage.", "Chante une chanson d'amour."],
+  "Action Collègues": ["Fais ton discours de patron.", "Mime une réunion ennuyeuse.", "Imite le téléphone du bureau.", "Présente-toi comme sur un CV.", "Fais un toast à l'équipe.", "Invente une note de service drôle."],
+  "Action Proches": ["Dis merci à quelqu'un ici.", "Fais rire tout le monde.", "Fais un câlin de 5 secondes.", "Montre ta photo la plus ridicule.", "Écris un mot gentil à un proche.", "Raconte un souvenir drôle."],
+  "Action Soirée": ["Danse 20 secondes sans musique.", "Chante le refrain d'un tube.", "Fais un cri de victoire.", "Imite un DJ.", "Bois un verre d'eau cul sec.", "Fais un selfie moche."],
+};
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];
-List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle], ...suggestions(cle)];
+List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle]];
 
 class JeuVerite extends StatefulWidget {
   const JeuVerite({super.key});
@@ -40,7 +53,8 @@ class _Ve extends State<JeuVerite> {
 
   void _montrer(Map p) {
     if (!mounted) return;
-    HapticFeedback.mediumImpact();
+    HapticFeedback.heavyImpact();
+    SystemSound.play(SystemSoundType.click);
     setState(() {
       nom = '${p['nom']}';
       type = '${p['type']}';
@@ -112,12 +126,12 @@ class _Ve extends State<JeuVerite> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               if (nom.isNotEmpty) Text('$nom · $type', textAlign: TextAlign.center, style: st(16, ambre)),
               const SizedBox(height: 12),
-              Text(texte.isEmpty ? t('Vérité ou action ?', 'Truth or dare?') : texte, textAlign: TextAlign.center, style: st(26)),
+              AnimatedSwitcher(duration: const Duration(milliseconds: 400), transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: FadeTransition(opacity: a, child: c)), child: Text(texte.isEmpty ? t('Vérité ou action ?', 'Truth or dare?') : texte, key: ValueKey(texte + nom), textAlign: TextAlign.center, style: st(texte.length > 50 ? 22 : 28))),
             ])),
         const SizedBox(height: 14),
         Row(children: [
           for (final ty in _types)
-            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(onPressed: () => tirer(ty), child: Text(ty)))),
+            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: ty == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), padding: const EdgeInsets.symmetric(vertical: 18)), onPressed: () => tirer(ty), child: Text(ty, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))))),
         ]),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: enLigne, icon: const Icon(Icons.wifi_rounded), label: Text(canal == null ? t('Jouer en ligne', 'Play online') : '${t('En ligne', 'Online')} : $code')),

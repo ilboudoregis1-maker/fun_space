@@ -1,3 +1,5 @@
+import 'dart:math' as mth;
+import 'distant.dart';
 import 'package:flutter/material.dart';
 import 'commun.dart';
 import 'compte.dart';
@@ -35,7 +37,10 @@ class PageAccueil extends StatelessWidget {
 
   Widget salut() {
     final h = DateTime.now().hour;
-    final m = h < 12 ? t('Débute bien la matinée', 'Have a great morning') : h < 18 ? t('Passe un bel après-midi', 'Have a lovely afternoon') : t('Passe une douce soirée', 'Have a sweet evening');
+    final m0 = h < 12 ? t('Débute bien la matinée', 'Have a great morning') : h < 18 ? t('Passe un bel après-midi', 'Have a lovely afternoon') : t('Passe une douce soirée', 'Have a sweet evening');
+    final mom = h < 12 ? 'matin' : h < 18 ? 'apres-midi' : 'soir';
+    final dist = [...?distantes['accueil ' + mom], ...?distantes['accueil tous']];
+    final m = dist.isEmpty ? m0 : dist[mth.Random().nextInt(dist.length)];
     return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(22),
