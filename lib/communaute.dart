@@ -1,0 +1,897 @@
+import 'dart:math';
+import 'commu.dart' show PageCommu;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+final _sb = Supabase.instance.client;
+const _bg = Color(0xFF0B1026);
+const _card = Color(0xFF161C3A);
+const _cyan = Color(0xFF22D3EE);
+const _violet = Color(0xFF8B5CF6);
+const _b = TextStyle(color: Colors.white);
+const _g = TextStyle(color: Colors.white54, fontSize: 12);
+
+typedef _M = Map<String, dynamic>;
+
+String? get _uid => _sb.auth.currentUser?.id;
+
+String get _moi {
+  final u = _sb.auth.currentUser;
+  return (u?.userMetadata?['pseudo'] ?? u?.email?.split('@').first ?? 'Anonyme')
+      .toString();
+}
+
+String _heure(dynamic iso) {
+  final d = DateTime.tryParse('$iso')?.toLocal();
+  if (d == null) return '';
+  String z(int n) => n.toString().padLeft(2, '0');
+  return '${z(d.day)}/${z(d.month)} ${z(d.hour)}:${z(d.minute)}';
+}
+
+void _msg(BuildContext c, String t) =>
+    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(t)));
+
+String _code() {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final r = Random.secure();
+  return List.generate(6, (_) => a[r.nextInt(a.length)]).join();
+}
+
+Future<_M?> _chercher(String pseudo) async {
+  final r = await _sb
+      .from('fs_profiles')
+      .select()
+      .ilike('pseudo', pseudo.trim())
+      .neq('id', _uid!)
+      .limit(1);
+  return r.isEmpty ? null : Map<String, dynamic>.from(r.first);
+}
+
+Widget _avatar(String n, {double r = 20}) => CircleAvatar(
+    radius: r,
+    backgroundColor: _violet,
+    child: Text(n.isEmpty ? '?' : n[0].toUpperCase(),
+        style: const TextStyle(
+            color: Colors.white, fontWeight: FontWeight.bold)));
+
+Widget _champ(TextEditingController c, String h) => TextField(
+    controller: c,
+    style: _b,
+    decoration: InputDecoration(hintText: h, hintStyle: _g));
+
+class _Composer extends StatelessWidget {
+  final TextEditingController c;
+  final VoidCallback onSend;
+  final String hint;
+  final Widget? haut;
+  const _Composer(this.c, this.onSend, this.hint, {this.haut});
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Container(
+          color: _card,
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            if (haut != null) haut!,
+            Row(children: [
+              Expanded(
+                  child: TextField(
+                controller: c,
+                minLines: 1,
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                style: _b,
+                decoration: InputDecoration(
+                    hintText: hint,
+                    hintStyle: const TextStyle(color: Colors.white38),
+                    border: InputBorder.none),
+              )),
+              IconButton(
+                  icon: const Icon(Icons.send_rounded, color: _cyan),
+                  onPressed: onSend),
+            ]),
+          ]),
+        ),
+      );
+}
+
+// ───────────────────────── PAGE PRINCIPALE ─────────────────────────
+
+class PageCommunaute extends StatefulWidget {
+  const PageCommunaute({super.key});
+  @override
+  State<PageCommunaute> createState() => _PCState();
+}
+
+class _PCState extends State<PageCommunaute>
+    with SingleTickerProviderStateMixin {
+  late final TabController _t = TabController(length: 3, vsync: this);
+
+  @override
+  void initState() {
+    super.initState();
+    _profil();
+  }
+
+  @override
+  void didUpdateWidget(PageCommunaute o) {
+    super.didUpdateWidget(o);
+    _profil();
+  }
+
+  Future<void> _profil() async {
+    if (_uid == null) return;
+    try {
+      await _sb.from('fs_profiles').upsert({'id': _uid, 'pseudo': _moi});
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_uid == null) return const PageCommu();
+if (_uid == null) {
+      return const Scaffold(
+          backgroundColor: _bg,
+          body: Center(
+              child: Text('Connecte-toi pour accéder à la communauté',
+                  style: _b)));
+    }
+    return Scaffold(
+      backgroundColor: _bg,
+      appBar: AppBar(
+        backgroundColor: _bg,
+        foregroundColor: Colors.white,
+        toolbarHeight: 0,
+        bottom: TabBar(
+          controller: _t,
+          indicatorColor: _cyan,
+          labelColor: _cyan,
+          unselectedLabelColor: Colors.white54,
+          tabs: const [
+            Tab(text: 'Public'),
+            Tab(text: 'Communautés'),
+            Tab(text: 'Messages'),
+          ],
+        ),
+      ),
+      body: TabBarView(
+          controller: _t,
+          children: const [PageCommu(), _Communautes(), _Messages()]),
+    );
+  }
+}
+
+// ───────────────────────── FIL DE PUBLICATIONS ─────────────────────────
+
+class FilPosts extends StatefulWidget {
+  final String space;
+  const FilPosts(this.space, {super.key});
+  @override
+  State<FilPosts> createState() => _FPState();
+}
+
+class _FPState extends State<FilPosts> {
+  final _c = TextEditingController();
+  late final Stream<List<_M>> _s = _sb
+      .from('fs_posts')
+      .stream(primaryKey: ['id'])
+      .eq('space', widget.space)
+      .order('created_at', ascending: false);
+
+  Future<void> _envoyer() async {
+    final t = _c.text.trim();
+    if (t.isEmpty) return;
+    _c.clear();
+    try {
+      await _sb.from('fs_posts').insert({
+        'space': widget.space,
+        'author_id': _uid,
+        'author_name': _moi,
+        'content': t,
+      });
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Expanded(
+          child: StreamBuilder<List<_M>>(
+            stream: _s,
+            builder: (ctx, s) {
+              if (s.hasError) {
+                return Center(
+                    child: Text('Erreur : ${s.error}', style: _g));
+              }
+              if (!s.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              final all = s.data!;
+              final racines =
+                  all.where((p) => p['parent_id'] == null).toList();
+              if (racines.isEmpty) {
+                return const Center(
+                    child: Text('Aucune publication. Lance la discussion !',
+                        style: _g));
+              }
+              return ListView.builder(
+                itemCount: racines.length,
+                itemBuilder: (_, i) {
+                  final p = racines[i];
+                  final nb =
+                      all.where((r) => r['parent_id'] == p['id']).length;
+                  return _PostTuile(
+                      p,
+                      nb,
+                      () => Navigator.push(
+                          ctx,
+                          MaterialPageRoute(
+                              builder: (_) => PageFil(p))));
+                },
+              );
+            },
+          ),
+        ),
+        _Composer(_c, _envoyer, 'Quoi de neuf ?'),
+      ]);
+}
+
+class _PostTuile extends StatelessWidget {
+  final _M p;
+  final int nb;
+  final VoidCallback onTap;
+  const _PostTuile(this.p, this.nb, this.onTap);
+
+  @override
+  Widget build(BuildContext context) {
+    final nom = '${p['author_name']}';
+    return Card(
+      color: _card,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              _avatar(nom, r: 18),
+              const SizedBox(width: 10),
+              Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                    Text(nom,
+                        style: _b.copyWith(fontWeight: FontWeight.bold)),
+                    Text(_heure(p['created_at']), style: _g),
+                  ])),
+            ]),
+            const SizedBox(height: 10),
+            Text('${p['content']}', style: _b),
+            const SizedBox(height: 10),
+            Row(children: [
+              const Icon(Icons.chat_bubble_outline_rounded,
+                  size: 16, color: _cyan),
+              const SizedBox(width: 6),
+              Text(nb == 0 ? 'Répondre' : '$nb réponse${nb > 1 ? 's' : ''}',
+                  style: const TextStyle(color: _cyan, fontSize: 13)),
+            ]),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+// ───────────────────────── DISCUSSION / DÉBAT ─────────────────────────
+
+class PageFil extends StatefulWidget {
+  final _M post;
+  const PageFil(this.post, {super.key});
+  @override
+  State<PageFil> createState() => _PFState();
+}
+
+class _PFState extends State<PageFil> {
+  final _c = TextEditingController();
+  String? _cible;
+  late final Stream<List<_M>> _s = _sb
+      .from('fs_posts')
+      .stream(primaryKey: ['id'])
+      .eq('space', '${widget.post['space']}')
+      .order('created_at', ascending: true);
+
+  Future<void> _envoyer() async {
+    final t = _c.text.trim();
+    if (t.isEmpty) return;
+    final texte = _cible != null ? '@$_cible $t' : t;
+    _c.clear();
+    setState(() => _cible = null);
+    try {
+      await _sb.from('fs_posts').insert({
+        'space': widget.post['space'],
+        'parent_id': widget.post['id'],
+        'author_id': _uid,
+        'author_name': _moi,
+        'content': texte,
+      });
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: _bg,
+        appBar: AppBar(
+            backgroundColor: _bg,
+            foregroundColor: Colors.white,
+            title: const Text('Discussion')),
+        body: Column(children: [
+          Expanded(
+            child: StreamBuilder<List<_M>>(
+              stream: _s,
+              builder: (ctx, s) {
+                final rep = (s.data ?? [])
+                    .where((r) => r['parent_id'] == widget.post['id'])
+                    .toList();
+                return ListView(children: [
+                  _PostTuile(widget.post, rep.length, () {}),
+                  const Padding(
+                      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: Text('Réponses', style: _g)),
+                  for (final r in rep)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 4, 12, 4),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                            color: _card,
+                            borderRadius: BorderRadius.circular(14)),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                _avatar('${r['author_name']}', r: 13),
+                                const SizedBox(width: 8),
+                                Text('${r['author_name']}',
+                                    style: _b.copyWith(
+                                        fontWeight: FontWeight.bold)),
+                                const Spacer(),
+                                Text(_heure(r['created_at']), style: _g),
+                              ]),
+                              const SizedBox(height: 8),
+                              Text('${r['content']}', style: _b),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                    onPressed: () => setState(
+                                        () => _cible = '${r['author_name']}'),
+                                    child: const Text('Répondre',
+                                        style: TextStyle(color: _cyan))),
+                              ),
+                            ]),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+                ]);
+              },
+            ),
+          ),
+          _Composer(
+            _c,
+            _envoyer,
+            'Ta réponse…',
+            haut: _cible == null
+                ? null
+                : Row(children: [
+                    Expanded(
+                        child: Text('Réponse à @$_cible',
+                            style: const TextStyle(color: _cyan))),
+                    IconButton(
+                        icon: const Icon(Icons.close,
+                            size: 18, color: Colors.white54),
+                        onPressed: () => setState(() => _cible = null)),
+                  ]),
+          ),
+        ]),
+      );
+}
+
+// ───────────────────────── COMMUNAUTÉS ─────────────────────────
+
+class _Communautes extends StatefulWidget {
+  const _Communautes();
+  @override
+  State<_Communautes> createState() => _CState();
+}
+
+class _CState extends State<_Communautes> {
+  late Future<List<dynamic>> _f = _charger();
+
+  Future<List<dynamic>> _charger() async {
+    final m = await _sb
+        .from('fs_members')
+        .select('fs_communities(*)')
+        .eq('user_id', _uid!);
+    final inv = await _sb
+        .from('fs_invitations')
+        .select('id, from_name, fs_communities(name)')
+        .eq('to_user', _uid!)
+        .eq('status', 'pending');
+    return [m, inv];
+  }
+
+  void _maj() => setState(() {
+        _f = _charger();
+      });
+
+  Future<void> _repondre(dynamic id, bool ok) async {
+    try {
+      await _sb.rpc('repondre_invitation', params: {'inv': id, 'ok': ok});
+      _maj();
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  Future<void> _creer() async {
+    final n = TextEditingController(), d = TextEditingController();
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+              backgroundColor: _card,
+              title: const Text('Nouvelle communauté', style: _b),
+              content: Column(mainAxisSize: MainAxisSize.min, children: [
+                _champ(n, 'Nom'),
+                _champ(d, 'Description'),
+              ]),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Annuler')),
+                FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Créer')),
+              ],
+            ));
+    if (ok != true || n.text.trim().isEmpty) return;
+    try {
+      final c = await _sb
+          .from('fs_communities')
+          .insert({
+            'name': n.text.trim(),
+            'description': d.text.trim(),
+            'owner_id': _uid,
+            'code': _code(),
+          })
+          .select()
+          .single();
+      await _sb.from('fs_members').insert(
+          {'community_id': c['id'], 'user_id': _uid, 'role': 'owner'});
+      _maj();
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  Future<void> _rejoindre() async {
+    final k = TextEditingController();
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+              backgroundColor: _card,
+              title: const Text('Rejoindre avec un code', style: _b),
+              content: _champ(k, 'Code (6 caractères)'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Annuler')),
+                FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Rejoindre')),
+              ],
+            ));
+    if (ok != true || k.text.trim().isEmpty) return;
+    try {
+      await _sb.rpc('rejoindre_par_code', params: {'p_code': k.text.trim()});
+      _maj();
+    } catch (e) {
+      if (mounted) _msg(context, 'Code invalide ou erreur');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.transparent,
+        floatingActionButton: Column(mainAxisSize: MainAxisSize.min, children: [
+          FloatingActionButton.small(
+              heroTag: 'fs_code',
+              backgroundColor: _card,
+              onPressed: _rejoindre,
+              child: const Icon(Icons.vpn_key_rounded, color: _cyan)),
+          const SizedBox(height: 10),
+          FloatingActionButton(
+              heroTag: 'fs_new',
+              backgroundColor: _violet,
+              onPressed: _creer,
+              child: const Icon(Icons.group_add_rounded, color: Colors.white)),
+        ]),
+        body: FutureBuilder<List<dynamic>>(
+          future: _f,
+          builder: (ctx, s) {
+            if (s.hasError) {
+              return Center(child: Text('Erreur : ${s.error}', style: _g));
+            }
+            if (!s.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final membres = s.data![0] as List;
+            final invs = s.data![1] as List;
+            return RefreshIndicator(
+              onRefresh: () async => _maj(),
+              child: ListView(padding: const EdgeInsets.only(bottom: 140), children: [
+                for (final i in invs)
+                  Card(
+                    color: _card,
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    child: ListTile(
+                      leading: const Icon(Icons.mail_rounded, color: _cyan),
+                      title: Text(
+                          'Invitation : ${i['fs_communities']?['name'] ?? ''}',
+                          style: _b),
+                      subtitle: Text('de ${i['from_name'] ?? ''}', style: _g),
+                      trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                        IconButton(
+                            icon: const Icon(Icons.check_circle,
+                                color: Colors.greenAccent),
+                            onPressed: () => _repondre(i['id'], true)),
+                        IconButton(
+                            icon: const Icon(Icons.cancel,
+                                color: Colors.redAccent),
+                            onPressed: () => _repondre(i['id'], false)),
+                      ]),
+                    ),
+                  ),
+                if (membres.isEmpty && invs.isEmpty)
+                  const Padding(
+                      padding: EdgeInsets.all(40),
+                      child: Center(
+                          child: Text(
+                              'Crée une communauté ou rejoins-en une avec un code.',
+                              textAlign: TextAlign.center,
+                              style: _g))),
+                for (final m in membres)
+                  if (m['fs_communities'] != null)
+                    _tuileCom(ctx, Map<String, dynamic>.from(m['fs_communities'])),
+              ]),
+            );
+          },
+        ),
+      );
+
+  Widget _tuileCom(BuildContext ctx, _M c) => Card(
+        color: _card,
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        child: ListTile(
+          leading: _avatar('${c['name']}'),
+          title: Text('${c['name']}',
+              style: _b.copyWith(fontWeight: FontWeight.bold)),
+          subtitle: Text('${c['description'] ?? ''}',
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: _g),
+          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
+          onTap: () => Navigator.push(ctx,
+                  MaterialPageRoute(builder: (_) => _PageCom(c)))
+              .then((_) => _maj()),
+        ),
+      );
+}
+
+class _PageCom extends StatelessWidget {
+  final _M c;
+  const _PageCom(this.c);
+
+  void _info(BuildContext ctx) {
+    final inv = TextEditingController();
+    final owner = c['owner_id'] == _uid;
+    showModalBottomSheet(
+      context: ctx,
+      isScrollControlled: true,
+      backgroundColor: _card,
+      builder: (b) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 20, 20, 20 + MediaQuery.of(b).viewInsets.bottom),
+        child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('${c['name']}',
+                  style: _b.copyWith(fontSize: 20, fontWeight: FontWeight.bold)),
+              if ('${c['description'] ?? ''}'.isNotEmpty)
+                Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text('${c['description']}', style: _g)),
+              const SizedBox(height: 16),
+              Row(children: [
+                const Text('Code : ', style: _b),
+                SelectableText('${c['code']}',
+                    style: _b.copyWith(
+                        color: _cyan,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 3,
+                        fontSize: 18)),
+                const Spacer(),
+                IconButton(
+                    icon: const Icon(Icons.copy_rounded, color: _cyan),
+                    onPressed: () {
+                      Clipboard.setData(ClipboardData(text: '${c['code']}'));
+                      _msg(b, 'Code copié');
+                    }),
+              ]),
+              if (owner)
+                Row(children: [
+                  Expanded(child: _champ(inv, 'Inviter par pseudo')),
+                  IconButton(
+                      icon: const Icon(Icons.person_add_rounded, color: _cyan),
+                      onPressed: () async {
+                        try {
+                          final p = await _chercher(inv.text);
+                          if (p == null) {
+                            if (b.mounted) _msg(b, 'Pseudo introuvable');
+                            return;
+                          }
+                          await _sb.from('fs_invitations').insert({
+                            'community_id': c['id'],
+                            'to_user': p['id'],
+                            'from_name': _moi,
+                          });
+                          inv.clear();
+                          if (b.mounted) _msg(b, 'Invitation envoyée');
+                        } catch (e) {
+                          if (b.mounted) _msg(b, 'Erreur : $e');
+                        }
+                      }),
+                ]),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                icon: const Icon(Icons.logout_rounded, color: Colors.redAccent),
+                label: const Text('Quitter la communauté',
+                    style: TextStyle(color: Colors.redAccent)),
+                onPressed: () async {
+                  try {
+                    await _sb
+                        .from('fs_members')
+                        .delete()
+                        .eq('community_id', c['id'])
+                        .eq('user_id', _uid!);
+                    if (b.mounted) Navigator.pop(b);
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  } catch (e) {
+                    if (b.mounted) _msg(b, 'Erreur : $e');
+                  }
+                },
+              ),
+            ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: _bg,
+        appBar: AppBar(
+          backgroundColor: _bg,
+          foregroundColor: Colors.white,
+          title: Text('${c['name']}'),
+          actions: [
+            IconButton(
+                icon: const Icon(Icons.info_outline_rounded),
+                onPressed: () => _info(context)),
+          ],
+        ),
+        body: FilPosts('${c['id']}'),
+      );
+}
+
+// ───────────────────────── MESSAGES PRIVÉS ─────────────────────────
+
+class _Messages extends StatefulWidget {
+  const _Messages();
+  @override
+  State<_Messages> createState() => _MState();
+}
+
+class _MState extends State<_Messages> {
+  late final Stream<List<_M>> _s = _sb
+      .from('fs_messages')
+      .stream(primaryKey: ['id'])
+      .order('created_at', ascending: false);
+
+  Future<void> _nouveau() async {
+    final k = TextEditingController();
+    final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+              backgroundColor: _card,
+              title: const Text('Nouveau message', style: _b),
+              content: _champ(k, 'Pseudo exact'),
+              actions: [
+                TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    child: const Text('Annuler')),
+                FilledButton(
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text('Ouvrir')),
+              ],
+            ));
+    if (ok != true || k.text.trim().isEmpty) return;
+    try {
+      final p = await _chercher(k.text);
+      if (!mounted) return;
+      if (p == null) {
+        _msg(context, 'Pseudo introuvable');
+        return;
+      }
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => PageDM('${p['id']}', '${p['pseudo']}')));
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: Colors.transparent,
+        floatingActionButton: FloatingActionButton(
+            backgroundColor: _violet,
+            onPressed: _nouveau,
+            child: const Icon(Icons.edit_rounded, color: Colors.white)),
+        body: StreamBuilder<List<_M>>(
+          stream: _s,
+          builder: (ctx, s) {
+            if (s.hasError) {
+              return Center(child: Text('Erreur : ${s.error}', style: _g));
+            }
+            if (!s.hasData) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final conv = <String, _M>{};
+            for (final m in s.data!) {
+              final peer = '${m['sender_id'] == _uid ? m['receiver_id'] : m['sender_id']}';
+              conv.putIfAbsent(peer, () => m);
+            }
+            if (conv.isEmpty) {
+              return const Center(
+                  child: Text('Aucune conversation. Appuie sur ✎ pour écrire.',
+                      style: _g));
+            }
+            return ListView(children: [
+              for (final e in conv.entries)
+                Builder(builder: (_) {
+                  final m = e.value;
+                  final moi = m['sender_id'] == _uid;
+                  final nom = '${moi ? m['receiver_name'] : m['sender_name']}';
+                  return ListTile(
+                    leading: _avatar(nom),
+                    title: Text(nom,
+                        style: _b.copyWith(fontWeight: FontWeight.bold)),
+                    subtitle: Text('${moi ? 'Toi : ' : ''}${m['content']}',
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _g),
+                    trailing: Text(_heure(m['created_at']), style: _g),
+                    onTap: () => Navigator.push(
+                        ctx,
+                        MaterialPageRoute(
+                            builder: (_) => PageDM(e.key, nom))),
+                  );
+                }),
+            ]);
+          },
+        ),
+      );
+}
+
+class PageDM extends StatefulWidget {
+  final String peerId, peerName;
+  const PageDM(this.peerId, this.peerName, {super.key});
+  @override
+  State<PageDM> createState() => _DMState();
+}
+
+class _DMState extends State<PageDM> {
+  final _c = TextEditingController();
+  late final Stream<List<_M>> _s = _sb
+      .from('fs_messages')
+      .stream(primaryKey: ['id'])
+      .order('created_at', ascending: false);
+
+  Future<void> _envoyer() async {
+    final t = _c.text.trim();
+    if (t.isEmpty) return;
+    _c.clear();
+    try {
+      await _sb.from('fs_messages').insert({
+        'sender_id': _uid,
+        'receiver_id': widget.peerId,
+        'sender_name': _moi,
+        'receiver_name': widget.peerName,
+        'content': t,
+      });
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        backgroundColor: _bg,
+        appBar: AppBar(
+          backgroundColor: _bg,
+          foregroundColor: Colors.white,
+          title: Row(children: [
+            _avatar(widget.peerName, r: 16),
+            const SizedBox(width: 10),
+            Text(widget.peerName),
+          ]),
+        ),
+        body: Column(children: [
+          Expanded(
+            child: StreamBuilder<List<_M>>(
+              stream: _s,
+              builder: (ctx, s) {
+                final l = (s.data ?? []).where((m) =>
+                    (m['sender_id'] == _uid &&
+                        m['receiver_id'] == widget.peerId) ||
+                    (m['sender_id'] == widget.peerId &&
+                        m['receiver_id'] == _uid)).toList();
+                return ListView.builder(
+                  reverse: true,
+                  padding: const EdgeInsets.all(12),
+                  itemCount: l.length,
+                  itemBuilder: (_, i) {
+                    final m = l[i];
+                    final moi = m['sender_id'] == _uid;
+                    return Align(
+                      alignment:
+                          moi ? Alignment.centerRight : Alignment.centerLeft,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 280),
+                        margin: const EdgeInsets.symmetric(vertical: 3),
+                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                        decoration: BoxDecoration(
+                          color: moi ? _violet : _card,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('${m['content']}', style: _b),
+                              const SizedBox(height: 2),
+                              Text(_heure(m['created_at']),
+                                  style: const TextStyle(
+                                      color: Colors.white60, fontSize: 10)),
+                            ]),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+          _Composer(_c, _envoyer, 'Message…'),
+        ]),
+      );
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'communaute.dart' show PageCommunaute;
 import 'commun.dart';
 import 'barre.dart';
 import 'accueil.dart';
@@ -86,7 +87,7 @@ class _S extends State<Racine> {
               body: halo(SafeArea(
                   child: Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: entete()),
-                Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommu(), PageProfil()]))),
+                Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommunaute(), PageProfil()]))),
               ]))),
               bottomNavigationBar: Barre(i, changer, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
                     publier(s);

@@ -24,7 +24,7 @@ jobs:
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}
-      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
-      - run: gh release create "v${{ github.run_number }}" build/app/outputs/flutter-apk/app-release.apk
+      - run: flutter build apk --release --build-name=3.0.0 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
+      - run: gh release create "v${{ github.run_number }}" --title "FUN-SPACE 3.0.0" build/app/outputs/flutter-apk/app-release.apk
         env:
           GH_TOKEN: ${{ github.token }}
