@@ -30,7 +30,7 @@ class PageAPropos extends StatelessWidget {
               Text('FUN-SPACE', style: st(30).copyWith(letterSpacing: 4)),
               Text(t('Joue • Échange • Partage', 'Play • Chat • Share'), style: st(14, cyan)),
               const SizedBox(height: 6),
-              Text(t('Créée par ILBOUDO Régis Canisius', 'Created by ILBOUDO Régis Canisius'), style: st(15, clair)),
+              Text(t('Fun Space : le fun entre amis', 'Fun Space: fun with friends'), style: st(15, clair)),
               Text(t('Faite à la main', 'Handmade'), style: TextStyle(color: doux, fontSize: 12)),
               const SizedBox(height: 10),
               Text(t('Un espace pour s’amuser entre amis, en famille ou en couple, et pour garder ses pensées pour soi.', 'A space to have fun with friends, family or your partner, and to keep your thoughts to yourself.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
