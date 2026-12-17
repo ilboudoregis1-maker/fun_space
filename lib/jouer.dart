@@ -17,57 +17,45 @@ class PageJeux extends StatefulWidget {
 }
 
 class _Jx extends State<PageJeux> {
-  int jeu = 0;
+  void ouvrir(int k, String nom) {
+    if (k == 5) {
+      aller(context, const PagePrefere());
+    } else if (k == 6) {
+      aller(context, const PageSalle());
+    } else {
+      const jeux = [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes()];
+      aller(context, Scaffold(appBar: AppBar(title: Text(nom)), body: SafeArea(child: SizedBox.expand(child: jeux[k]))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Dé & pièce', 'Dice & coin'), t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
     const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.filter_5_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
     const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFFF8A1F), Color(0xFFD9690F), Color(0xFF7B2FFF)];
-    return Column(children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-        child: GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.9,
-          children: [
-            for (var k = 0; k < noms.length; k++)
-              Presse(
-                  onTap: () {
-                    if (k == 5) {
-                      aller(context, const PagePrefere());
-                    } else if (k == 6) {
-                      aller(context, const PageSalle());
-                    } else {
-                      setState(() => jeu = k);
-                    }
-                  },
-                  child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 250),
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                          color: jeu == k ? teintes[k] : surface,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: teintes[k].withOpacity(jeu == k ? 0 : 0.35))),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(color: (jeu == k ? Colors.white : teintes[k]).withOpacity(0.18), borderRadius: BorderRadius.circular(12)),
-                          child: Icon(icones[k], color: jeu == k ? Colors.white : teintes[k], size: 22),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(noms[k], maxLines: 2, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: st(10, jeu == k ? Colors.white : clair)),
-                      ]))),
-          ],
-        ),
-      ),
-      Expanded(child: IndexedStack(index: jeu, children: const [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes()])),
-    ]);
+    return GridView.count(
+      crossAxisCount: 2,
+      padding: const EdgeInsets.all(16),
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 14,
+      childAspectRatio: 0.95,
+      children: [
+        for (var k = 0; k < noms.length; k++)
+          Presse(
+              onTap: () => ouvrir(k, noms[k]),
+              child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teintes[k], Color.lerp(teintes[k], Colors.black, 0.3)!]),
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(icones[k], color: Colors.white, size: 48),
+                    const Spacer(),
+                    Text(noms[k], maxLines: 2, style: st(17, Colors.white)),
+                  ]))),
+      ],
+    );
   }
 }
 

@@ -10,8 +10,8 @@ Color get _bg => fond;
 Color get _card => surface;
 Color get _cyan => accent;
 const _violet = Color(0xFF8B5CF6);
-const _b = TextStyle(color: Colors.white);
-const _g = TextStyle(color: Colors.white54, fontSize: 12);
+TextStyle get _b => TextStyle(color: clair);
+TextStyle get _g => TextStyle(color: clair.withOpacity(0.6), fontSize: 12);
 
 typedef _M = Map<String, dynamic>;
 
@@ -86,7 +86,7 @@ class _Composer extends StatelessWidget {
                 style: _b,
                 decoration: InputDecoration(
                     hintText: hint,
-                    hintStyle: const TextStyle(color: Colors.white38),
+                    hintStyle: _g,
                     border: InputBorder.none),
               )),
               IconButton(
@@ -213,7 +213,7 @@ class _FPState extends State<FilPosts> {
               final racines =
                   all.where((p) => p['parent_id'] == null).toList();
               if (racines.isEmpty) {
-                return const Center(
+                return Center(
                     child: Text('Aucune publication. Lance la discussion !',
                         style: _g));
               }
@@ -248,39 +248,48 @@ class _PostTuile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nom = '${p['author_name']}';
-    return Card(
-      color: _card,
+    return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              _avatar(nom, r: 18),
-              const SizedBox(width: 10),
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(nom,
-                        style: _b.copyWith(fontWeight: FontWeight.bold)),
-                    Text(_heure(p['created_at']), style: _g),
-                  ])),
+      decoration: verre(accent),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(22),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Container(
+                  padding: const EdgeInsets.all(2),
+                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [accent, rose])),
+                  child: _avatar(nom, r: 18),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(nom, style: st(15, clair)),
+                  Text(_heure(p['created_at']), style: TextStyle(color: doux, fontSize: 12)),
+                ])),
+              ]),
+              const SizedBox(height: 12),
+              Text('${p['content']}', style: TextStyle(color: clair, fontSize: 15, height: 1.4)),
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: accent.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.chat_bubble_outline_rounded, size: 15, color: accent),
+                    const SizedBox(width: 6),
+                    Text(nb == 0 ? t('Répondre', 'Reply') : '$nb ${t('réponse', 'reply')}${nb > 1 ? 's' : ''}',
+                        style: TextStyle(color: accent, fontSize: 13, fontWeight: FontWeight.w600)),
+                  ]),
+                ),
+              ),
             ]),
-            SizedBox(height: 10),
-            Text('${p['content']}', style: _b),
-            SizedBox(height: 10),
-            Row(children: [
-              Icon(Icons.chat_bubble_outline_rounded,
-                  size: 16, color: _cyan),
-              const SizedBox(width: 6),
-              Text(nb == 0 ? 'Répondre' : '$nb réponse${nb > 1 ? 's' : ''}',
-                  style: TextStyle(color: _cyan, fontSize: 13)),
-            ]),
-          ]),
+          ),
         ),
       ),
     );
@@ -341,8 +350,8 @@ class _PFState extends State<PageFil> {
                     .toList();
                 return ListView(children: [
                   _PostTuile(widget.post, rep.length, () {}),
-                  const Padding(
-                      padding: EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
                       child: Text('Réponses', style: _g)),
                   for (final r in rep)
                     Padding(
@@ -445,7 +454,7 @@ class _CState extends State<_Communautes> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: const Text('Nouvelle communauté', style: _b),
+              title: Text('Nouvelle communauté', style: _b),
               content: Column(mainAxisSize: MainAxisSize.min, children: [
                 _champ(n, 'Nom'),
                 _champ(d, 'Description'),
@@ -485,7 +494,7 @@ class _CState extends State<_Communautes> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: const Text('Rejoindre avec un code', style: _b),
+              title: Text('Rejoindre avec un code', style: _b),
               content: _champ(k, 'Code (6 caractères)'),
               actions: [
                 TextButton(
@@ -575,20 +584,29 @@ class _CState extends State<_Communautes> {
         ),
       );
 
-  Widget _tuileCom(BuildContext ctx, _M c) => Card(
-        color: _card,
+  Widget _tuileCom(BuildContext ctx, _M c) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        child: ListTile(
-          leading: _avatar('${c['name']}'),
-          title: Text('${c['name']}',
-              style: _b.copyWith(fontWeight: FontWeight.bold)),
-          subtitle: Text('${c['description'] ?? ''}',
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: _g),
-          trailing: const Icon(Icons.chevron_right, color: Colors.white38),
-          onTap: () => Navigator.push(ctx,
-                  MaterialPageRoute(builder: (_) => _PageCom(c)))
-              .then((_) => _maj()),
+        decoration: verre(violet),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => _PageCom(c))).then((_) => _maj()),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(children: [
+                _avatar('${c['name']}', r: 22),
+                const SizedBox(width: 14),
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('${c['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16, clair)),
+                  const SizedBox(height: 2),
+                  Text('${c['description'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: doux, fontSize: 13)),
+                ])),
+                Icon(Icons.chevron_right_rounded, color: doux),
+              ]),
+            ),
+          ),
         ),
       );
 }
@@ -619,7 +637,7 @@ class _PageCom extends StatelessWidget {
                     child: Text('${c['description']}', style: _g)),
               const SizedBox(height: 16),
               Row(children: [
-                const Text('Code : ', style: _b),
+                Text('Code : ', style: _b),
                 SelectableText('${c['code']}',
                     style: _b.copyWith(
                         color: _cyan,
@@ -719,7 +737,7 @@ class _MState extends State<_Messages> {
         context: context,
         builder: (ctx) => AlertDialog(
               backgroundColor: _card,
-              title: const Text('Nouveau message', style: _b),
+              title: Text('Nouveau message', style: _b),
               content: _champ(k, 'Pseudo exact'),
               actions: [
                 TextButton(
@@ -769,7 +787,7 @@ class _MState extends State<_Messages> {
               conv.putIfAbsent(peer, () => m);
             }
             if (conv.isEmpty) {
-              return const Center(
+              return Center(
                   child: Text('Aucune conversation. Appuie sur ✎ pour écrire.',
                       style: _g));
             }
@@ -834,7 +852,7 @@ class _DMState extends State<PageDM> {
         backgroundColor: _bg,
         appBar: AppBar(
           backgroundColor: _bg,
-          foregroundColor: Colors.white,
+          foregroundColor: clair,
           title: Row(children: [
             _avatar(widget.peerName, r: 16),
             const SizedBox(width: 10),
@@ -872,11 +890,11 @@ class _DMState extends State<PageDM> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('${m['content']}', style: _b),
+                              Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b),
                               const SizedBox(height: 2),
                               Text(_heure(m['created_at']),
-                                  style: const TextStyle(
-                                      color: Colors.white60, fontSize: 10)),
+                                  style: TextStyle(
+                                      color: moi ? Colors.white70 : clair.withOpacity(0.6), fontSize: 10)),
                             ]),
                       ),
                     );
