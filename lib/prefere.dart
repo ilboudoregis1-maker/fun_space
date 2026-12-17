@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'commun.dart';
@@ -60,6 +61,8 @@ class _W extends State<PagePrefere> {
     final cle = serie[k].split('~')[0];
     final question = serie[k];
     setState(() => pris = n);
+    HapticFeedback.heavyImpact();
+    SystemSound.play(SystemSoundType.click);
     gagner(1);
     try {
       final r = await base.rpc('ano_voter', params: {'p_cle': cle, 'p_choix': n});
@@ -70,6 +73,7 @@ class _W extends State<PagePrefere> {
   }
 
   void suivant() => setState(() {
+        HapticFeedback.selectionClick();
         k = serie.isEmpty ? 0 : (k + 1) % serie.length;
         effacer();
       });
@@ -96,7 +100,7 @@ class _W extends State<PagePrefere> {
                           child: SingleChildScrollView(
                               padding: const EdgeInsets.all(18),
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Text(l(p[n]), textAlign: TextAlign.center, style: st(27)),
+                                Text(l(p[n]), textAlign: TextAlign.center, style: st(l(p[n]).length > 40 ? 21 : 27)),
                                 if (monde != null)
                                   TweenAnimationBuilder<double>(
                                       tween: Tween(begin: 0, end: part),
