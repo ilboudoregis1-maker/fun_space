@@ -23,7 +23,7 @@ class PageAccueil extends StatelessWidget {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('Salut 👋', 'Hi 👋'), style: st(14, cyan)),
                 Text(pseudo.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(24)),
-                Text(t('Joue • Échange • Partage', 'Play • Chat • Share'), style: st(13, clair)),
+                Text(t('Joue • Échange • Partage', 'Play • Chat • Share'), style: st(13)),
               ])),
               Flotte(img('rocket', 84)),
             ]),
@@ -39,16 +39,16 @@ class PageAccueil extends StatelessWidget {
           onTap: () => aller(context, const PageDefis()),
           child: Container(
               padding: const EdgeInsets.all(16),
-              decoration: verre(ambre),
+              decoration: verre(dore),
               child: Row(children: [
-                const Icon(Icons.bolt_rounded, color: ambre, size: 38),
+                Icon(Icons.bolt_rounded, color: dore, size: 38),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('DÉFI DU JOUR', 'DAILY DARE'), style: st(11, ambre)),
+                  Text(t('DÉFI DU JOUR', 'DAILY DARE'), style: st(11, dore)),
                   Text(l(duJour), style: st(16, clair)),
                 ])),
-                const Icon(Icons.chevron_right_rounded, color: doux),
+                Icon(Icons.chevron_right_rounded, color: doux),
               ])))),
       titre(t('Explorer', 'Explore')),
       GridView.count(
@@ -68,7 +68,7 @@ class PageAccueil extends StatelessWidget {
           ]),
       titre(t('Activité récente 🔥', 'Recent activity 🔥')),
       if (posts.value.isEmpty)
-        boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: const TextStyle(color: doux))),
+        boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
       for (final p in posts.value.take(3))
         boite(ListTile(
             contentPadding: EdgeInsets.zero,

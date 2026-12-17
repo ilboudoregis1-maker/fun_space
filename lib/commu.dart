@@ -40,7 +40,7 @@ class _C extends State<PageCommu> {
   }
 
   Widget carte(Post p) => boite(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('👤 ${p.auteur}', style: st(14, cyan)),
+        Text('👤 ${p.auteur}', style: st(14, accent)),
         Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(p.texte, style: st(15, clair))),
         for (final c in p.com) Text('↳ $c'),
         Row(children: [

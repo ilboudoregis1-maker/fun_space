@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'langue.dart';
 import 'donnees.dart';
 import 'gages.dart';
+import 'commun.dart' show sombre;
 
 late SharedPreferences memoire;
 final points = ValueNotifier<int>(0);
@@ -16,6 +17,7 @@ Future<void> ouvrirStock() async {
   pseudo.value = memoire.getString('pseudo') ?? pseudo.value;
   langue.value = memoire.getString('langue') ?? 'fr';
   points.value = memoire.getInt('points') ?? 0;
+  sombre.value = memoire.getBool('sombre') ?? true;
   final s = memoire.getString('gages');
   if (s != null) {
     try {
@@ -32,6 +34,11 @@ Future<void> ouvrirStock() async {
 void changerLangue() {
   langue.value = langue.value == 'fr' ? 'en' : 'fr';
   memoire.setString('langue', langue.value);
+}
+
+void changerTheme() {
+  sombre.value = !sombre.value;
+  memoire.setBool('sombre', sombre.value);
 }
 
 void changerPseudo(String s) {

@@ -159,7 +159,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                             }),
                     ]),
                     ListTile(
-                        leading: const Icon(Icons.add_circle, color: cyan),
+                        leading: Icon(Icons.add_circle, color: accent),
                         title: Text(t('Écrire un gage', 'Write a dare')),
                         onTap: () => ecrire(maj)),
                     for (final v in liste)

@@ -71,7 +71,7 @@ class _Z extends State<PageQuiz> {
   List<Widget> jeu() {
     final q = serie[k];
     return [
-      LinearProgressIndicator(value: (k + 1) / serie.length, color: cyan),
+      LinearProgressIndicator(value: (k + 1) / serie.length, color: accent),
       const SizedBox(height: 16),
       Container(
           padding: const EdgeInsets.all(24),
@@ -87,7 +87,7 @@ class _Z extends State<PageQuiz> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(18),
                     decoration: verre().copyWith(color: pris == null ? surface : c == q.choix.first ? vert : c == pris ? Colors.red.shade700 : surface),
-                    child: Text(l(c), style: st(16, clair))))),
+                    child: Text(l(c), style: st(16, pris != null && (c == q.choix.first || c == pris) ? Colors.white : clair))))),
       if (pris != null)
         FilledButton(
             onPressed: () => setState(() {

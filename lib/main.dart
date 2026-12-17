@@ -12,14 +12,17 @@ void main() async {
   await ouvrirStock();
   await Supabase.initialize(url: adresse, publishableKey: cle);
   recharger();
-  runApp(MaterialApp(
-      scaffoldMessengerKey: messager,
-      debugShowCheckedModeBanner: false,
-      scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
-      theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: bleu, brightness: Brightness.dark, primary: cyan, surface: surface),
-          scaffoldBackgroundColor: fond),
-      home: const Racine()));
+  runApp(ValueListenableBuilder<bool>(
+      valueListenable: sombre,
+      builder: (_, noir, __) => MaterialApp(
+          scaffoldMessengerKey: messager,
+          debugShowCheckedModeBanner: false,
+          scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
+          theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(seedColor: bleu, brightness: noir ? Brightness.dark : Brightness.light, primary: accent, surface: surface),
+              filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: cyan, foregroundColor: const Color(0xFF070B1F))),
+              scaffoldBackgroundColor: fond),
+          home: const Racine())));
 }
 
 class Racine extends StatefulWidget {
@@ -37,7 +40,7 @@ class _S extends State<Racine> {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-      animation: Listenable.merge([langue, posts, pseudo, points]),
+      animation: Listenable.merge([langue, posts, pseudo, points, sombre]),
       builder: (context, _) => Scaffold(
           body: SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), PageRoue(), const SizedBox(), PageCommu(), PageProfil()]))),
           bottomNavigationBar: Barre(i, changer, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {

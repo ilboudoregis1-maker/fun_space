@@ -21,7 +21,7 @@ class Barre extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16)),
                 child: Icon(ic, size: 22, color: i == k ? Colors.white : doux)),
             const SizedBox(height: 3),
-            Text(nom, maxLines: 1, style: st(10, i == k ? cyan : doux)),
+            Text(nom, maxLines: 1, style: st(10, i == k ? accent : doux)),
           ])));
 
   @override
