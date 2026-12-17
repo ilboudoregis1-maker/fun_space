@@ -1,2 +1,4 @@
 lib_backup_avant_refonte/
 lib/*.bak
+lib_backup_avant_refonte/
+*.bak
