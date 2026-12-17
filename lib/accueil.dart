@@ -14,7 +14,7 @@ class PageAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
-        bienvenue(),
+        salut(),
         const SizedBox(height: 14),
         Apparait(delai: 80, jouer(context)),
         section(t('Jeux', 'Games')),
@@ -33,21 +33,19 @@ class PageAccueil extends StatelessWidget {
         for (final p in posts.value.take(2)) cartePost(context, p),
       ]);
 
-  Widget bienvenue() => Container(
-      padding: const EdgeInsets.all(20),
-      decoration: verre(bleu),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Container(padding: const EdgeInsets.all(3), decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white), child: avatar(pseudo.value, 28)),
-          const SizedBox(width: 14),
-          Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('Bienvenue', 'Welcome'), style: TextStyle(color: doux, fontSize: 13)),
-            Text(pseudo.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(22, clair)),
-          ])),
-          Icon(Icons.rocket_launch_rounded, color: accent, size: 36),
-        ]),
-      ]));
+  Widget salut() {
+    final h = DateTime.now().hour;
+    final m = h < 12 ? t('Débute bien la matinée', 'Have a great morning') : h < 18 ? t('Passe un bel après-midi', 'Have a lovely afternoon') : t('Passe une douce soirée', 'Have a sweet evening');
+    return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: verre(bleu),
+        child: Column(children: [
+          Text(t('Bienvenue', 'Welcome'), style: st(28, clair)),
+          const SizedBox(height: 6),
+          Text('$m ✨', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 15)),
+        ]));
+  }
 
   Widget jouer(BuildContext context) => Presse(
       onTap: () => aller(context, const PageSalle()),

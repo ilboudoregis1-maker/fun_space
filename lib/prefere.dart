@@ -1,16 +1,24 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'suggestions.dart';
 import 'distant.dart';
 import 'gages.dart';
 import 'salle.dart';
 
 // Format : choix A|en~choix B|en~détail|en
+var clePref = 'pref_Famille';
+
 const themesPrefere = <(String, IconData, Color, String)>[
+  ('⭐ Famille|⭐ Famille', Icons.star_rounded, Color(0xFFD9690F), 'Famille'),
+  ('⭐ Amis|⭐ Amis', Icons.star_rounded, Color(0xFF0E9FB5), 'Amis'),
+  ('⭐ Collègues|⭐ Collègues', Icons.star_rounded, Color(0xFF3B82F6), 'Collègues'),
+  ('⭐ Couple|⭐ Couple', Icons.star_rounded, Color(0xFFE11D72), 'Amour'),
+  ('⭐ Amis proches|⭐ Amis proches', Icons.star_rounded, Color(0xFF9D5CFF), 'Proches'),
   ('Mes questions|My questions', Icons.emoji_emotions_rounded, Color(0xFFD9690F), ''),
 ];
 
-List<String> get preferences => memoire.getStringList('pref_perso') ?? <String>[];
+List<String> get preferences => memoire.getStringList(clePref) ?? <String>[];
 
 class PagePrefere extends StatefulWidget {
   const PagePrefere({super.key});
@@ -34,7 +42,9 @@ class _W extends State<PagePrefere> {
 
   void choisirTheme(int n) {
     theme = n;
-    serie = [...preferences, ...?distantes['prefere']]..shuffle(Random());
+    final s = themesPrefere[n].$4;
+    clePref = s.isEmpty ? 'pref_perso' : 'pref_$s';
+    serie = [...preferences, if (s.isEmpty) ...?distantes['prefere'], ...prefereSuggere(s)]..shuffle(Random());
     k = 0;
     effacer();
   }
@@ -115,7 +125,7 @@ class _W extends State<PagePrefere> {
           message(t('Écris deux choix : un par ligne', 'Write two choices, one per line'));
           return;
         }
-        memoire.setStringList('pref_perso', [...preferences, '${lignes[0]}~${lignes[1]}~']);
+        memoire.setStringList(clePref, [...preferences, '${lignes[0]}~${lignes[1]}~']);
         relancer();
       });
 
@@ -141,7 +151,7 @@ class _W extends State<PagePrefere> {
                             trailing: IconButton(
                                 icon: const Icon(Icons.delete_outline),
                                 onPressed: () {
-                                  memoire.setStringList('pref_perso', [...preferences]..remove(x));
+                                  memoire.setStringList(clePref, [...preferences]..remove(x));
                                   maj(() {});
                                 })),
                     ]));
@@ -182,7 +192,9 @@ class _W extends State<PagePrefere> {
               child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), children: [
                 for (var n = 0; n < themesPrefere.length; n++)
                   Presse(
-                      onTap: () => setState(() => choisirTheme(n)),
+                      onTap: () async {
+                        if (await autorise(context, themesPrefere[n].$4) && mounted) setState(() => choisirTheme(n));
+                      },
                       child: AnimatedContainer(
                           duration: const Duration(milliseconds: 250),
                           margin: const EdgeInsets.all(6),

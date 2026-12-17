@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _sb = Supabase.instance.client;
-const _teintes = <Color?>[null, Color(0xFF3B82F6), Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFFFF8A1F), Color(0xFF7B2FFF)];
+const _teintes = <Color?>[null, Color(0xFFF0309A), Color(0xFFE11D48), Color(0xFFFF5A36), Color(0xFFFF8A1F), Color(0xFFFACC15), Color(0xFF84CC16), Color(0xFF14B86A), Color(0xFF14B8A6), Color(0xFF22D3EE), Color(0xFF38BDF8), Color(0xFF3B82F6), Color(0xFF6366F1), Color(0xFF7B2FFF), Color(0xFF9D5CFF), Color(0xFFD946EF), Color(0xFFFF7AB6), Color(0xFFA16207), Color(0xFF64748B), Color(0xFF111827)];
 
 Color get _bg {
   final c = _teintes[(memoire.getInt('fond_chat') ?? 0) % _teintes.length];

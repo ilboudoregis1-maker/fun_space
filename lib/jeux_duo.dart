@@ -3,15 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
+import 'suggestions.dart';
 import 'distant.dart';
 
 final _r = Random();
 const _types = ['Vérité', 'Action'];
-const _sections = ['Amis', 'Amour', 'Famille', 'Soirée'];
+const _sections = ['Famille', 'Amis', 'Amour', 'Collègues', 'Proches', 'Soirée'];
 const _base = <String, List<String>>{};
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];
-List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle]];
+List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle], ...suggestions(cle)];
 
 class JeuVerite extends StatefulWidget {
   const JeuVerite({super.key});
@@ -87,7 +88,9 @@ class _Ve extends State<JeuVerite> {
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         Wrap(spacing: 8, children: [
-          for (final s in _sections) ChoiceChip(label: Text(s), selected: s == section, onSelected: (_) => setState(() => section = s)),
+          for (final s in _sections) ChoiceChip(label: Text(nomsSection[s] ?? s), selected: s == section, onSelected: (_) async {
+            if (await autorise(context, s) && mounted) setState(() => section = s);
+          }),
         ]),
         const SizedBox(height: 10),
         Wrap(spacing: 8, children: [

@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'langue.dart';
 import 'donnees.dart';
 import 'gages.dart';
+import 'suggestions.dart';
 import 'commun.dart' show sombre;
 
 late SharedPreferences memoire;
@@ -12,6 +13,7 @@ final Map<String, List<String>> origine = {for (final e in gages.entries) e.key:
 
 Future<void> ouvrirStock() async {
   memoire = await SharedPreferences.getInstance();
+  ajouterRoues();
   // copie les gages d'origine AVANT d'appliquer les changements sauvegardés
   if (origine.isEmpty) return;
   pseudo.value = memoire.getString('pseudo') ?? pseudo.value;
