@@ -1,3 +1,4 @@
+import 'masques.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
@@ -69,7 +70,9 @@ void _confirmerSuppression(BuildContext context, Post p) => showDialog(
               child: Text(t('Supprimer', 'Delete'))),
         ]));
 
-Widget cartePost(BuildContext context, Post p) {
+Widget cartePost(BuildContext context, Post p) => Masquable('posts:${p.id}', _carte(context, p));
+
+Widget _carte(BuildContext context, Post p) {
   var corps = sansSymbole(p.texte);
   String? genre;
   for (final g in ['Roue', 'Défi réussi', 'Quiz']) {
@@ -114,7 +117,7 @@ Widget cartePost(BuildContext context, Post p) {
                     if (mien) PopupMenuItem(value: 'supprimer', child: Text(t('Supprimer', 'Delete'), style: const TextStyle(color: rose))),
                   ]),
         ]),
-        GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: mien ? () => _confirmerSuppression(context, p) : null, child: Padding(padding: const EdgeInsets.fromLTRB(0, 12, 0, 12), child: Text(corps, style: TextStyle(color: clair, fontSize: 16, height: 1.45)))),
+        GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: () => mien ? _confirmerSuppression(context, p) : masquer(context, 'posts:${p.id}'), child: Padding(padding: const EdgeInsets.fromLTRB(0, 12, 0, 12), child: Text(corps, style: TextStyle(color: clair, fontSize: 16, height: 1.45)))),
         Divider(height: 1, color: doux.withOpacity(0.2)),
         Row(children: [
           action(p.aime ? Icons.favorite_rounded : Icons.favorite_border_rounded, '${p.likes}', p.aime ? rose : doux, () => aimer(p)),

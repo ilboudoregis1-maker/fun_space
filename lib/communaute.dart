@@ -1,3 +1,4 @@
+import 'masques.dart';
 import 'commun.dart';
 import 'dart:math';
 import 'commu.dart' show PageCommu;
@@ -254,13 +255,13 @@ class _FPState extends State<FilPosts> {
                   final p = racines[i];
                   final nb =
                       all.where((r) => r['parent_id'] == p['id']).length;
-                  return _PostTuile(
+                  return Masquable('fs_posts:${p['id']}', _PostTuile(
                       p,
                       nb,
                       () => Navigator.push(
                           ctx,
                           MaterialPageRoute(
-                              builder: (_) => PageFil(p))));
+                              builder: (_) => PageFil(p)))));
                 },
               );
             },
@@ -312,7 +313,7 @@ class _PostTuile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
           onTap: onTap,
-          onLongPress: p['author_id'] == _uid ? () => _supprimer(context, 'fs_posts', p['id']) : null,
+          onLongPress: () => p['author_id'] == _uid ? _supprimer(context, 'fs_posts', p['id']) : masquer(context, 'fs_posts:${p['id']}'),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -934,7 +935,7 @@ class _DMState extends State<PageDM> {
                   itemBuilder: (_, i) {
                     final m = l[i];
                     final moi = m['sender_id'] == _uid;
-                    return Align(
+                    return Masquable('fs_messages:${m['id']}', Align(
                       alignment:
                           moi ? Alignment.centerRight : Alignment.centerLeft,
                       child: Container(
@@ -948,14 +949,14 @@ class _DMState extends State<PageDM> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: moi ? () => _supprimer(context, 'fs_messages', m['id']) : null, child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b)),
+                              GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: () => moi ? _supprimer(context, 'fs_messages', m['id']) : masquer(context, 'fs_messages:${m['id']}'), child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b)),
                               const SizedBox(height: 2),
                               Text(_heure(m['created_at']),
                                   style: TextStyle(
                                       color: moi ? Colors.white70 : clair.withOpacity(0.6), fontSize: 10)),
                             ]),
                       ),
-                    );
+                    ));
                   },
                 );
               },

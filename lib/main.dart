@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'communaute.dart' show PageCommunaute;
 import 'commun.dart';
+import 'masques.dart';
 import 'barre.dart';
 import 'accueil.dart';
 import 'jouer.dart';
@@ -69,6 +70,7 @@ class _S extends State<Racine> {
   void initState() {
     super.initState();
     recharger();
+    ecouterMessages();
   }
 
   void changer(int n) {
