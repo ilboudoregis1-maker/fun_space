@@ -137,9 +137,9 @@ class _PCState extends State<PageCommunaute>
 
   @override
   Widget build(BuildContext context) {
-    if (_uid == null) return const PageCommu();
+    if (_uid == null) return PageCommu();
 if (_uid == null) {
-      return const Scaffold(
+      return Scaffold(
           backgroundColor: _bg,
           body: Center(
               child: Text('Connecte-toi pour accéder à la communauté',
@@ -277,11 +277,11 @@ class _PostTuile extends StatelessWidget {
                     Text(_heure(p['created_at']), style: _g),
                   ])),
             ]),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Text('${p['content']}', style: _b),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Row(children: [
-              const Icon(Icons.chat_bubble_outline_rounded,
+              Icon(Icons.chat_bubble_outline_rounded,
                   size: 16, color: _cyan),
               const SizedBox(width: 6),
               Text(nb == 0 ? 'Répondre' : '$nb réponse${nb > 1 ? 's' : ''}',
@@ -371,14 +371,14 @@ class _PFState extends State<PageFil> {
                                 const Spacer(),
                                 Text(_heure(r['created_at']), style: _g),
                               ]),
-                              const SizedBox(height: 8),
+                              SizedBox(height: 8),
                               Text('${r['content']}', style: _b),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
                                     onPressed: () => setState(
                                         () => _cible = '${r['author_name']}'),
-                                    child: const Text('Répondre',
+                                    child: Text('Répondre',
                                         style: TextStyle(color: _cyan))),
                               ),
                             ]),
