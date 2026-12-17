@@ -51,7 +51,6 @@ void gagner(int n) {
   memoire.setInt('points', points.value);
 }
 
-int get niveau => 1 + points.value ~/ 100;
 
 /// Sauvegarde uniquement les catégories modifiées ou créées.
 void garderGages() {

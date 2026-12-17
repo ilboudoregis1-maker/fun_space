@@ -48,13 +48,9 @@ class PageAccueil extends StatelessWidget {
           Icon(Icons.rocket_launch_rounded, color: accent, size: 36),
         ]),
         const SizedBox(height: 18),
-        Row(children: [
-          Text('${t('Niveau', 'Level')} $niveau', style: st(13, clair)),
-          const Spacer(),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
           Text('${points.value} pts', style: st(13, accent)),
         ]),
-        const SizedBox(height: 8),
-        ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: (points.value % 100) / 100, minHeight: 8, color: accent, backgroundColor: doux.withOpacity(0.2))),
       ]));
 
   Widget jouer(BuildContext context) => Presse(

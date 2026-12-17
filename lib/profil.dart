@@ -61,17 +61,8 @@ class PageProfil extends StatelessWidget {
                   ])),
               const SizedBox(height: 8),
               Text(pseudo.value, style: st(24, clair)),
-              const SizedBox(height: 6),
-              Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(gradient: const LinearGradient(colors: [bleu, violet]), borderRadius: BorderRadius.circular(20)),
-                  child: Text('${t('Niveau', 'Level')} $niveau', style: st(12))),
             ])),
       ]),
-      const SizedBox(height: 14),
-      ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: (points.value % 100) / 100, minHeight: 8, color: accent, backgroundColor: surface)),
-      const SizedBox(height: 4),
-      Text('${100 - points.value % 100} ${t('points avant le niveau suivant', 'points to the next level')}', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 12)),
       const SizedBox(height: 14),
       Row(children: [
         chiffre(Icons.star_rounded, ambre, '${points.value}', 'Points'),
