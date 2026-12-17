@@ -8,7 +8,7 @@ export 'langue.dart';
 export 'donnees.dart';
 export 'stock.dart';
 
-final sombre = ValueNotifier<bool>(true);
+final sombre = ValueNotifier<bool>(false);
 Color get fond => sombre.value ? const Color(0xFF070B1F) : const Color(0xFFF2F5FF);
 Color get surface => sombre.value ? const Color(0xFF121A3A) : Colors.white;
 Color get clair => sombre.value ? const Color(0xFFF1F5FF) : const Color(0xFF0A1440);

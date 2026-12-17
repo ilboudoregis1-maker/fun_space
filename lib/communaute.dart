@@ -1,3 +1,4 @@
+import 'commun.dart';
 import 'dart:math';
 import 'commu.dart' show PageCommu;
 import 'package:flutter/material.dart';
@@ -5,9 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _sb = Supabase.instance.client;
-const _bg = Color(0xFF0B1026);
-const _card = Color(0xFF161C3A);
-const _cyan = Color(0xFF22D3EE);
+Color get _bg => fond;
+Color get _card => surface;
+Color get _cyan => accent;
 const _violet = Color(0xFF8B5CF6);
 const _b = TextStyle(color: Colors.white);
 const _g = TextStyle(color: Colors.white54, fontSize: 12);
