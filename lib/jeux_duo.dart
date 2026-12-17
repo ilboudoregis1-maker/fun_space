@@ -142,6 +142,7 @@ class CartePileFace extends StatefulWidget {
 }
 
 class _Pf extends State<CartePileFace> {
+  final _r = Random();
   bool? pile;
   int tours = 0;
 
@@ -153,31 +154,50 @@ class _Pf extends State<CartePileFace> {
         setState(() {});
       });
 
+  void lancer() {
+    HapticFeedback.mediumImpact();
+    setState(() {
+      pile = _r.nextBool();
+      tours++;
+    });
+  }
+
   @override
   Widget build(BuildContext context) => Column(children: [
         AnimatedRotation(
-            turns: tours * 3.0,
-            duration: const Duration(milliseconds: 900),
-            curve: Curves.easeOutCubic,
+          turns: tours * 2.0,
+          duration: const Duration(milliseconds: 900),
+          curve: Curves.easeOutCubic,
+          child: Container(
+            width: 150,
+            height: 150,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD60A), Color(0xFFFF8A1F)]),
+              boxShadow: [BoxShadow(color: ambre.withOpacity(0.45), blurRadius: 26, offset: const Offset(0, 10))],
+            ),
             child: Container(
-                width: 140,
-                height: 140,
-                alignment: Alignment.center,
-                decoration: neon(ambre).copyWith(borderRadius: BorderRadius.circular(70)),
-                child: Text(pile == null ? '🪙' : pile! ? t('PILE', 'TAILS') : t('FACE', 'HEADS'), style: st(28)))),
-        const SizedBox(height: 10),
-        if (pile != null) Text(pile! ? enjeuPile : enjeuFace, textAlign: TextAlign.center, style: st(20, clair)),
-        const SizedBox(height: 10),
-        FilledButton.icon(
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              setState(() {
-                pile = _r.nextBool();
-                tours++;
-              });
-            },
-            icon: const Icon(Icons.flip_rounded),
-            label: Text(t('Pile ou face', 'Flip a coin'))),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(shape: BoxShape.circle, color: surface, border: Border.all(color: Colors.white.withOpacity(0.7), width: 2)),
+              child: Icon(pile == null ? Icons.toll_rounded : (pile! ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded), size: 52, color: pile == null ? doux : (pile! ? dore : accent)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: pile == null
+              ? Text(t('Lance la pièce', 'Flip the coin'), key: const ValueKey('vide'), style: TextStyle(color: doux))
+              : Container(
+                  key: ValueKey(pile),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  decoration: BoxDecoration(color: (pile! ? dore : accent).withOpacity(0.14), borderRadius: BorderRadius.circular(14)),
+                  child: Text('${pile! ? t('PILE', 'TAILS') : t('FACE', 'HEADS')} · ${pile! ? enjeuPile : enjeuFace}', textAlign: TextAlign.center, style: st(18, clair)),
+                ),
+        ),
+        const SizedBox(height: 14),
+        FilledButton.icon(onPressed: lancer, icon: const Icon(Icons.flip_rounded), label: Text(t('Pile ou face', 'Flip a coin'))),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           TextButton(onPressed: () => changer('enjeu_pile'), child: Text(t('Enjeu pile', 'Tails stake'))),
           TextButton(onPressed: () => changer('enjeu_face'), child: Text(t('Enjeu face', 'Heads stake'))),

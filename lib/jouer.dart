@@ -21,9 +21,9 @@ class _Jx extends State<PageJeux> {
 
   @override
   Widget build(BuildContext context) {
-    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Dé & pièce', 'Dice & coin'), t('Pierre feuille', 'Rock paper'), t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
-    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.filter_5_rounded, Icons.back_hand_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
-    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFFF8A1F), Color(0xFF0E9FB5), Color(0xFFD9690F), Color(0xFF7B2FFF)];
+    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Dé & pièce', 'Dice & coin'), t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
+    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.filter_5_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
+    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFFF8A1F), Color(0xFFD9690F), Color(0xFF7B2FFF)];
     return Column(children: [
       Padding(
         padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
@@ -38,9 +38,9 @@ class _Jx extends State<PageJeux> {
             for (var k = 0; k < noms.length; k++)
               Presse(
                   onTap: () {
-                    if (k == 6) {
+                    if (k == 5) {
                       aller(context, const PagePrefere());
-                    } else if (k == 7) {
+                    } else if (k == 6) {
                       aller(context, const PageSalle());
                     } else {
                       setState(() => jeu = k);
@@ -66,7 +66,7 @@ class _Jx extends State<PageJeux> {
           ],
         ),
       ),
-      Expanded(child: IndexedStack(index: jeu, children: const [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes(), JeuMains()])),
+      Expanded(child: IndexedStack(index: jeu, children: const [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes()])),
     ]);
   }
 }
@@ -171,8 +171,9 @@ class JeuMemoire extends StatefulWidget {
 }
 
 class _Me extends State<JeuMemoire> {
-  static const images = ['🚀', '🎲', '🎈', '🦁', '🍉', '⚽', '🎵', '🌟'];
-  late List<String> cartes;
+  static const formes = [Icons.rocket_launch_rounded, Icons.casino_rounded, Icons.bubble_chart_rounded, Icons.pets_rounded, Icons.local_florist_rounded, Icons.sports_soccer_rounded, Icons.music_note_rounded, Icons.star_rounded];
+  static const teintes = [Color(0xFF3B82F6), Color(0xFFFF8A1F), Color(0xFF9D5CFF), Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF0E9FB5), Color(0xFFFFB020), Color(0xFFE11D48)];
+  late List<int> cartes;
   final trouvees = <int>{};
   final vues = <int>[];
   int coups = 0, partie = 0;
@@ -184,7 +185,7 @@ class _Me extends State<JeuMemoire> {
   }
 
   void melanger() {
-    cartes = [...images, ...images]..shuffle();
+    cartes = [for (var r = 0; r < 2; r++) for (var k = 0; k < formes.length; k++) k]..shuffle();
     trouvees.clear();
     vues.clear();
     coups = 0;
@@ -214,21 +215,54 @@ class _Me extends State<JeuMemoire> {
     });
   }
 
+  Widget carteDos() => Container(
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, violet, 0.22)!]),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: violet.withOpacity(0.35)),
+          boxShadow: [BoxShadow(color: violet.withOpacity(0.18), blurRadius: 12, offset: const Offset(0, 5))],
+        ),
+        child: Icon(Icons.auto_awesome_rounded, color: violet, size: 26),
+      );
+
+  Widget carteFace(int k) {
+    final f = cartes[k];
+    final trouvee = trouvees.contains(k);
+    final c = trouvee ? vert : teintes[f];
+    return Container(
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: c, width: 2),
+        boxShadow: [BoxShadow(color: c.withOpacity(0.25), blurRadius: 14, offset: const Offset(0, 6))],
+      ),
+      child: Container(
+        width: 46,
+        height: 46,
+        decoration: BoxDecoration(color: c.withOpacity(0.15), shape: BoxShape.circle),
+        child: Icon(formes[f], color: c, size: 26),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         Text('${t('Coups', 'Moves')} : $coups   •   ${t('Record', 'Best')} : ${memoire.getInt('memory') ?? '—'}', textAlign: TextAlign.center, style: st(17, clair)),
-        if (trouvees.length == cartes.length) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Bravo ! 🎉 +15 pts', 'Well done! 🎉 +15 pts'), textAlign: TextAlign.center, style: st(20, accent))),
+        if (trouvees.length == cartes.length)
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Bravo ! +15 pts', 'Well done! +15 pts'), textAlign: TextAlign.center, style: st(20, accent))),
         const SizedBox(height: 12),
-        GridView.count(crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 8, crossAxisSpacing: 8, children: [
+        GridView.count(crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 10, crossAxisSpacing: 10, children: [
           for (var k = 0; k < cartes.length; k++)
             Presse(
                 onTap: () => toucher(k),
                 child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 250),
                     transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                    child: vues.contains(k) || trouvees.contains(k)
-                        ? Container(key: const ValueKey(1), alignment: Alignment.center, decoration: verre(trouvees.contains(k) ? vert : ambre), child: Text(cartes[k], style: const TextStyle(fontSize: 34)))
-                        : Container(key: const ValueKey(0), alignment: Alignment.center, decoration: neon(const Color(0xFF7B2FFF)).copyWith(borderRadius: BorderRadius.circular(18)), child: Text('?', style: st(28))))),
+                    child: KeyedSubtree(
+                        key: ValueKey(vues.contains(k) || trouvees.contains(k)),
+                        child: vues.contains(k) || trouvees.contains(k) ? carteFace(k) : carteDos()))),
         ]),
         const SizedBox(height: 14),
         FilledButton.icon(onPressed: () => setState(melanger), icon: const Icon(Icons.shuffle_rounded), label: Text(t('Recommencer', 'Restart'))),
@@ -245,6 +279,8 @@ class _De extends State<JeuDes> {
   final _r = Random();
   int a = 1, b = 6, tours = 0;
 
+  static const pastilles = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
+
   void des() {
     HapticFeedback.mediumImpact();
     setState(() {
@@ -254,28 +290,49 @@ class _De extends State<JeuDes> {
     });
   }
 
-  Widget de(int v) {
-    const points = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
-    return AnimatedRotation(
+  Widget de(int v) => AnimatedRotation(
         turns: tours.toDouble(),
         duration: const Duration(milliseconds: 600),
         curve: Curves.easeOutBack,
         child: Container(
-            width: 130,
-            height: 130,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: accent.withOpacity(0.5), blurRadius: 24)]),
-            child: GridView.count(crossAxisCount: 3, physics: const NeverScrollableScrollPhysics(), padding: EdgeInsets.zero, children: [
-              for (var k = 0; k < 9; k++) Center(child: points[v]!.contains(k) ? const CircleAvatar(radius: 10, backgroundColor: Color(0xFF3A0B78)) : null),
-            ])));
-  }
+          width: 124,
+          height: 124,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, accent, 0.14)!]),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: accent.withOpacity(0.35)),
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.14), blurRadius: 20, offset: const Offset(0, 10))],
+          ),
+          child: GridView.count(
+            crossAxisCount: 3,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            children: [
+              for (var k = 0; k < 9; k++)
+                Center(
+                  child: pastilles[v]!.contains(k)
+                      ? Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [accent, violet])))
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         const SizedBox(height: 10),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [de(a), de(b)]),
-        const SizedBox(height: 14),
-        Text('${a + b}', textAlign: TextAlign.center, style: st(44, clair)),
+        const SizedBox(height: 18),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
+            decoration: BoxDecoration(color: accent.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
+            child: Text('${t('Total', 'Total')} ${a + b}', style: st(22, clair)),
+          ),
+        ),
+        const SizedBox(height: 18),
         FilledButton.icon(onPressed: des, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer les dés', 'Roll the dice'))),
         const SizedBox(height: 28),
         const CartePileFace(),

@@ -350,26 +350,41 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             Text(nom, textAlign: TextAlign.center, style: st(14)),
           ])));
 
+  Widget carteJeu(IconData ic, String nom, String sous, Color c, VoidCallback f) => Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Presse(
+          onTap: f,
+          child: Container(
+              padding: const EdgeInsets.all(14),
+              decoration: verre(c),
+              child: Row(children: [
+                Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(color: c.withOpacity(0.15), borderRadius: BorderRadius.circular(14)),
+                    child: Icon(ic, color: c, size: 26)),
+                const SizedBox(width: 14),
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(nom, style: st(16, clair)),
+                  Text(sous, style: TextStyle(color: doux, fontSize: 12)),
+                ])),
+                Icon(Icons.chevron_right_rounded, color: doux),
+              ]))));
+
   List<Widget> menu() => [
         if (!monTour)
           Center(child: Padding(padding: const EdgeInsets.all(30), child: Text(t('$actif choisit un jeu…', '$actif is choosing…'), style: st(16, doux))))
-        else
-          GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 12,
-              crossAxisSpacing: 12,
-              childAspectRatio: 1.4,
-              children: [
-                jeu(Icons.casino_rounded, t('Roue', 'Wheel'), vert, choisirRoue),
-                jeu(Icons.bolt_rounded, t('Défi', 'Dare'), rose, () => tirer({'jeu': 'defi', 'i': _r.nextInt(defis.length)})),
-                jeu(Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), const Color(0xFFD9690F), () => tirer({'jeu': 'choix', 'i': _r.nextInt(preferences.length)})),
-                jeu(Icons.forum_rounded, t('Question', 'Question'), bleu, () {
-                  final theme = questions.keys.elementAt(_r.nextInt(questions.length));
-                  tirer({'jeu': 'question', 'theme': theme, 'i': _r.nextInt(questions[theme]!.length)});
-                }),
-              ]),
+        else ...[
+          Padding(padding: const EdgeInsets.fromLTRB(2, 4, 2, 12), child: Text(t('Choisis un jeu', 'Pick a game'), style: st(18, clair))),
+          carteJeu(Icons.casino_rounded, t('Roue', 'Wheel'), t('Tire une case au hasard', 'Spin for a random slice'), vert, choisirRoue),
+          carteJeu(Icons.bolt_rounded, t('Défi', 'Dare'), t('Un gage à relever', 'A dare to take on'), rose, () => tirer({'jeu': 'defi', 'i': _r.nextInt(defis.length)})),
+          carteJeu(Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), const Color(0xFFD9690F), () => tirer({'jeu': 'choix', 'i': _r.nextInt(preferences.length)})),
+          carteJeu(Icons.forum_rounded, t('Question', 'Question'), t('Une question à partager', 'A question to share'), bleu, () {
+            final theme = questions.keys.elementAt(_r.nextInt(questions.length));
+            tirer({'jeu': 'question', 'theme': theme, 'i': _r.nextInt(questions[theme]!.length)});
+          }),
+        ],
       ];
 
   Widget carte(String s, Color c) => Container(
@@ -622,6 +637,11 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
                       maxLines: 2,
                       maxLength: 300,
                       textCapitalization: TextCapitalization.sentences,
+                      autocorrect: true,
+                      enableSuggestions: true,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => ecrire(),
                       decoration: InputDecoration(
                           isDense: true,
                           hintText: t('Ton message…', 'Your message…'),
@@ -643,7 +663,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             constraints: const BoxConstraints(maxWidth: 290),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(color: moi ? bleu : fond, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: moi ? bleu : surface, borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 10, offset: const Offset(0, 3))]),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (!moi) Text('${m['nom']}', style: st(11, accent)),
               Text('${m['msg']}', style: TextStyle(color: moi ? Colors.white : clair, fontSize: 15)),
