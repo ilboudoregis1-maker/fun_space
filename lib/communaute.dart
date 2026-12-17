@@ -135,37 +135,30 @@ class _PCState extends State<PageCommunaute>
     super.dispose();
   }
 
-  @override
+    @override
   Widget build(BuildContext context) {
-    if (_uid == null) return PageCommu();
-if (_uid == null) {
-      return Scaffold(
-          backgroundColor: _bg,
-          body: Center(
-              child: Text('Connecte-toi pour accéder à la communauté',
-                  style: _b)));
-    }
+    if (_uid == null) return const PageCommu();
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: fond,
       appBar: AppBar(
-        backgroundColor: _bg,
-        foregroundColor: Colors.white,
+        backgroundColor: fond,
+        foregroundColor: clair,
+        elevation: 0,
         toolbarHeight: 0,
         bottom: TabBar(
           controller: _t,
-          indicatorColor: _cyan,
-          labelColor: _cyan,
-          unselectedLabelColor: Colors.white54,
-          tabs: const [
-            Tab(text: 'Public'),
-            Tab(text: 'Communautés'),
-            Tab(text: 'Messages'),
+          indicatorColor: accent,
+          indicatorWeight: 3,
+          labelColor: accent,
+          unselectedLabelColor: doux,
+          tabs: [
+            Tab(text: t('Public', 'Public')),
+            Tab(text: t('Communautés', 'Communities')),
+            Tab(text: t('Messages', 'Messages')),
           ],
         ),
       ),
-      body: TabBarView(
-          controller: _t,
-          children: const [PageCommu(), _Communautes(), _Messages()]),
+      body: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages()]),
     );
   }
 }
