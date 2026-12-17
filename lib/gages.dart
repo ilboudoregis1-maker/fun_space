@@ -54,7 +54,45 @@ final gages = <String, List<String>>{
 💌|Écris-moi un mot doux|Write me a sweet note
 💆|Massage des mains 3 min|3 min hand massage
 🌅|Planifie notre prochaine sortie|Plan our next date
-🎶|Dédie-moi une chanson|Dedicate a song to me'''),
+🎶|Dédie-moi une chanson|Dedicate a song to me
+🫂|Serre-moi fort en silence|Hold me tight in silence
+👂|Murmure-moi un secret à l’oreille|Whisper a secret in my ear
+💋|Un baiser lent de 10 secondes|A slow 10 second kiss
+🕯️|Prépare une ambiance tamisée|Set a soft-lit mood
+💆|Massage du dos 5 min|5 min back massage
+🦶|Massage des pieds 3 min|3 min foot massage
+😚|Un bisou dans le cou|A kiss on the neck
+🤝|Main dans la main jusqu’au prochain tour|Hold hands until next turn
+💭|Dis ce qui t’attire chez moi|Say what attracts you to me
+🔥|Raconte notre baiser préféré|Tell our favourite kiss
+🌙|Décris notre soirée en amoureux idéale|Describe our ideal night in
+😍|Trois compliments les yeux dans les yeux|Three compliments, eyes locked
+🤍|Confie-moi une peur|Share a fear with me
+🧩|Qu’aimerais-tu qu’on fasse plus souvent ?|What should we do more often?
+🥰|Quand as-tu su que tu m’aimais ?|When did you know you loved me?
+💞|Ton geste tendre préféré, fais-le|Do your favourite tender gesture
+👃|Dis quelle odeur te rappelle moi|Which scent reminds you of me?
+🤲|Caresse mes cheveux 1 min|Stroke my hair for 1 min
+😌|Front contre front, respirez 1 min|Forehead to forehead, breathe 1 min
+🍫|Fais-moi goûter les yeux fermés|Feed me with my eyes closed
+📸|Selfie amoureux|Lovebirds selfie
+🎁|Promets une petite surprise|Promise a little surprise
+🍳|Prépare-moi le petit-déjeuner|Make me breakfast
+📖|Raconte notre rencontre comme un film|Tell how we met like a movie
+🔮|Imagine nous dans 10 ans|Picture us in 10 years
+🙏|Merci pour une chose précise|Thank me for one precise thing
+🕊️|Pardonne-moi une petite chose|Forgive me one small thing
+🎭|Imite-moi quand je boude|Imitate me sulking
+🗺️|Notre voyage de rêve à deux|Our dream trip for two
+🎵|Chante-moi quelques mots doux|Sing me something sweet
+👗|Dis quelle tenue tu préfères sur moi|Which outfit do you like on me?
+🤫|Une envie que tu n’as jamais dite|A wish you never told
+💡|Invente un surnom tendre|Invent a tender nickname
+⏳|10 minutes sans téléphone, rien que nous|10 minutes, no phones, just us
+🛋️|Blottis-toi contre moi|Cuddle up to me
+📝|Trois raisons de rester avec moi|Three reasons you stay with me
+💐|Offre-moi une fleur ou dessine-la|Give or draw me a flower
+❤️|Dis « je t’aime » de trois façons|Say “I love you” three ways'''),
   '💼 Collègue|💼 Colleague': g('''
 ☕|Offre un café|Buy a coffee
 👏|Félicite un collègue|Praise a colleague
@@ -196,3 +234,48 @@ final gages = <String, List<String>>{
 -|Le plus grand|The tallest
 -|Au choix du groupe|Group decides'''),
 };
+
+// Répertoire commun qui complète les roues de gages jusqu'à 50 cases
+final reserve = g('''
+👏|Applaudis tout le monde|Applaud everyone
+🎤|Chante un refrain|Sing a chorus
+🕺|Invente un pas de danse|Invent a dance move
+🤳|Fais un selfie de groupe|Take a group selfie
+😂|Raconte une blague|Tell a joke
+🦁|Imite un animal|Imitate an animal
+🎭|Mime un film|Mime a movie
+🗣️|Dis un virelangue|Say a tongue twister
+💬|Fais un compliment sincère|Give a sincere compliment
+🧠|Pose une devinette|Ask a riddle
+🤖|Parle comme un robot|Talk like a robot
+🐢|Bouge au ralenti 30 s|Move in slow motion 30 s
+📺|Présente le journal télé|Present the TV news
+⚽|Commente un but imaginaire|Commentate a goal
+🎨|Dessine quelqu’un en 30 s|Draw someone in 30 s
+📖|Invente une histoire courte|Invent a short story
+🔤|Cite 5 animaux en 10 s|Name 5 animals in 10 s
+🌍|Cite 5 pays en 15 s|Name 5 countries in 15 s
+🤸|Fais 10 sauts|Do 10 jumps
+💪|Fais 5 pompes|Do 5 push-ups
+🦩|Tiens sur un pied 30 s|Stand on one leg 30 s
+🎩|Imite une célébrité|Imitate a celebrity
+🛒|Vends un objet comme au marché|Sell an object like at the market
+👑|Fais un discours de président|Give a presidential speech
+🎬|Joue une scène dramatique|Act a dramatic scene
+🤐|Reste muet un tour|Stay silent for one turn
+🥁|Fais un rythme avec les mains|Clap a rhythm
+🪞|Imite les gestes d’un joueur|Mirror a player
+🧊|Fais la statue 20 s|Be a statue 20 s
+🌦️|Donne la météo en chantant|Sing the weather
+📞|Fais semblant d’un appel drôle|Fake a funny phone call
+🙃|Dis ton nom à l’envers|Say your name backwards
+🎯|Choisis le prochain gage|Choose the next dare
+🤝|Serre la main à tout le monde|Shake everyone’s hand
+💭|Raconte ton dernier rêve|Tell your last dream
+🌟|Dis ta plus grande fierté|Share your proudest moment
+🍲|Décris ton plat préféré|Describe your favourite dish
+🚶|Défile comme un mannequin|Walk the catwalk
+😐|Garde ton sérieux 30 s|Keep a straight face 30 s
+🎶|Fredonne, on devine|Hum it, we guess
+🗨️|Dis un proverbe|Say a proverb
+🫶|Remercie un joueur|Thank a player''');

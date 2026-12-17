@@ -8,6 +8,7 @@ import 'contenu.dart';
 import 'gages.dart';
 import 'roue.dart';
 import 'compte.dart';
+import 'prefere.dart';
 
 const maxJoueurs = 10;
 
@@ -160,6 +161,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
   RealtimeChannel? canal;
   bool connecte = false;
   List<String> presents = [];
+  final votes = <String, Map<String, int>>{};
   Map<String, dynamic> etat = {'v': 0, 'n': 0, 'distance': true, 'scores': <String, dynamic>{}, 'tour': null};
 
   bool get enLigne => widget.code != null;
@@ -193,6 +195,11 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
           final e = Map<String, dynamic>.from(brut);
           if (mounted && e['v'] is num && (e['v'] as num) > (etat['v'] as num)) setState(() => etat = e);
         }).onBroadcast(
+        event: 'vote',
+        callback: (p) {
+          final m = p['payload'] is Map ? p['payload'] as Map : p;
+          if (mounted) setState(() => votes.putIfAbsent('${m['id']}', () => {})['${m['nom']}'] = (m['o'] as num).toInt());
+        }).onBroadcast(
         event: 'chat',
         callback: (p) => recevoir([p['payload'] is Map ? p['payload'] as Map : p])).onBroadcast(
         event: 'historique',
@@ -208,6 +215,9 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
       final nouveau = noms.any((x) => !presents.contains(x));
       if (!mounted) return;
       setState(() => presents = noms);
+      // chacun renvoie son vote aux nouveaux
+      final enCours = tour == null ? null : votes['${tour!['id']}']?[pseudo.value];
+      if (nouveau && enCours != null) c.sendBroadcastMessage(event: 'vote', payload: {'id': '${tour!['id']}', 'nom': pseudo.value, 'o': enCours});
       // le premier arrivé renvoie la partie en cours aux nouveaux
       if (nouveau && chef) {
         if ((etat['v'] as num) > 0) envoyer();
@@ -252,6 +262,12 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     saisie.dispose();
     if (canal != null) base.removeChannel(canal!);
     super.dispose();
+  }
+
+  void voter(String id, int o) {
+    if (!connecte || complet) return;
+    setState(() => votes.putIfAbsent(id, () => {})[pseudo.value] = o);
+    canal?.sendBroadcastMessage(event: 'vote', payload: {'id': id, 'nom': pseudo.value, 'o': o});
   }
 
   void envoyer() => canal?.sendBroadcastMessage(event: 'etat', payload: etat);
@@ -335,7 +351,6 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
               children: [
                 jeu(Icons.casino_rounded, t('Roue', 'Wheel'), vert, choisirRoue),
                 jeu(Icons.bolt_rounded, t('Défi', 'Dare'), rose, () => tirer({'jeu': 'defi', 'i': _r.nextInt(defis.length)})),
-                jeu(Icons.emoji_events_rounded, 'Quiz', violet, () => tirer({'jeu': 'quiz', 'i': _r.nextInt(quiz.length), 'ordre': ([0, 1, 2]..shuffle())})),
                 jeu(Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), const Color(0xFFD9690F), () => tirer({'jeu': 'choix', 'i': _r.nextInt(preferences.length)})),
                 jeu(Icons.forum_rounded, t('Question', 'Question'), bleu, () {
                   final theme = questions.keys.elementAt(_r.nextInt(questions.length));
@@ -375,7 +390,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
               key: ValueKey(x['id']),
               noms: [for (final v in lot) v[k]],
               cible: cible,
-              tons: palettes[(memoire.getInt('palette') ?? 0) % palettes.length],
+              tons: tonsDe(cat, memoire.getInt('palette') ?? -1),
               fin: () {
                 if (dette) noterDette(x, lot[cible][0], lot[cible][1]);
               },
@@ -398,20 +413,20 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
           if (rep == 0)
             carte(distance ? '${x['de']}, ${t('tu dois à', 'you owe')} ${x['a']} :\n${l(d.texte)}' : t('${x['de']} n’a pas réussi', '${x['de']} failed'), violet),
         ];
-      case 'quiz':
-        final q = quiz[i];
-        return [
-          carte(l(q.q), bleu),
-          for (final o in List<int>.from(x['ordre'] as List))
-            bouton(l(q.choix[o]), rep == null && monTour ? () => repondre(o, gagne: o == 0) : null,
-                rep == null ? null : o == 0 ? vert : o == rep ? Colors.red.shade700 : doux),
-        ];
       case 'choix':
-        final duo = preferences[i].split('~');
+        final duo = preferences[i % preferences.length].split('~');
+        final id = '${x['id']}';
+        final v = votes[id] ?? <String, int>{};
+        final mien = enLigne ? v[pseudo.value] : rep;
         return [
-          carte(t('${x['de']}, tu préfères ?', '${x['de']}, would you rather?'), violet),
-          for (var o = 0; o < 2; o++)
-            bouton(l(duo[o]), rep == null && monTour ? () => repondre(o) : null, rep == null ? bleu : o == rep ? vert : doux),
+          carte(enLigne ? t('Tout le monde vote : tu préfères ?', 'Everyone votes: would you rather?') : t('${x['de']}, tu préfères ?', '${x['de']}, would you rather?'), violet),
+          for (var o = 0; o < 2; o++) ...[
+            bouton(l(duo[o]), mien == null && (enLigne || monTour) ? () => enLigne ? voter(id, o) : repondre(o) : null, mien == null ? bleu : o == mien ? vert : doux),
+            if (enLigne && mien != null)
+              Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: Text('${v.values.where((c) => c == o).length} : ${v.keys.where((k) => v[k] == o).join(', ')}', textAlign: TextAlign.center, style: st(14, clair))),
+          ],
         ];
       default:
         final liste = questions[x['theme']]!;
@@ -491,7 +506,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     int score(String j) => ((scores[j] ?? 0) as num).toInt();
     final classement = [...joueurs]..sort((a, b) => score(b) - score(a));
     final journal = etat['journal'] as List? ?? [];
-    final jeux = {'roue': t('Roue', 'Wheel'), 'defi': t('Défi', 'Dare'), 'quiz': 'Quiz', 'choix': t('Tu préfères ?', 'Would you rather?'), 'question': 'Question'};
+    final jeux = {'roue': t('Roue', 'Wheel'), 'defi': t('Défi', 'Dare'), 'choix': t('Tu préfères ?', 'Would you rather?'), 'question': 'Question'};
     return ListView(padding: const EdgeInsets.all(16), children: [
       titre(t('Classement', 'Ranking')),
       for (var k = 0; k < classement.length; k++)
@@ -514,8 +529,8 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             onChanged: chef ? (v) => maj({'distance': v}) : null),
       titre(t('Règles', 'Rules')),
       boite(Text(
-          t('• De 1 à 10 joueurs, chacun son tour.\n• Le joueur actif choisit le jeu.\n• Défi réussi ou bonne réponse au quiz : +1 point.\n• À distance, un gage devient « tu dois à » le joueur suivant.\n• Chacun peut passer un gage qui le met mal à l’aise.',
-              '• 1 to 10 players, one turn each.\n• The active player picks the game.\n• Completed dare or right quiz answer: +1 point.\n• When remote, a dare becomes a debt to the next player.\n• Anyone may skip a dare that makes them uncomfortable.'),
+          t('• De 1 à 10 joueurs, chacun son tour.\n• Le joueur actif choisit le jeu.\n• Défi réussi : +1 point.\n• À distance, un gage devient « tu dois à » le joueur suivant.\n• Chacun peut passer un gage qui le met mal à l’aise.',
+              '• 1 to 10 players, one turn each.\n• The active player picks the game.\n• Completed dare: +1 point.\n• When remote, a dare becomes a debt to the next player.\n• Anyone may skip a dare that makes them uncomfortable.'),
           style: TextStyle(color: clair, height: 1.6))),
       if (journal.isNotEmpty) titre(t('Historique', 'History')),
       for (final h in journal)

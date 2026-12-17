@@ -13,7 +13,7 @@ jobs:
           cache: true
       - run: flutter create . --project-name fun_space --platforms android
       - run: |
-          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker
+          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: |
           RES=android/app/src/main/res
@@ -24,7 +24,7 @@ jobs:
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}
-      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
       - run: gh release create "v${{ github.run_number }}" build/app/outputs/flutter-apk/app-release.apk
         env:
           GH_TOKEN: ${{ github.token }}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'commun.dart';
 import 'compte.dart';
 import 'commu.dart';
+import 'apropos.dart';
 
 void ouvrir(BuildContext context, String Function() nom, List<Widget> Function(BuildContext) corps) => Navigator.push(
     context,
@@ -63,7 +64,7 @@ class PageProfil extends StatelessWidget {
       ligne(sombre.value ? Icons.dark_mode_rounded : Icons.light_mode_rounded, sombre.value ? t('Thème sombre', 'Dark theme') : t('Thème clair', 'Light theme'), changerTheme),
       ligne(Icons.language_rounded, t('Langue : français', 'Language: English'), changerLangue),
       ligne(Icons.lock_rounded, t('Confidentialité', 'Privacy'), () => ouvrir(context, () => t('Confidentialité', 'Privacy'), (_) => [Text(t('Ton pseudo, ta photo, tes publications et commentaires sont visibles par tous.', 'Your name, photo, posts and comments are visible to everyone.'), style: TextStyle(color: clair))])),
-      ligne(Icons.info_rounded, t('À propos', 'About'), () => ouvrir(context, () => t('À propos', 'About'), (_) => [Text(t('FUN-SPACE : joue, échange, partage. Tout gage peut être passé.', 'FUN-SPACE: play, chat, share. Any dare can be skipped.'), style: TextStyle(color: clair))])),
+      ligne(Icons.info_rounded, t('À propos', 'About'), () => aller(context, const PageAPropos())),
       ligne(Icons.logout_rounded, t('Se déconnecter', 'Log out'), deconnecter, rose),
     ]);
   }

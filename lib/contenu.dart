@@ -60,38 +60,3 @@ const defis = [
   Defi('Social|Social', 45, 20, 'Remercie quelqu’un pour une chose précise|Thank someone for something specific'),
   Defi('Social|Social', 90, 35, 'Envoie un message gentil à un proche|Send a kind message to someone close'),
 ];
-
-class Quiz {
-  final String q;
-  final List<String> choix; // le premier est la bonne réponse
-  const Quiz(this.q, this.choix);
-}
-
-const quiz = [
-  Quiz('Capitale du Burkina Faso ?|Capital of Burkina Faso?', ['Ouagadougou', 'Bobo-Dioulasso', 'Koudougou']),
-  Quiz('Jours dans une année bissextile ?|Days in a leap year?', ['366', '365', '364']),
-  Quiz('Planète la plus proche du Soleil ?|Closest planet to the Sun?', ['Mercure|Mercury', 'Vénus|Venus', 'Mars']),
-  Quiz('Plus grand océan ?|Largest ocean?', ['Pacifique|Pacific', 'Atlantique|Atlantic', 'Indien|Indian']),
-  Quiz('Combien font 7 × 8 ?|What is 7 × 8?', ['56', '54', '64']),
-  Quiz('Formule de l’eau ?|Formula of water?', ['H₂O', 'CO₂', 'O₂']),
-  Quiz('Joueurs d’une équipe de foot sur le terrain ?|Football players per team on the pitch?', ['11', '10', '12']),
-  Quiz('Plus haut sommet du monde ?|Highest mountain on Earth?', ['Everest', 'Kilimandjaro|Kilimanjaro', 'Mont Blanc']),
-  Quiz('Monnaie du Burkina Faso ?|Currency of Burkina Faso?', ['Franc CFA|CFA franc', 'Cedi', 'Naira']),
-  Quiz('Animal terrestre le plus rapide ?|Fastest land animal?', ['Guépard|Cheetah', 'Lion', 'Cheval|Horse']),
-  Quiz('Combien de côtés a un hexagone ?|How many sides has a hexagon?', ['6', '5', '8']),
-  Quiz('Gaz que les plantes absorbent ?|Gas absorbed by plants?', ['CO₂', 'Azote|Nitrogen', 'Hélium|Helium']),
-  Quiz('Fleuve qui traverse l’Égypte ?|River crossing Egypt?', ['Nil|Nile', 'Niger', 'Congo']),
-  Quiz('Que veut dire « Burkina Faso » ?|Meaning of “Burkina Faso”?', ['Pays des hommes intègres|Land of upright people', 'Pays du soleil|Land of the sun', 'Terre des rivières|Land of rivers']),
-];
-
-final preferences = _g('''
-Voler|Fly~Être invisible|Be invisible
-Plage|Beach~Montagne|Mountains
-Riche|Rich~Célèbre|Famous
-Passé|Past~Futur|Future
-Foot|Football~Basket|Basketball
-Matin|Morning~Nuit|Night
-Riz gras|Fat rice~Tô
-Sans téléphone|No phone~Sans musique|No music
-Lire les pensées|Read minds~Parler toutes les langues|Speak every language
-Chanter|Sing~Danser|Dance''');

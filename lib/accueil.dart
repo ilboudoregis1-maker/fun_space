@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'commun.dart';
-import 'contenu.dart';
-import 'gages.dart';
-import 'defis.dart';
-import 'jeux.dart';
+import 'journal.dart';
+import 'prefere.dart';
+import 'questions.dart';
+import 'apropos.dart';
 import 'salle.dart';
 import 'commu.dart';
 
@@ -13,7 +13,6 @@ class PageAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final duJour = defis[DateTime.now().difference(DateTime(2026)).inDays.abs() % defis.length];
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 20), children: [
       entete(),
       Apparait(Container(
@@ -38,17 +37,17 @@ class PageAccueil extends StatelessWidget {
           ]))),
       const SizedBox(height: 14),
       Apparait(delai: 100, Presse(
-          onTap: () => aller(context, PageChrono(duJour)),
+          onTap: () => aller(context, const PageJournal()),
           child: Container(
               padding: const EdgeInsets.all(16),
               decoration: verre(dore),
               child: Row(children: [
-                Icon(Icons.bolt_rounded, color: dore, size: 38),
+                Icon(Icons.menu_book_rounded, color: dore, size: 38),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('DÉFI DU JOUR', 'DAILY DARE'), style: st(11, dore)),
-                  Text(l(duJour.texte), style: st(16, clair)),
+                  Text(t('MON JOURNAL INTIME', 'MY PRIVATE DIARY'), style: st(11, dore)),
+                  Text(t('Comment s’est passée ta journée ?', 'How was your day?'), style: st(16, clair)),
                 ])),
                 Icon(Icons.chevron_right_rounded, color: doux),
               ])))),
@@ -78,11 +77,11 @@ class PageAccueil extends StatelessWidget {
           childAspectRatio: 1.05,
           children: [
             tuile(vert, Icons.casino_rounded, t('La roue', 'The wheel'), t('Personnalisable', 'Customisable'), () => versOnglet(1)),
-            tuile(bleu, Icons.forum_rounded, t('Questions', 'Questions'), t('4 thèmes', '4 themes'), () => aller(context, const PageQuestions())),
-            tuile(rose, Icons.bolt_rounded, t('Défis', 'Dares'), t('Chrono + points', 'Timer + points'), () => aller(context, const PageDefis())),
-            tuile(violet, Icons.emoji_events_rounded, 'Quiz', t('Culture générale', 'General knowledge'), () => aller(context, const PageQuiz())),
+            tuile(bleu, Icons.forum_rounded, t('Questions', 'Questions'), t('Réponses anonymes', 'Anonymous replies'), () => aller(context, const PageQuestions())),
+            tuile(rose, Icons.menu_book_rounded, t('Mon journal', 'My diary'), t('Secret, rien qu’à toi', 'Just for you'), () => aller(context, const PageJournal())),
             tuile(const Color(0xFFFF8A1F), Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), () => aller(context, const PagePrefere())),
             tuile(const Color(0xFF0E9FB5), Icons.groups_rounded, t('Communauté', 'Community'), t('Partage et réagis', 'Share and react'), () => versOnglet(3)),
+            tuile(const Color(0xFF5B5BD6), Icons.info_rounded, t('À propos', 'About'), 'FUN-SPACE', () => aller(context, const PageAPropos())),
           ]),
       titre(t('Activité récente', 'Recent activity')),
       if (posts.value.isEmpty)

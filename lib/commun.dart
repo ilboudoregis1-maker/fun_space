@@ -3,7 +3,6 @@ import 'langue.dart';
 import 'anim.dart';
 import 'donnees.dart';
 import 'stock.dart';
-import 'profil.dart';
 export 'anim.dart';
 export 'langue.dart';
 export 'donnees.dart';
@@ -61,13 +60,7 @@ Widget entete() => Padding(
                   child: ShaderMask(
                       shaderCallback: (r) => LinearGradient(colors: [accent, clair, rose]).createShader(r),
                       child: Text('FUN-SPACE', style: st(22).copyWith(letterSpacing: 3)))))),
-      Builder(
-          builder: (c) => IconButton(
-              icon: Icon(Icons.notifications_none_rounded, color: clair),
-              onPressed: () {
-                recharger();
-                ouvrir(c, () => t('Nouveautés', 'What’s new'), (x) => fil(x, posts.value.take(20)));
-              })),
+      const SizedBox(width: 96),
     ]));
 
 void aller(BuildContext c, Widget page) => Navigator.push(c, MaterialPageRoute(builder: (_) => page));

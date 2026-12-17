@@ -14,6 +14,43 @@ const nomsFr = ['Néon', 'Glace', 'Plasma'];
 const nomsEn = ['Neon', 'Ice', 'Plasma'];
 const _ecran = Color(0xFF060A1C);
 
+/// Couleurs de la roue : palette choisie, sinon selon le thème (-1).
+List<Color> tonsDe(String cat, int palette) {
+  if (palette >= 0) return palettes[palette % palettes.length];
+  const themes = <String, List<Color>>{
+    'Amour': [Color(0xFFFF2D75), Color(0xFFFF7AB6), Color(0xFFB0124F), Color(0xFFD946EF)],
+    'Ami': [Color(0xFF22D3EE), Color(0xFFFFB020), Color(0xFF14B86A), Color(0xFF3B82F6)],
+    'Camarade': [Color(0xFF3B82F6), Color(0xFFFACC15), Color(0xFF38BDF8), Color(0xFF6366F1)],
+    'Famille': [Color(0xFFFF8A1F), Color(0xFF14B86A), Color(0xFFFFB020), Color(0xFFE05D5D)],
+    'Collègue': [Color(0xFF64748B), Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFF2DD4BF)],
+    'Soirée': [Color(0xFF9D5CFF), Color(0xFFFF4FA3), Color(0xFF22D3EE), Color(0xFFFACC15)],
+    'Burkina': [Color(0xFFEF2B2D), Color(0xFF009E49), Color(0xFFFCD116), Color(0xFF007A39)],
+  };
+  for (final e in themes.entries) {
+    if (cat.contains(e.key)) return e.value;
+  }
+  return palettes[0];
+}
+
+bool _decision(String cat) => const ['Vérité', 'Oui ou Non', 'Repas', 'Sortie', 'Nombre', 'Qui commence', 'Action', 'Sport'].any(cat.contains);
+
+/// Cases disponibles : celles de la roue, complétées par le grand répertoire pour les gages.
+List<String> casesDe(String cat, int n, {bool melange = false}) {
+  if (cat.startsWith('Nombre')) {
+    final nombres = [for (var k = 1; k <= 50; k++) '-|$k|$k'];
+    if (melange) nombres.shuffle();
+    return nombres.take(n).toList();
+  }
+  final base = [...gages[cat]!];
+  if (melange) base.shuffle();
+  if (base.length < n && !_decision(cat)) {
+    final plus = [...reserve]..removeWhere(base.contains);
+    if (melange) plus.shuffle();
+    base.addAll(plus);
+  }
+  return base.take(n).toList();
+}
+
 IconData iconeDe(String cat) {
   const m = {
     'Ami': Icons.handshake_rounded,
@@ -50,19 +87,19 @@ class PageRoue extends StatefulWidget {
 class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   late final a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
   String cat = gages.keys.first;
-  int parts = memoire.getInt('parts') ?? 10;
-  int palette = memoire.getInt('palette') ?? 0;
+  int parts = memoire.getInt('parts') ?? 12;
+  int palette = memoire.getInt('palette') ?? -1;
   late List<String> lot = tirage();
   final historique = <String>[];
   double de = 0, vers = 0;
   int dernier = 0;
 
-  List<String> tirage() => ([...gages[cat]!]..shuffle()).take(parts).toList();
-  List<String> debut() => gages[cat]!.take(parts).toList();
+  List<String> tirage() => casesDe(cat, parts, melange: true);
+  List<String> debut() => casesDe(cat, parts);
   double get angle => de + (vers - de) * Curves.easeOutQuart.transform(a.value);
   int get vise => (((2 * pi - angle % (2 * pi)) % (2 * pi)) / (2 * pi / lot.length)).floor() % lot.length;
   String texte(String v) => v.split('|')[langue.value == 'fr' ? 1 : 2];
-  List<Color> get tons => palettes[palette % palettes.length];
+  List<Color> get tons => tonsDe(cat, palette);
 
   @override
   void initState() {
@@ -190,14 +227,30 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                     Text('${t('Cases sur la roue', 'Wheel slices')} : $parts', style: st(13, doux)),
                     Slider(
                         min: 4,
-                        max: 12,
-                        divisions: 8,
+                        max: 50,
+                        divisions: 46,
                         value: parts.toDouble(),
                         onChanged: (v) {
                           maj(() => parts = v.round());
                           memoire.setInt('parts', parts);
                         }),
                     Wrap(spacing: 8, children: [
+                      for (final n in const [8, 12, 24, 50])
+                        ActionChip(
+                            label: Text('$n'),
+                            onPressed: () {
+                              maj(() => parts = n);
+                              memoire.setInt('parts', n);
+                            }),
+                    ]),
+                    Wrap(spacing: 8, children: [
+                      ChoiceChip(
+                          label: Text(t('Selon le thème', 'By theme')),
+                          selected: palette == -1,
+                          onSelected: (_) {
+                            maj(() => palette = -1);
+                            memoire.setInt('palette', -1);
+                          }),
                       for (var k = 0; k < palettes.length; k++)
                         ChoiceChip(
                             avatar: CircleAvatar(backgroundColor: palettes[k][0]),
@@ -209,6 +262,18 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                             }),
                     ]),
                     ListTile(leading: Icon(Icons.add_circle, color: accent), title: Text(t('Ajouter une case', 'Add a slice')), onTap: () => ecrire(maj)),
+                    ListTile(
+                        leading: Icon(Icons.playlist_add_rounded, color: accent),
+                        title: Text(t('Ajouter plusieurs cases (une par ligne)', 'Add several slices (one per line)')),
+                        onTap: () => saisir(context, t('Une case par ligne', 'One slice per line'), (s) {
+                              maj(() {
+                                for (final ligne in s.split('\n')) {
+                                  final x = ligne.replaceAll('|', ' ').trim();
+                                  if (x.isNotEmpty) liste.insert(0, '-|$x|$x');
+                                }
+                              });
+                              garderGages();
+                            })),
                     for (final v in liste)
                       ListTile(
                           leading: const Icon(Icons.chevron_right_rounded),
@@ -241,8 +306,8 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                     TextButton(
                         onPressed: () {
                           toutReinitialiser();
-                          parts = 10;
-                          palette = 0;
+                          parts = 12;
+                          palette = -1;
                           memoire.remove('parts');
                           memoire.remove('palette');
                           cat = gages.keys.first;
@@ -276,7 +341,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
               ]))));
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(10), children: [
         entete(),
         Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -292,7 +357,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
             ])),
         const SizedBox(height: 14),
         Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
                 color: _ecran,
                 borderRadius: BorderRadius.circular(30),
@@ -306,27 +371,26 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                   onTap: lancer,
                   child: AnimatedBuilder(
                       animation: a,
-                      builder: (_, __) => FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: SizedBox(
-                              width: 340,
-                              height: 340,
-                              child: Stack(alignment: Alignment.center, children: [
-                                Transform.rotate(
-                                    angle: angle,
-                                    child: CustomPaint(size: const Size(304, 304), painter: Disque([for (final v in lot) texte(v)], tons))),
-                                CustomPaint(size: const Size(340, 340), painter: Cadran(a.value)),
-                                Container(
-                                    width: 72,
-                                    height: 72,
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: _ecran,
-                                        border: Border.all(color: cyan, width: 3),
-                                        boxShadow: [BoxShadow(color: cyan.withOpacity(0.7), blurRadius: 24)]),
-                                    child: Text('GO', style: st(22, cyan))),
-                              ]))))),
+                      builder: (_, __) => AspectRatio(
+                          aspectRatio: 1,
+                          child: FittedBox(
+                              child: SizedBox(
+                                  width: 360,
+                                  height: 360,
+                                  child: Stack(alignment: Alignment.center, children: [
+                                    Transform.rotate(angle: angle, child: CustomPaint(size: const Size(330, 330), painter: Disque([for (final v in lot) texte(v)], tons))),
+                                    CustomPaint(size: const Size(360, 360), painter: Cadran(a.value)),
+                                    Container(
+                                        width: 64,
+                                        height: 64,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            color: _ecran,
+                                            border: Border.all(color: cyan, width: 3),
+                                            boxShadow: [BoxShadow(color: cyan.withOpacity(0.7), blurRadius: 24)]),
+                                        child: Text('GO', style: st(22, cyan))),
+                                  ])))))),
             ])),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
@@ -368,11 +432,11 @@ class Disque extends CustomPainter {
       canvas.drawArc(zone, debut, s, true, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withOpacity(0.8));
       canvas.drawArc(zone.deflate(4), debut + 0.02, s - 0.04, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c);
       final p = TextPainter(
-          text: TextSpan(text: noms[k], style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.1)),
+          text: TextSpan(text: noms[k], style: TextStyle(color: Colors.white, fontSize: noms.length <= 12 ? 11 : noms.length <= 20 ? 9.5 : noms.length <= 32 ? 7.8 : 6.4, fontWeight: FontWeight.w700, height: 1.05)),
           textDirection: TextDirection.ltr,
-          maxLines: noms.length > 8 ? 2 : 3,
+          maxLines: noms.length <= 8 ? 3 : noms.length <= 16 ? 2 : 1,
           ellipsis: '…')
-        ..layout(maxWidth: r * 0.60);
+        ..layout(maxWidth: r * 0.64);
       canvas.save();
       canvas.rotate(debut + s / 2);
       p.paint(canvas, Offset(r * 0.30, -p.height / 2));
