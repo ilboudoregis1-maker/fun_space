@@ -349,7 +349,7 @@ class _Ec extends State<PageEcrire> {
       },
       child: Scaffold(
           backgroundColor: _papiers[papier],
-          appBar: AppBar(backgroundColor: _papiers[papier], foregroundColor: _encre, title: Text(_date(date)), actions: [
+          appBar: AppBar(backgroundColor: _papiers[papier], foregroundColor: _encre, title: Text(_date(date), style: st(17, _encre)), actions: [
             IconButton(
                 icon: const Icon(Icons.event_rounded),
                 onPressed: () async {

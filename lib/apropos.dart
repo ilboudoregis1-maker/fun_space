@@ -43,6 +43,6 @@ class PageAPropos extends StatelessWidget {
         titre(t('Règles', 'Rules')),
         bloc(Icons.favorite_rounded, rose, t('Respect', 'Respect'), t('Pas d’insultes ni de harcèlement. Tout gage peut être passé. Une réponse qui blesse peut être supprimée et la question fermée.', 'No insults or harassment. Any dare can be skipped. A hurtful reply can be deleted and the question closed.')),
         const SizedBox(height: 8),
-        Center(child: Text('Version 3.0', style: TextStyle(color: doux))),
+        Center(child: Text('Version 3.1', style: TextStyle(color: doux))),
       ]));
 }

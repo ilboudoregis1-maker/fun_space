@@ -21,21 +21,24 @@ const ambre = Color(0xFFFFB020);
 
 TextStyle st(double s, [Color c = Colors.white]) =>
     TextStyle(fontSize: s, color: c, fontWeight: FontWeight.w800);
+const orange = Color(0xFFFF8A1F);
+const marque = [Color(0xFF7B2FFF), Color(0xFFF0309A), orange];
+
 BoxDecoration neon(Color c) => BoxDecoration(
         gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [c, Color.lerp(c, const Color(0xFF070B1F), sombre.value ? 0.45 : 0.12)!]),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.18)),
-        boxShadow: [BoxShadow(color: c.withOpacity(0.35), blurRadius: 22, offset: const Offset(0, 8))]);
+            colors: [Color.lerp(c, Colors.white, 0.08)!, c, Color.lerp(c, const Color(0xFF070B1F), sombre.value ? 0.45 : 0.12)!]),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: Colors.white.withOpacity(0.2)),
+        boxShadow: [BoxShadow(color: c.withOpacity(0.32), blurRadius: 24, offset: const Offset(0, 12))]);
 BoxDecoration verre([Color? teinte]) {
   final c = teinte ?? accent;
   return BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: c.withOpacity(0.35)),
-        boxShadow: [BoxShadow(color: c.withOpacity(0.10), blurRadius: 18)]);
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(surface, c, 0.09)!, surface]),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.withOpacity(0.2)),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(sombre.value ? 0.22 : 0.06), blurRadius: 18, offset: const Offset(0, 8))]);
 }
 Widget boite(Widget w, [Color? c]) => Apparait(Container(
     width: double.infinity,
@@ -44,23 +47,42 @@ Widget boite(Widget w, [Color? c]) => Apparait(Container(
     decoration: verre(c),
     child: w));
 Widget titre(String s) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 12), child: Text(s, style: st(18, clair)));
+    padding: const EdgeInsets.fromLTRB(2, 16, 2, 10),
+    child: Row(children: [
+      Container(width: 4, height: 18, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: marque), borderRadius: BorderRadius.circular(2))),
+      const SizedBox(width: 8),
+      Expanded(child: Text(s, style: st(18, clair))),
+    ]));
+
+/// Halo de couleur en haut des onglets principaux.
+Widget halo(Widget w) => DecoratedBox(
+    decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [Color.lerp(fond, const Color(0xFF7B2FFF), sombre.value ? 0.22 : 0.1)!, fond])),
+    child: w);
+
+Widget _rond(Widget enfant, VoidCallback f) => Presse(
+    onTap: f,
+    child: Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: surface, shape: BoxShape.circle, border: Border.all(color: accent.withOpacity(0.25))), child: enfant));
 
 Widget entete() => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+    padding: const EdgeInsets.only(bottom: 16),
     child: Row(children: [
-      TextButton(onPressed: changerLangue, child: Text(t('EN', 'FR'), style: st(14, accent))),
-      IconButton(
-          icon: Icon(sombre.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: clair),
-          onPressed: changerTheme),
       Expanded(
-          child: Center(
+          child: Align(
+              alignment: Alignment.centerLeft,
               child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: ShaderMask(
-                      shaderCallback: (r) => LinearGradient(colors: [accent, clair, rose]).createShader(r),
-                      child: Text('FUN-SPACE', style: st(22).copyWith(letterSpacing: 3)))))),
-      const SizedBox(width: 96),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(gradient: const LinearGradient(colors: marque), borderRadius: BorderRadius.circular(12)),
+                        child: Text('FUN', style: st(20).copyWith(letterSpacing: 1))),
+                    const SizedBox(width: 8),
+                    Text('SPACE', style: st(19, clair).copyWith(letterSpacing: 4)),
+                  ])))),
+      _rond(Text(t('EN', 'FR'), style: st(13, accent)), changerLangue),
+      const SizedBox(width: 8),
+      _rond(Icon(sombre.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: clair, size: 20), changerTheme),
     ]));
 
 void aller(BuildContext c, Widget page) => Navigator.push(c, MaterialPageRoute(builder: (_) => page));

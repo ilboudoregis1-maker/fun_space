@@ -203,43 +203,52 @@ class _K extends State<PageCompte> {
   Widget build(BuildContext context) => AnimatedBuilder(
       animation: langue,
       builder: (context, _) => Scaffold(
-          body: SafeArea(
-              child: AutofillGroup(
-                  child: ListView(padding: const EdgeInsets.all(24), children: [
-            Align(alignment: Alignment.centerRight, child: TextButton(onPressed: changerLangue, child: Text(t('EN', 'FR'), style: st(14, accent)))),
-            const Center(child: Flotte(Icon(Icons.rocket_launch_rounded, color: cyan, size: 90))),
-            const SizedBox(height: 12),
-            Center(child: Text('FUN-SPACE', style: st(30, clair))),
-            Center(child: Text(creation ? t('Crée ton compte', 'Create your account') : t('Content de te revoir', 'Welcome back'), style: st(15, doux))),
-            const SizedBox(height: 24),
-            champ(nom, t('Nom d’utilisateur / Pseudo', 'Username'), Icons.person_rounded, indice: creation ? AutofillHints.newUsername : AutofillHints.username),
-            champ(passe, t('Mot de passe', 'Password'), Icons.lock_rounded, secret: true, indice: creation ? AutofillHints.newPassword : AutofillHints.password),
-            if (creation) champ(encore, t('Confirme le mot de passe', 'Confirm password'), Icons.lock_outline_rounded, secret: true),
-            if (creation)
-              boite(
-                  Column(children: [
-                    Text(t(' Note ton mot de passe quelque part. Sans numéro ni e-mail, il ne peut pas être récupéré.', ' Write your password down. With no phone or e-mail, it cannot be recovered.'), style: TextStyle(color: clair)),
-                    TextButton.icon(
-                        onPressed: () {
-                          if (passe.text.isEmpty) return;
-                          Clipboard.setData(ClipboardData(text: '${nom.text.trim()} / ${passe.text}'));
-                          message(t('Copié : colle-le dans un endroit sûr', 'Copied: paste it somewhere safe'));
-                        },
-                        icon: const Icon(Icons.copy),
-                        label: Text(t('Copier pseudo et mot de passe', 'Copy name and password'))),
-                  ]),
-                  dore),
-            if (erreur.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(erreur, textAlign: TextAlign.center, style: st(13, rose))),
-            FilledButton(
-                onPressed: attente ? null : valider,
-                child: attente
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 3))
-                    : Text(creation ? t('Créer mon compte', 'Create my account') : t('Se connecter', 'Log in'))),
-            TextButton(
-                onPressed: () => setState(() {
-                      creation = !creation;
-                      erreur = '';
-                    }),
-                child: Text(creation ? t('J’ai déjà un compte', 'I already have an account') : t('Créer un nouveau compte', 'Create a new account'))),
-          ])))));
+          body: AutofillGroup(
+              child: ListView(padding: EdgeInsets.zero, children: [
+        Container(
+            padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 8, 20, 40),
+            decoration: const BoxDecoration(
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: marque),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(44))),
+            child: Column(children: [
+              Align(alignment: Alignment.centerRight, child: TextButton(onPressed: changerLangue, child: Text(t('EN', 'FR'), style: st(14)))),
+              Flotte(Text('FUN', style: st(68).copyWith(letterSpacing: 4, shadows: const [Shadow(color: Color(0xFF3A0B78), offset: Offset(0, 6))]))),
+              Text('SPACE', style: st(20).copyWith(letterSpacing: 10)),
+              const SizedBox(height: 14),
+              Text(creation ? t('Crée ton compte', 'Create your account') : t('Content de te revoir', 'Welcome back'), style: st(16)),
+            ])),
+        Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              champ(nom, t('Nom d’utilisateur / Pseudo', 'Username'), Icons.person_rounded, indice: creation ? AutofillHints.newUsername : AutofillHints.username),
+              champ(passe, t('Mot de passe', 'Password'), Icons.lock_rounded, secret: true, indice: creation ? AutofillHints.newPassword : AutofillHints.password),
+              if (creation) champ(encore, t('Confirme le mot de passe', 'Confirm password'), Icons.lock_outline_rounded, secret: true),
+              if (creation)
+                boite(
+                    Column(children: [
+                      Text(t('Note ton mot de passe quelque part. Sans numéro ni e-mail, il ne peut pas être récupéré.', 'Write your password down. With no phone or e-mail, it cannot be recovered.'), style: TextStyle(color: clair)),
+                      TextButton.icon(
+                          onPressed: () {
+                            if (passe.text.isEmpty) return;
+                            Clipboard.setData(ClipboardData(text: '${nom.text.trim()} / ${passe.text}'));
+                            message(t('Copié : colle-le dans un endroit sûr', 'Copied: paste it somewhere safe'));
+                          },
+                          icon: const Icon(Icons.copy),
+                          label: Text(t('Copier pseudo et mot de passe', 'Copy name and password'))),
+                    ]),
+                    dore),
+              if (erreur.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(erreur, textAlign: TextAlign.center, style: st(13, rose))),
+              FilledButton(
+                  onPressed: attente ? null : valider,
+                  child: attente
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 3))
+                      : Text(creation ? t('Créer mon compte', 'Create my account') : t('Se connecter', 'Log in'))),
+              TextButton(
+                  onPressed: () => setState(() {
+                        creation = !creation;
+                        erreur = '';
+                      }),
+                  child: Text(creation ? t('J’ai déjà un compte', 'I already have an account') : t('Créer un nouveau compte', 'Create a new account'))),
+            ])),
+      ]))));
 }

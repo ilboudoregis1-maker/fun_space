@@ -10,6 +10,26 @@ import 'compte.dart';
 import 'intro.dart';
 import 'etat.dart';
 
+ThemeData theme(bool noir) {
+  final schema = ColorScheme.fromSeed(seedColor: const Color(0xFF7B2FFF), brightness: noir ? Brightness.dark : Brightness.light, primary: accent, surface: surface);
+  final rond = RoundedRectangleBorder(borderRadius: BorderRadius.circular(18));
+  OutlineInputBorder bord(Color c, [double e = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c, width: e));
+  return ThemeData(
+      colorScheme: schema,
+      scaffoldBackgroundColor: fond,
+      appBarTheme: AppBarTheme(backgroundColor: fond, foregroundColor: clair, elevation: 0, scrolledUnderElevation: 0, centerTitle: true, titleTextStyle: st(18, clair)),
+      filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(backgroundColor: const Color(0xFF7B2FFF), foregroundColor: Colors.white, minimumSize: const Size(48, 52), shape: rond, textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800))),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(minimumSize: const Size(48, 50), shape: rond, side: BorderSide(color: accent.withOpacity(0.5)), textStyle: const TextStyle(fontWeight: FontWeight.w800))),
+      chipTheme: ChipThemeData(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)), side: BorderSide(color: accent.withOpacity(0.25))),
+      inputDecorationTheme: InputDecorationTheme(enabledBorder: bord(accent.withOpacity(0.25)), focusedBorder: bord(accent, 2), border: bord(accent.withOpacity(0.25))),
+      dialogTheme: DialogThemeData(backgroundColor: surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)), titleTextStyle: st(19, clair)),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: surface, showDragHandle: true, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(30)))),
+      snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating, shape: rond),
+      tabBarTheme: TabBarThemeData(dividerColor: Colors.transparent, indicatorSize: TabBarIndicatorSize.label, labelStyle: const TextStyle(fontWeight: FontWeight.w800)));
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ouvrirStock();
@@ -22,10 +42,7 @@ void main() async {
           scaffoldMessengerKey: messager,
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
-          theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(seedColor: bleu, brightness: noir ? Brightness.dark : Brightness.light, primary: accent, surface: surface),
-              filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: cyan, foregroundColor: const Color(0xFF070B1F))),
-              scaffoldBackgroundColor: fond),
+          theme: theme(noir),
           home: const Intro(Porte()))));
 }
 
@@ -66,7 +83,7 @@ class _S extends State<Racine> {
             if (!sorti) changer(0);
           },
           child: Scaffold(
-              body: SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), PageRoue(), const SizedBox(), PageCommu(), PageProfil()]))),
+              body: halo(SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), PageRoue(), const SizedBox(), PageCommu(), PageProfil()])))),
               bottomNavigationBar: Barre(i, changer, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
                     publier(s);
                     changer(3);

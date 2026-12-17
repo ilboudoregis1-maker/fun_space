@@ -41,69 +41,79 @@ class _E extends State<PageSalle> {
     return List.generate(5, (_) => lettres[r.nextInt(lettres.length)]).join();
   }
 
+  void rejoindre() => saisir(context, t('Code de la salle', 'Room code'), (s) {
+        final c = s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+        if (c.length == 5) {
+          aller(context, PagePartie(code: c));
+        } else {
+          message(t('Le code fait 5 caractères', 'The code has 5 characters'));
+        }
+      });
+
+  void ajouter() => saisir(context, t('Prénom du joueur', 'Player name'), (s) {
+        final x = couper(s, 20);
+        if (!noms.contains(x) && noms.length < maxJoueurs) {
+          setState(() => noms.add(x));
+          garder();
+        }
+      });
+
   @override
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: Text(t('Jouer à plusieurs', 'Play together'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         Container(
-            padding: const EdgeInsets.all(18),
-            decoration: neon(bleu),
+            padding: const EdgeInsets.all(22),
+            decoration: neon(const Color(0xFF7B2FFF)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t('EN LIGNE', 'ONLINE'), style: st(12, cyan).copyWith(letterSpacing: 3)),
-              Text(t('Chacun sur son téléphone', 'Everyone on their own phone'), style: st(19)),
-              const SizedBox(height: 14),
+              Row(children: [
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('EN LIGNE', 'ONLINE'), style: st(12, cyan).copyWith(letterSpacing: 3)),
+                  Text(t('Chacun sur son téléphone', 'Everyone on their own phone'), style: st(21)),
+                ])),
+                const Flotte(Icon(Icons.public_rounded, color: Colors.white, size: 62)),
+              ]),
+              const SizedBox(height: 18),
               FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF3A0B78)),
                   onPressed: () => aller(context, PagePartie(code: nouveauCode())),
                   icon: const Icon(Icons.add_rounded),
                   label: Text(t('Créer une salle', 'Create a room'))),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               OutlinedButton.icon(
-                  onPressed: () => saisir(context, t('Code de la salle', 'Room code'), (s) {
-                        final c = s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
-                        if (c.length == 5) {
-                          aller(context, PagePartie(code: c));
-                        } else {
-                          message(t('Le code fait 5 caractères', 'The code has 5 characters'));
-                        }
-                      }),
-                  icon: const Icon(Icons.login_rounded, color: Colors.white),
-                  label: Text(t('Rejoindre avec un code', 'Join with a code'), style: st(14))),
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+                  onPressed: rejoindre,
+                  icon: const Icon(Icons.login_rounded),
+                  label: Text(t('Rejoindre avec un code', 'Join with a code'))),
             ])),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(20),
             decoration: verre(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(t('EN LOCAL', 'LOCAL'), style: st(12, accent).copyWith(letterSpacing: 3)),
-              Text(t('Un seul téléphone qu’on se passe', 'One phone passed around'), style: st(19, clair)),
-              const SizedBox(height: 10),
-              Wrap(spacing: 8, children: [
+              Text(t('Un téléphone qu’on se passe', 'One phone passed around'), style: st(19, clair)),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, runSpacing: 4, children: [
                 for (final n in noms)
                   InputChip(
+                      avatar: CircleAvatar(backgroundColor: const Color(0xFF7B2FFF), child: Text(n.isEmpty ? '?' : n[0].toUpperCase(), style: st(12))),
                       label: Text(n),
                       onDeleted: () => setState(() {
                             noms.remove(n);
                             garder();
                           })),
-                if (noms.length < maxJoueurs) ActionChip(
-                    avatar: const Icon(Icons.person_add_rounded, size: 18),
-                    label: Text(t('Ajouter', 'Add')),
-                    onPressed: () => saisir(context, t('Prénom du joueur', 'Player name'), (s) {
-                          final x = couper(s, 20);
-                          if (!noms.contains(x) && noms.length < maxJoueurs) {
-                            setState(() => noms.add(x));
-                            garder();
-                          }
-                        })),
+                if (noms.length < maxJoueurs) ActionChip(avatar: const Icon(Icons.person_add_rounded, size: 18), label: Text(t('Ajouter', 'Add')), onPressed: ajouter),
               ]),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               Text('${noms.length} / $maxJoueurs ${t('joueurs', 'players')}', style: TextStyle(color: doux)),
-              const SizedBox(height: 6),
+              const SizedBox(height: 12),
               FilledButton(
                   onPressed: noms.isEmpty ? null : () => aller(context, PagePartie(locaux: [...noms])),
                   child: Text(noms.length == 1 ? t('Jouer en solo', 'Play solo') : t('Commencer', 'Start'))),
             ])),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
         OutlinedButton.icon(
             onPressed: () => aller(context, const PageDettes()),
             icon: const Icon(Icons.receipt_long_rounded),
