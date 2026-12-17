@@ -6,55 +6,10 @@ import 'salle.dart';
 
 // Format : choix A|en~choix B|en~détail|en
 const themesPrefere = <(String, IconData, Color, String)>[
-  ('Amusant|Fun', Icons.emoji_emotions_rounded, Color(0xFFD9690F), '''
-Voler|Fly~Être invisible|Be invisible~Un super-pouvoir pour toute la vie, sans retour.|One superpower for life, no going back.
-Parler aux animaux|Talk to animals~Parler toutes les langues|Speak every language~Ton chien ou le monde entier ?|Your dog or the whole world?
-Rire sans arrêt|Laugh non-stop~Chanter au lieu de parler|Sing instead of talking~Même pendant une réunion sérieuse.|Even in a serious meeting.
-Avoir une queue|Have a tail~Avoir des ailes minuscules|Have tiny wings~Visible par tout le monde, tous les jours.|Everyone sees it, every day.
-Être le plus drôle|Be the funniest~Être le plus malin|Be the smartest~Dans chaque groupe où tu entres.|In every group you join.
-Vivre dans un dessin animé|Live in a cartoon~Vivre dans un jeu vidéo|Live in a video game~Avec ses règles et ses dangers.|With its rules and dangers.
-Éternuer à chaque mensonge|Sneeze on every lie~Rougir à chaque compliment|Blush at every compliment~Impossible de le cacher.|You cannot hide it.
-Danser dès qu’il y a de la musique|Dance whenever music plays~Imiter tous ceux qui parlent|Imitate everyone who talks~C’est plus fort que toi.|You cannot help it.'''),
-  ('Amour|Love', Icons.favorite_rounded, Color(0xFFE11D72), '''
-Un message chaque matin|A message every morning~Une grande surprise par mois|A big surprise each month~La régularité ou l’émotion forte ?|Consistency or big emotion?
-Être aimé plus que tu n’aimes|Be loved more than you love~Aimer plus qu’on ne t’aime|Love more than you are loved~Pense à la vie de tous les jours.|Think about everyday life.
-Un premier rendez-vous simple|A simple first date~Un premier rendez-vous luxueux|A luxury first date~Qu’est-ce qui montre le vrai visage ?|What shows the real person?
-Un long câlin|A long hug~Un long baiser|A long kiss~Après une journée difficile.|After a hard day.
-Tout savoir de son passé|Know all their past~Ne rien savoir du tout|Know nothing at all~La vérité peut piquer.|The truth can sting.
-Vivre ensemble dans une petite maison|Live together in a small house~Vivre à distance, très riche|Live apart, very rich~Présence contre confort.|Presence versus comfort.
-Qu’on te dise « je t’aime »|Hear “I love you”~Qu’on te le prouve sans le dire|Have it proven without words~Les mots ou les actes ?|Words or actions?
-Un partenaire très jaloux|A very jealous partner~Un partenaire très distant|A very distant partner~Aucun n’est parfait, choisis.|Neither is perfect, pick one.'''),
-  ('La vie|Life', Icons.spa_rounded, Color(0xFF0E9F6E), '''
-Riche|Rich~Célèbre|Famous~L’argent discret ou la gloire ?|Quiet money or fame?
-Revenir dans le passé|Go back in time~Voir le futur|See the future~Une seule fois.|Only once.
-Un métier passion mal payé|A badly paid dream job~Un métier ennuyeux très bien payé|A dull well-paid job~Pendant vingt ans.|For twenty years.
-La santé sans argent|Health without money~L’argent avec une santé fragile|Money with weak health~Réfléchis bien.|Think carefully.
-Un seul vrai ami|One true friend~Cent copains|A hundred buddies~Le jour où tout va mal.|On the day everything goes wrong.
-Lire les pensées|Read minds~Changer une erreur passée|Undo a past mistake~Lequel te changerait le plus ?|Which would change you more?
-Sans téléphone un mois|No phone for a month~Sans musique un an|No music for a year~À partir de demain.|Starting tomorrow.
-Vivre en ville|Live in the city~Vivre au village|Live in the village~Pour toute ta vie.|For your whole life.'''),
-  ('Burkina|Burkina', Icons.public_rounded, Color(0xFF1D7A3E), '''
-Riz gras|Fat rice~Tô sauce gombo|Tô with okra sauce~Ton seul plat pendant une semaine.|Your only dish for a week.
-Bissap|Bissap~Gingembre|Ginger juice~Bien glacé, sous la chaleur.|Ice cold, in the heat.
-Ouagadougou|Ouagadougou~Bobo-Dioulasso|Bobo-Dioulasso~Pour y habiter.|To live there.
-Attiéké poisson|Attieke and fish~Poulet braisé|Grilled chicken~Le repas du samedi soir.|Saturday night dinner.
-FESPACO|FESPACO film festival~SIAO|SIAO craft fair~Un seul cette année.|Only one this year.
-Cascades de Banfora|Banfora falls~Pics de Sindou|Sindou peaks~Une journée d’excursion.|A day trip.
-La moto|Motorbike~Le vélo|Bicycle~Pour tous tes trajets.|For every trip.
-Saison des pluies|Rainy season~Harmattan|Harmattan~Toute l’année.|All year long.'''),
-  ('Impossible|Impossible', Icons.local_fire_department_rounded, Color(0xFFB91C1C), '''
-Toujours dire la vérité|Always tell the truth~Ne jamais la savoir|Never know it~Sans exception.|No exception.
-Perdre tes photos|Lose your photos~Perdre tes contacts|Lose your contacts~Définitivement.|For good.
-Avoir toujours chaud|Always feel hot~Avoir toujours faim|Always feel hungry~Même la nuit.|Even at night.
-Être oublié de tous|Be forgotten by all~Tout oublier toi-même|Forget everything yourself~On recommence à zéro.|Start from zero.
-Ne plus jamais mentir|Never lie again~Ne plus jamais te taire|Never keep quiet again~Imagine au travail.|Imagine at work.
-Vivre 100 ans seul|Live 100 years alone~Vivre 50 ans entouré|Live 50 years surrounded~Durée ou chaleur ?|Length or warmth?
-Gagner sans mérite|Win without merit~Perdre avec honneur|Lose with honour~Devant tout le monde.|In front of everyone.
-Savoir la date de ta chance|Know your lucky day~Avoir la chance par surprise|Get luck by surprise~Attendre ou découvrir ?|Wait or discover?'''),
+  ('Mes questions|My questions', Icons.emoji_emotions_rounded, Color(0xFFD9690F), ''),
 ];
 
-List<String> _lignes(String b) => b.trim().split('\n');
-final preferences = [for (final e in themesPrefere) ..._lignes(e.$4)];
+List<String> get preferences => memoire.getStringList('pref_perso') ?? <String>[];
 
 class PagePrefere extends StatefulWidget {
   const PagePrefere({super.key});
@@ -78,7 +33,7 @@ class _W extends State<PagePrefere> {
 
   void choisirTheme(int n) {
     theme = n;
-    serie = _lignes(themesPrefere[n].$4)..shuffle(Random());
+    serie = [...preferences]..shuffle(Random());
     k = 0;
     effacer();
   }
@@ -104,7 +59,7 @@ class _W extends State<PagePrefere> {
   }
 
   void suivant() => setState(() {
-        k = (k + 1) % serie.length;
+        k = serie.isEmpty ? 0 : (k + 1) % serie.length;
         effacer();
       });
 
@@ -146,12 +101,77 @@ class _W extends State<PagePrefere> {
                     ])))));
   }
 
+  void relancer() => setState(() {
+        serie = [...preferences]..shuffle(Random());
+        k = 0;
+        effacer();
+      });
+
+  void ajouterQuestion() => saisir(context, t('Tes 2 choix : ligne 1 = A, ligne 2 = B', 'Your 2 choices: line 1 = A, line 2 = B'), (s) {
+        String n(String x) => x.replaceAll('|', ' ').replaceAll('~', ' ').trim();
+        final lignes = s.split('\n').map(n).where((x) => x.isNotEmpty).toList();
+        if (lignes.length < 2) {
+          message(t('Écris deux choix : un par ligne', 'Write two choices, one per line'));
+          return;
+        }
+        memoire.setStringList('pref_perso', [...preferences, '${lignes[0]}~${lignes[1]}~']);
+        relancer();
+      });
+
+  void gerer() => showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          builder: (d) => StatefulBuilder(builder: (_, maj) {
+                return SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.7,
+                    child: ListView(padding: const EdgeInsets.all(12), children: [
+                      Text(t('Mes questions', 'My questions'), style: st(20, clair)),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                          onPressed: () {
+                            Navigator.pop(d);
+                            ajouterQuestion();
+                          },
+                          icon: const Icon(Icons.add),
+                          label: Text(t('Ajouter une question', 'Add a question'))),
+                      for (final x in preferences)
+                        ListTile(
+                            title: Text('${x.split('~')[0]}  /  ${x.split('~')[1]}', maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: clair)),
+                            trailing: IconButton(
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: () {
+                                  memoire.setStringList('pref_perso', [...preferences]..remove(x));
+                                  maj(() {});
+                                })),
+                    ]));
+              })).then((_) {
+        if (mounted) relancer();
+      });
+
+  Widget vide() => Scaffold(
+      appBar: AppBar(title: Text(t('Tu préfères ?', 'Would you rather?'))),
+      body: SafeArea(
+          child: Center(
+              child: Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.compare_arrows_rounded, size: 64, color: doux),
+                    const SizedBox(height: 16),
+                    Text(t('Aucune question pour l’instant', 'No questions yet'), style: st(20, clair)),
+                    const SizedBox(height: 8),
+                    Text(t('Écris toi-même tes « Tu préfères ? » : deux choix, A et B.', 'Write your own “Would you rather?”: two choices, A and B.'), textAlign: TextAlign.center, style: TextStyle(color: doux)),
+                    const SizedBox(height: 20),
+                    FilledButton.icon(onPressed: ajouterQuestion, icon: const Icon(Icons.add), label: Text(t('Ajouter une question', 'Add a question'))),
+                  ])))));
+
   @override
   Widget build(BuildContext context) {
+    if (serie.isEmpty) return vide();
     final p = serie[k].split('~');
     final th = themesPrefere[theme];
     return Scaffold(
         appBar: AppBar(title: Text(t('Tu préfères ?', 'Would you rather?')), actions: [
+          IconButton(tooltip: t('Mes questions', 'My questions'), icon: const Icon(Icons.edit_note_rounded), onPressed: gerer),
           IconButton(tooltip: t('Jouer en ligne', 'Play online'), icon: const Icon(Icons.groups_rounded), onPressed: () => aller(context, const PageSalle())),
         ]),
         body: SafeArea(

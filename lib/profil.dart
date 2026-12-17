@@ -65,7 +65,6 @@ class PageProfil extends StatelessWidget {
       ]),
       const SizedBox(height: 14),
       Row(children: [
-        chiffre(Icons.star_rounded, ambre, '${points.value}', 'Points'),
         chiffre(Icons.article_rounded, bleu, '${miens.length}', t('Publications', 'Posts')),
         chiffre(Icons.favorite_rounded, rose, '${miens.fold(0, (n, p) => n + p.likes)}', t('J’aime', 'Likes')),
       ]),

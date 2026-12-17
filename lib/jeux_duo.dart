@@ -7,16 +7,7 @@ import 'commun.dart';
 final _r = Random();
 const _types = ['Vérité', 'Action'];
 const _sections = ['Amis', 'Amour', 'Famille', 'Soirée'];
-const _base = {
-  'Vérité Amis': ['Ta plus grande honte ?', 'Qui ici te fait le plus rire ?', 'Un mensonge que tu as déjà dit à un ami ?', 'Ton talent caché ?'],
-  'Action Amis': ['Imite quelqu’un du groupe', 'Fais 10 squats', 'Parle avec un accent pendant 1 minute', 'Chante un refrain de ton choix'],
-  'Vérité Amour': ['Qu’est-ce qui te plaît chez une personne ?', 'Ton meilleur souvenir à deux ?', 'Jaloux ou pas ?', 'Ta sortie idéale ?'],
-  'Action Amour': ['Fais un compliment sincère', 'Dédie une chanson', 'Mime une demande en mariage', 'Écris un petit mot doux'],
-  'Vérité Famille': ['Ton plat préféré à la maison ?', 'Ta plus grosse bêtise d’enfant ?', 'Qui cuisine le mieux ?', 'Un souvenir qui te fait sourire ?'],
-  'Action Famille': ['Raconte une blague', 'Fais un câlin à quelqu’un', 'Imite un parent', 'Danse 30 secondes'],
-  'Vérité Soirée': ['Le dernier message que tu regrettes ?', 'Ta pire danse, c’était quand ?', 'Qui partirait le premier ?', 'Ta chanson honteuse ?'],
-  'Action Soirée': ['Défilé comme un mannequin', 'Fais rire ton voisin', 'Invente un slogan pour le groupe', 'Danse sans musique'],
-};
+const _base = <String, List<String>>{};
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];
 List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle]];
@@ -57,6 +48,14 @@ class _Ve extends State<JeuVerite> {
 
   void tirer(String ty) {
     final liste = _toutes('$ty $section');
+    if (liste.isEmpty) {
+      setState(() {
+        nom = '';
+        type = '';
+        texte = t('Rien pour l’instant : ajoute les tiens avec les boutons « Ajouter » en bas.', 'Nothing yet: add your own with the “Add” buttons below.');
+      });
+      return;
+    }
     final j = joueurs.isEmpty ? [pseudo.value] : joueurs;
     final p = {'nom': j[_r.nextInt(j.length)], 'type': ty, 'texte': liste[_r.nextInt(liste.length)]};
     _montrer(p);
@@ -135,72 +134,3 @@ class _Ve extends State<JeuVerite> {
       ]);
 }
 
-class CartePileFace extends StatefulWidget {
-  const CartePileFace({super.key});
-  @override
-  State<CartePileFace> createState() => _Pf();
-}
-
-class _Pf extends State<CartePileFace> {
-  final _r = Random();
-  bool? pile;
-  int tours = 0;
-
-  String get enjeuPile => memoire.getString('enjeu_pile') ?? t('Pile', 'Tails');
-  String get enjeuFace => memoire.getString('enjeu_face') ?? t('Face', 'Heads');
-
-  void changer(String cle) => saisir(context, t('Ce qu’on gagne ou fait', 'What happens'), (s) {
-        memoire.setString(cle, s);
-        setState(() {});
-      });
-
-  void lancer() {
-    HapticFeedback.mediumImpact();
-    setState(() {
-      pile = _r.nextBool();
-      tours++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Column(children: [
-        AnimatedRotation(
-          turns: tours * 2.0,
-          duration: const Duration(milliseconds: 900),
-          curve: Curves.easeOutCubic,
-          child: Container(
-            width: 150,
-            height: 150,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD60A), Color(0xFFFF8A1F)]),
-              boxShadow: [BoxShadow(color: ambre.withOpacity(0.45), blurRadius: 26, offset: const Offset(0, 10))],
-            ),
-            child: Container(
-              alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: surface, border: Border.all(color: Colors.white.withOpacity(0.7), width: 2)),
-              child: Icon(pile == null ? Icons.toll_rounded : (pile! ? Icons.arrow_downward_rounded : Icons.arrow_upward_rounded), size: 52, color: pile == null ? doux : (pile! ? dore : accent)),
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        AnimatedSwitcher(
-          duration: const Duration(milliseconds: 250),
-          child: pile == null
-              ? Text(t('Lance la pièce', 'Flip the coin'), key: const ValueKey('vide'), style: TextStyle(color: doux))
-              : Container(
-                  key: ValueKey(pile),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                  decoration: BoxDecoration(color: (pile! ? dore : accent).withOpacity(0.14), borderRadius: BorderRadius.circular(14)),
-                  child: Text('${pile! ? t('PILE', 'TAILS') : t('FACE', 'HEADS')} · ${pile! ? enjeuPile : enjeuFace}', textAlign: TextAlign.center, style: st(18, clair)),
-                ),
-        ),
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: lancer, icon: const Icon(Icons.flip_rounded), label: Text(t('Pile ou face', 'Flip a coin'))),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          TextButton(onPressed: () => changer('enjeu_pile'), child: Text(t('Enjeu pile', 'Tails stake'))),
-          TextButton(onPressed: () => changer('enjeu_face'), child: Text(t('Enjeu face', 'Heads stake'))),
-        ]),
-      ]);
-}

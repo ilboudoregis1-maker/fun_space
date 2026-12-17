@@ -6,7 +6,38 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _sb = Supabase.instance.client;
-Color get _bg => fond;
+const _teintes = <Color?>[null, Color(0xFF3B82F6), Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFFFF8A1F), Color(0xFF7B2FFF)];
+
+Color get _bg {
+  final c = _teintes[(memoire.getInt('fond_chat') ?? 0) % _teintes.length];
+  return c == null ? fond : Color.alphaBlend(c.withOpacity(0.14), fond);
+}
+
+void _choisirFond(BuildContext context, VoidCallback apres) => showModalBottomSheet(
+    context: context,
+    builder: (d) => SafeArea(
+        child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('Fond de la discussion', style: TextStyle(color: clair, fontSize: 18, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 16),
+              Wrap(spacing: 14, runSpacing: 14, children: [
+                for (var k = 0; k < _teintes.length; k++)
+                  GestureDetector(
+                      onTap: () {
+                        memoire.setInt('fond_chat', k);
+                        Navigator.pop(d);
+                        apres();
+                      },
+                      child: Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: _teintes[k] == null ? fond : Color.alphaBlend(_teintes[k]!.withOpacity(0.35), fond),
+                              border: Border.all(color: clair.withOpacity(0.4), width: (memoire.getInt('fond_chat') ?? 0) == k ? 3 : 1)))),
+              ]),
+            ]))));
 Color get _card => surface;
 Color get _cyan => accent;
 const _violet = Color(0xFF8B5CF6);
@@ -239,6 +270,31 @@ class _FPState extends State<FilPosts> {
       ]);
 }
 
+Future<void> _supprimer(BuildContext context, String table, dynamic id) async {
+  final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+            title: const Text('Supprimer ?'),
+            content: const Text('Cette action est définitive.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
+              FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Supprimer')),
+            ],
+          ));
+  if (ok != true) return;
+  try {
+    if (table == 'fs_posts') {
+      try {
+        await _sb.from(table).delete().eq('parent_id', id);
+      } catch (_) {}
+    }
+    final r = await _sb.from(table).delete().eq('id', id).select();
+    if (r.isEmpty && context.mounted) _msg(context, 'Suppression refusée (règle Supabase à ajouter)');
+  } catch (e) {
+    if (context.mounted) _msg(context, 'Erreur : $e');
+  }
+}
+
 class _PostTuile extends StatelessWidget {
   final _M p;
   final int nb;
@@ -256,6 +312,7 @@ class _PostTuile extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(22),
           onTap: onTap,
+          onLongPress: p['author_id'] == _uid ? () => _supprimer(context, 'fs_posts', p['id']) : null,
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -858,6 +915,7 @@ class _DMState extends State<PageDM> {
             const SizedBox(width: 10),
             Text(widget.peerName),
           ]),
+          actions: [IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {})))],
         ),
         body: Column(children: [
           Expanded(
@@ -890,7 +948,7 @@ class _DMState extends State<PageDM> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b),
+                              GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: moi ? () => _supprimer(context, 'fs_messages', m['id']) : null, child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b)),
                               const SizedBox(height: 2),
                               Text(_heure(m['created_at']),
                                   style: TextStyle(

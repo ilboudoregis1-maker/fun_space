@@ -18,21 +18,21 @@ class PageJeux extends StatefulWidget {
 
 class _Jx extends State<PageJeux> {
   void ouvrir(int k, String nom) {
-    if (k == 5) {
+    if (k == 4) {
       aller(context, const PagePrefere());
-    } else if (k == 6) {
+    } else if (k == 5) {
       aller(context, const PageSalle());
     } else {
-      const jeux = [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes()];
+      const jeux = [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire()];
       aller(context, Scaffold(appBar: AppBar(title: Text(nom)), body: SafeArea(child: SizedBox.expand(child: jeux[k]))));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Dé & pièce', 'Dice & coin'), t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
-    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.filter_5_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
-    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFFF8A1F), Color(0xFFD9690F), Color(0xFF7B2FFF)];
+    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
+    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
+    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF)];
     return GridView.count(
       crossAxisCount: 2,
       padding: const EdgeInsets.all(16),
@@ -239,7 +239,7 @@ class _Me extends State<JeuMemoire> {
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         Text('${t('Coups', 'Moves')} : $coups   •   ${t('Record', 'Best')} : ${memoire.getInt('memory') ?? '—'}', textAlign: TextAlign.center, style: st(17, clair)),
         if (trouvees.length == cartes.length)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Bravo ! +15 pts', 'Well done! +15 pts'), textAlign: TextAlign.center, style: st(20, accent))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Bravo !', 'Well done!'), textAlign: TextAlign.center, style: st(20, accent))),
         const SizedBox(height: 12),
         GridView.count(crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 10, crossAxisSpacing: 10, children: [
           for (var k = 0; k < cartes.length; k++)
@@ -254,76 +254,6 @@ class _Me extends State<JeuMemoire> {
         ]),
         const SizedBox(height: 14),
         FilledButton.icon(onPressed: () => setState(melanger), icon: const Icon(Icons.shuffle_rounded), label: Text(t('Recommencer', 'Restart'))),
-      ]);
-}
-
-class JeuDes extends StatefulWidget {
-  const JeuDes({super.key});
-  @override
-  State<JeuDes> createState() => _De();
-}
-
-class _De extends State<JeuDes> {
-  final _r = Random();
-  int a = 1, b = 6, tours = 0;
-
-  static const pastilles = {1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]};
-
-  void des() {
-    HapticFeedback.mediumImpact();
-    setState(() {
-      a = 1 + _r.nextInt(6);
-      b = 1 + _r.nextInt(6);
-      tours++;
-    });
-  }
-
-  Widget de(int v) => AnimatedRotation(
-        turns: tours.toDouble(),
-        duration: const Duration(milliseconds: 600),
-        curve: Curves.easeOutBack,
-        child: Container(
-          width: 124,
-          height: 124,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, accent, 0.14)!]),
-            borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: accent.withOpacity(0.35)),
-            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.14), blurRadius: 20, offset: const Offset(0, 10))],
-          ),
-          child: GridView.count(
-            crossAxisCount: 3,
-            physics: const NeverScrollableScrollPhysics(),
-            padding: EdgeInsets.zero,
-            children: [
-              for (var k = 0; k < 9; k++)
-                Center(
-                  child: pastilles[v]!.contains(k)
-                      ? Container(width: 16, height: 16, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [accent, violet])))
-                      : null,
-                ),
-            ],
-          ),
-        ),
-      );
-
-  @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-        const SizedBox(height: 10),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [de(a), de(b)]),
-        const SizedBox(height: 18),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
-            decoration: BoxDecoration(color: accent.withOpacity(0.12), borderRadius: BorderRadius.circular(20)),
-            child: Text('${t('Total', 'Total')} ${a + b}', style: st(22, clair)),
-          ),
-        ),
-        const SizedBox(height: 18),
-        FilledButton.icon(onPressed: des, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer les dés', 'Roll the dice'))),
-        const SizedBox(height: 28),
-        const CartePileFace(),
       ]);
 }
 

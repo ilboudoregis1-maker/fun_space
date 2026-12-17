@@ -46,10 +46,7 @@ void changerPseudo(String s) {
   memoire.setString('pseudo', pseudo.value);
 }
 
-void gagner(int n) {
-  points.value += n;
-  memoire.setInt('points', points.value);
-}
+void gagner(int n) {}
 
 
 /// Sauvegarde uniquement les catégories modifiées ou créées.

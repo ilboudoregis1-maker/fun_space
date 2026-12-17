@@ -47,10 +47,6 @@ class PageAccueil extends StatelessWidget {
           ])),
           Icon(Icons.rocket_launch_rounded, color: accent, size: 36),
         ]),
-        const SizedBox(height: 18),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          Text('${points.value} pts', style: st(13, accent)),
-        ]),
       ]));
 
   Widget jouer(BuildContext context) => Presse(

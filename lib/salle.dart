@@ -442,7 +442,8 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             carte(distance ? '${x['de']}, ${t('tu dois à', 'you owe')} ${x['a']} :\n${l(d.texte)}' : t('${x['de']} n’a pas réussi', '${x['de']} failed'), violet),
         ];
       case 'choix':
-        final duo = preferences[i % preferences.length].split('~');
+        final pfs = preferences;
+        final duo = (pfs.isEmpty ? 'Choix A|Choice A~Choix B|Choice B~' : pfs[i % pfs.length]).split('~');
         final id = '${x['id']}';
         final v = votes[id] ?? <String, int>{};
         final mien = enLigne ? v[pseudo.value] : rep;
