@@ -7,6 +7,7 @@ import 'roue.dart';
 import 'commu.dart';
 import 'profil.dart';
 import 'compte.dart';
+import 'intro.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,7 +25,7 @@ void main() async {
               colorScheme: ColorScheme.fromSeed(seedColor: bleu, brightness: noir ? Brightness.dark : Brightness.light, primary: accent, surface: surface),
               filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: cyan, foregroundColor: const Color(0xFF070B1F))),
               scaffoldBackgroundColor: fond),
-          home: const Porte())));
+          home: const Intro(Porte()))));
 }
 
 /// Sans compte connecté, l'application reste fermée.
