@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'compte.dart';
 
 class PageCommu extends StatefulWidget {
   const PageCommu({super.key});
@@ -40,7 +41,7 @@ class _C extends State<PageCommu> {
   }
 
   Widget carte(Post p) => boite(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('👤 ${p.auteur}', style: st(14, accent)),
+        Row(children: [avatar(p.auteur, 18), const SizedBox(width: 10), Text(p.auteur, style: st(14, accent))]),
         Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(p.texte, style: st(15, clair))),
         for (final c in p.com) Text('↳ $c'),
         Row(children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'compte.dart';
 import 'contenu.dart';
 import 'gages.dart';
 import 'defis.dart';
@@ -72,7 +73,7 @@ class PageAccueil extends StatelessWidget {
       for (final p in posts.value.take(3))
         boite(ListTile(
             contentPadding: EdgeInsets.zero,
-            leading: CircleAvatar(backgroundColor: violet, child: Text(p.auteur.isEmpty ? '?' : p.auteur[0], style: st(18))),
+            leading: avatar(p.auteur, 20),
             title: Text(p.auteur, style: st(14, clair)),
             subtitle: Text('${p.texte}\n❤️ ${p.likes}   💬 ${p.com.length}')), violet),
     ]);

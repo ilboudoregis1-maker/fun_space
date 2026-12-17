@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'commun.dart';
+
+// Supabase exige un e-mail : on en fabrique un à partir du pseudo (jamais affiché).
+String _adresse(String p) => '${p.toLowerCase()}@funspace.app';
+
+final photo = ValueNotifier<int>(0);
+
+void synchroniser() {
+  final u = base.auth.currentUser;
+  if (u == null) return;
+  pseudo.value = (u.userMetadata?['pseudo'] as String?) ?? u.email!.split('@').first;
+  photo.value = (u.userMetadata?['photo'] as int?) ?? 0;
+}
+
+Widget avatar(String nom, double rayon) {
+  final lettre = Container(
+      width: rayon * 2,
+      height: rayon * 2,
+      color: violet,
+      alignment: Alignment.center,
+      child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(rayon * 0.9)));
+  final v = nom == pseudo.value ? '?v=${photo.value}' : '';
+  final url = base.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(nom.toLowerCase())}.jpg');
+  return ClipOval(
+      child: Image.network('$url$v', width: rayon * 2, height: rayon * 2, fit: BoxFit.cover, errorBuilder: (_, __, ___) => lettre));
+}
+
+Future<void> choisirPhoto() => essayer(() async {
+      final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 512, maxHeight: 512, imageQuality: 80);
+      if (f == null) return;
+      await base.storage.from('avatars').uploadBinary('${pseudo.value.toLowerCase()}.jpg', await f.readAsBytes(),
+          fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
+      final v = DateTime.now().millisecondsSinceEpoch;
+      await base.auth.updateUser(UserAttributes(data: {'photo': v}));
+      photo.value = v;
+      message(t('Photo mise à jour ✅', 'Photo updated ✅'));
+    });
+
+Future<void> deconnecter() => essayer(() async {
+      await base.auth.signOut();
+      posts.value = [];
+    });
+
+class PageCompte extends StatefulWidget {
+  const PageCompte({super.key});
+  @override
+  State<PageCompte> createState() => _K();
+}
+
+class _K extends State<PageCompte> {
+  final nom = TextEditingController(), passe = TextEditingController(), encore = TextEditingController();
+  bool creation = true, cache = true, attente = false;
+  String erreur = '';
+
+  @override
+  void dispose() {
+    nom.dispose();
+    passe.dispose();
+    encore.dispose();
+    super.dispose();
+  }
+
+  Future<void> valider() async {
+    final p = nom.text.trim(), m = passe.text;
+    String? e;
+    if (!RegExp(r'^[A-Za-z0-9_]{3,20}$').hasMatch(p)) {
+      e = t('Pseudo : 3 à 20 lettres sans accent, chiffres ou _', 'Name: 3 to 20 letters, digits or _');
+    } else if (m.length < 6) {
+      e = t('Mot de passe : 6 caractères minimum', 'Password: at least 6 characters');
+    } else if (creation && m != encore.text) {
+      e = t('Les deux mots de passe sont différents', 'Passwords do not match');
+    }
+    if (e != null) {
+      setState(() => erreur = e!);
+      return;
+    }
+    setState(() {
+      attente = true;
+      erreur = '';
+    });
+    try {
+      if (creation) {
+        final r = await base.auth.signUp(email: _adresse(p), password: m, data: {'pseudo': p});
+        if (r.session == null) {
+          erreur = t('Compte non activé : désactive « Confirm email » dans Supabase', 'Turn off “Confirm email” in Supabase');
+        }
+      } else {
+        await base.auth.signInWithPassword(email: _adresse(p), password: m);
+      }
+      TextInput.finishAutofillContext();
+    } on AuthException catch (x) {
+      erreur = x.message.contains('already')
+          ? t('Ce pseudo est déjà pris', 'This name is taken')
+          : x.message.contains('Invalid login')
+              ? t('Pseudo ou mot de passe incorrect', 'Wrong name or password')
+              : x.message;
+    } catch (x) {
+      erreur = t('Connexion impossible. Vérifie internet.', 'Cannot connect. Check your internet.');
+    }
+    if (mounted) setState(() => attente = false);
+  }
+
+  Widget champ(TextEditingController c, String label, IconData ic, {bool secret = false, String? indice}) => Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: TextField(
+          controller: c,
+          obscureText: secret && cache,
+          autocorrect: false,
+          enableSuggestions: false,
+          autofillHints: indice == null ? null : [indice],
+          decoration: InputDecoration(
+              labelText: label,
+              prefixIcon: Icon(ic),
+              suffixIcon: secret ? IconButton(icon: Icon(cache ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => cache = !cache)) : null,
+              filled: true,
+              fillColor: surface,
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))));
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: langue,
+      builder: (context, _) => Scaffold(
+          body: SafeArea(
+              child: AutofillGroup(
+                  child: ListView(padding: const EdgeInsets.all(24), children: [
+            Align(alignment: Alignment.centerRight, child: TextButton(onPressed: changerLangue, child: Text(t('EN', 'FR'), style: st(14, accent)))),
+            Center(child: Flotte(img('rocket', 110))),
+            const SizedBox(height: 12),
+            Center(child: Text('FUN-SPACE', style: st(30, clair))),
+            Center(child: Text(creation ? t('Crée ton compte', 'Create your account') : t('Content de te revoir', 'Welcome back'), style: st(15, doux))),
+            const SizedBox(height: 24),
+            champ(nom, t('Nom d’utilisateur / Pseudo', 'Username'), Icons.person_rounded, indice: creation ? AutofillHints.newUsername : AutofillHints.username),
+            champ(passe, t('Mot de passe', 'Password'), Icons.lock_rounded, secret: true, indice: creation ? AutofillHints.newPassword : AutofillHints.password),
+            if (creation) champ(encore, t('Confirme le mot de passe', 'Confirm password'), Icons.lock_outline_rounded, secret: true),
+            if (creation)
+              boite(
+                  Column(children: [
+                    Text(t('⚠️ Note ton mot de passe quelque part. Sans numéro ni e-mail, il ne peut pas être récupéré.', '⚠️ Write your password down. With no phone or e-mail, it cannot be recovered.'), style: TextStyle(color: clair)),
+                    TextButton.icon(
+                        onPressed: () {
+                          if (passe.text.isEmpty) return;
+                          Clipboard.setData(ClipboardData(text: '${nom.text.trim()} / ${passe.text}'));
+                          message(t('Copié : colle-le dans un endroit sûr', 'Copied: paste it somewhere safe'));
+                        },
+                        icon: const Icon(Icons.copy),
+                        label: Text(t('Copier pseudo et mot de passe', 'Copy name and password'))),
+                  ]),
+                  dore),
+            if (erreur.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(erreur, textAlign: TextAlign.center, style: st(13, rose))),
+            FilledButton(
+                onPressed: attente ? null : valider,
+                child: attente
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 3))
+                    : Text(creation ? t('Créer mon compte', 'Create my account') : t('Se connecter', 'Log in'))),
+            TextButton(
+                onPressed: () => setState(() {
+                      creation = !creation;
+                      erreur = '';
+                    }),
+                child: Text(creation ? t('J’ai déjà un compte', 'I already have an account') : t('Créer un nouveau compte', 'Create a new account'))),
+          ])))));
+}
