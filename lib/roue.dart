@@ -67,8 +67,8 @@ class PageRoue extends StatefulWidget {
 class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   late final a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
   String cat = gages.keys.first;
-  int parts = memoire.getInt('cases') ?? 50;
-  bool geante = memoire.getBool('geante') ?? true;
+  int parts = memoire.getInt('cases') ?? 20;
+  bool geante = memoire.getBool('geante2') ?? false;
   int palette = memoire.getInt('palette') ?? -1;
   late List<String> lot = tirage();
   final historique = <String>[];
@@ -372,7 +372,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                                 icon: Icon(geante ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded, color: cyan),
                                 onPressed: () {
                                   setState(() => geante = !geante);
-                                  memoire.setBool('geante', geante);
+                                  memoire.setBool('geante2', geante);
                                 }),
                           ])),
                       SizedBox(height: 52, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Center(child: Text(texte(lot[vise]), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: st(18))))),
