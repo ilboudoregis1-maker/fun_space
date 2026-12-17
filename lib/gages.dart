@@ -2,7 +2,8 @@ import 'langue.dart';
 
 String l(String s) {
   final p = s.split('|');
-  return p.length > 1 && langue.value == 'en' ? p[1] : p[0];
+  final x = p.length > 1 && langue.value == 'en' ? p[1] : p[0];
+  return x.replaceFirst(RegExp(r'^[^A-Za-zÀ-ÿ0-9]+'), '');
 }
 
 List<String> g(String bloc) => bloc.trim().split('\n');
@@ -112,4 +113,86 @@ final gages = <String, List<String>>{
 🎵|Chante un air du pays|Sing a local tune
 🧠|Dis un proverbe|Say a proverb
 🥤|Décris le bissap comme une pub|Advertise bissap'''),
+  'Vérité|Truth': g('''
+-|Ta plus grande peur ?|Your biggest fear?
+-|Ton dernier mensonge ?|Your last lie?
+-|Qui admires-tu ici ?|Who do you admire here?
+-|Un rêve secret ?|A secret dream?
+-|Ta pire note ?|Your worst grade?
+-|Un regret ?|A regret?
+-|Ton défaut principal ?|Your main flaw?
+-|Dernière fois que tu as pleuré de rire ?|Last time you cried laughing?
+-|Ce que tu changerais chez toi ?|What would you change?
+-|Ton meilleur souvenir ?|Your best memory?'''),
+  'Action|Action': g('''
+-|Imite une personne du groupe|Imitate someone here
+-|Parle avec un accent|Speak with an accent
+-|Fais un discours de 30 s|Give a 30 s speech
+-|Danse sans musique|Dance without music
+-|Mime un animal|Mime an animal
+-|Chante l’alphabet à l’envers|Sing the alphabet backwards
+-|Fais la météo comme à la télé|Present the weather
+-|Marche au ralenti|Walk in slow motion
+-|Invente une pub|Invent an advert
+-|Tiens ton sérieux 30 s|Keep a straight face 30 s'''),
+  'Oui ou Non|Yes or No': g('''
+-|Oui|Yes
+-|Non|No
+-|Peut-être|Maybe
+-|Absolument|Absolutely
+-|Jamais|Never
+-|Demain|Tomorrow
+-|Relance|Spin again
+-|Fonce|Go for it'''),
+  'Repas|Food': g('''
+-|Riz gras|Fat rice
+-|Tô sauce gombo|Tô with okra sauce
+-|Attiéké poisson|Attieke and fish
+-|Poulet braisé|Grilled chicken
+-|Benga|Benga (beans and rice)
+-|Spaghetti|Spaghetti
+-|Foutou|Foutou
+-|Brochettes|Skewers
+-|Salade|Salad
+-|Haricots|Beans'''),
+  'Sortie|Outing': g('''
+-|Cinéma|Cinema
+-|Match de foot|Football match
+-|Balade en ville|Town walk
+-|Soirée jeux|Games night
+-|Glacier|Ice cream shop
+-|Visite à la famille|Family visit
+-|Pique-nique|Picnic
+-|Marché artisanal|Craft market'''),
+  'Sport|Sport': g('''
+-|10 pompes|10 push-ups
+-|20 squats|20 squats
+-|30 s de gainage|30 s plank
+-|15 abdos|15 sit-ups
+-|Course sur place 1 min|Run in place 1 min
+-|10 fentes|10 lunges
+-|20 jumping jacks|20 jumping jacks
+-|Étirements 1 min|Stretch 1 min'''),
+  'Nombre|Number': g('''
+-|1|1
+-|2|2
+-|3|3
+-|4|4
+-|5|5
+-|6|6
+-|7|7
+-|8|8
+-|9|9
+-|10|10
+-|11|11
+-|12|12'''),
+  'Qui commence ?|Who starts?': g('''
+-|Le plus jeune|The youngest
+-|Le plus âgé|The oldest
+-|La personne à gauche|Person on the left
+-|La personne à droite|Person on the right
+-|Le dernier arrivé|Last to arrive
+-|Celui qui a la roue|Whoever spins
+-|Le plus grand|The tallest
+-|Au choix du groupe|Group decides'''),
 };

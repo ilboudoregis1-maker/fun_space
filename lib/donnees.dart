@@ -12,6 +12,7 @@ class Post {
   int likes;
   bool aime = false;
   final List<String> com;
+  DateTime? date;
   Post(this.id, this.auteur, this.texte, this.likes, this.com);
 }
 
@@ -34,6 +35,7 @@ Future<void> recharger() => essayer(() async {
         for (final m in r)
           Post(m['id'], m['auteur'], m['texte'], m['likes'], [for (final c in m['commentaires']) c['texte'] as String])
             ..aime = aimes.contains(m['id'])
+            ..date = DateTime.tryParse('${m['created_at']}')
       ];
     });
 
@@ -43,7 +45,7 @@ Future<void> publier(String s) => essayer(() async {
     });
 
 Future<void> commenter(Post p, String s) => essayer(() async {
-      await base.from('commentaires').insert({'post_id': p.id, 'texte': couper(s, 300)});
+      await base.from('commentaires').insert({'post_id': p.id, 'texte': couper('${pseudo.value} : $s', 300)});
       await recharger();
     });
 

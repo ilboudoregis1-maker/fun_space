@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'commun.dart';
-import 'compte.dart';
 import 'contenu.dart';
 import 'gages.dart';
 import 'defis.dart';
 import 'jeux.dart';
+import 'commu.dart';
 
 class PageAccueil extends StatelessWidget {
   final ValueChanged<int> versOnglet;
@@ -22,11 +22,11 @@ class PageAccueil extends StatelessWidget {
             Row(children: [
               Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('Salut 👋', 'Hi 👋'), style: st(14, cyan)),
+                Text(t('Salut', 'Hi'), style: st(14, cyan)),
                 Text(pseudo.value, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(24)),
                 Text(t('Joue • Échange • Partage', 'Play • Chat • Share'), style: st(13)),
               ])),
-              Flotte(img('rocket', 84)),
+              const Flotte(Icon(Icons.rocket_launch_rounded, color: cyan, size: 70)),
             ]),
             const SizedBox(height: 14),
             Text('${t('Niveau', 'Level')} $niveau  •  ${points.value} pts', style: st(13)),
@@ -37,7 +37,7 @@ class PageAccueil extends StatelessWidget {
           ]))),
       const SizedBox(height: 14),
       Apparait(delai: 100, Presse(
-          onTap: () => aller(context, const PageDefis()),
+          onTap: () => aller(context, PageChrono(duJour)),
           child: Container(
               padding: const EdgeInsets.all(16),
               decoration: verre(dore),
@@ -47,7 +47,7 @@ class PageAccueil extends StatelessWidget {
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t('DÉFI DU JOUR', 'DAILY DARE'), style: st(11, dore)),
-                  Text(l(duJour), style: st(16, clair)),
+                  Text(l(duJour.texte), style: st(16, clair)),
                 ])),
                 Icon(Icons.chevron_right_rounded, color: doux),
               ])))),
@@ -60,32 +60,27 @@ class PageAccueil extends StatelessWidget {
           crossAxisSpacing: 12,
           childAspectRatio: 1.05,
           children: [
-            tuile(vert, 'game_die', t('La roue', 'The wheel'), t('Personnalisable', 'Customisable'), () => versOnglet(1)),
-            tuile(bleu, 'speech_balloon', t('Questions', 'Questions'), t('4 thèmes', '4 themes'), () => aller(context, const PageQuestions())),
-            tuile(rose, 'fire', t('Défis', 'Dares'), t('Chrono + points', 'Timer + points'), () => aller(context, const PageDefis())),
-            tuile(violet, 'trophy', 'Quiz', t('Culture générale', 'General knowledge'), () => aller(context, const PageQuiz())),
-            tuile(const Color(0xFFFF8A1F), 'video_game', t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), () => aller(context, const PagePrefere())),
-            tuile(const Color(0xFF0E9FB5), 'busts_in_silhouette', t('Communauté', 'Community'), t('Partage et réagis', 'Share and react'), () => versOnglet(3)),
+            tuile(vert, Icons.casino_rounded, t('La roue', 'The wheel'), t('Personnalisable', 'Customisable'), () => versOnglet(1)),
+            tuile(bleu, Icons.forum_rounded, t('Questions', 'Questions'), t('4 thèmes', '4 themes'), () => aller(context, const PageQuestions())),
+            tuile(rose, Icons.bolt_rounded, t('Défis', 'Dares'), t('Chrono + points', 'Timer + points'), () => aller(context, const PageDefis())),
+            tuile(violet, Icons.emoji_events_rounded, 'Quiz', t('Culture générale', 'General knowledge'), () => aller(context, const PageQuiz())),
+            tuile(const Color(0xFFFF8A1F), Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), () => aller(context, const PagePrefere())),
+            tuile(const Color(0xFF0E9FB5), Icons.groups_rounded, t('Communauté', 'Community'), t('Partage et réagis', 'Share and react'), () => versOnglet(3)),
           ]),
-      titre(t('Activité récente 🔥', 'Recent activity 🔥')),
+      titre(t('Activité récente', 'Recent activity')),
       if (posts.value.isEmpty)
         boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
-      for (final p in posts.value.take(3))
-        boite(ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: avatar(p.auteur, 20),
-            title: Text(p.auteur, style: st(14, clair)),
-            subtitle: Text('${p.texte}\n❤️ ${p.likes}   💬 ${p.com.length}')), violet),
+      for (final p in posts.value.take(3)) cartePost(context, p),
     ]);
   }
 
-  Widget tuile(Color c, String image, String nom, String sous, VoidCallback f) => Presse(
+  Widget tuile(Color c, IconData icone, String nom, String sous, VoidCallback f) => Presse(
       onTap: f,
       child: Container(
           padding: const EdgeInsets.all(12),
           decoration: neon(c),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Align(alignment: Alignment.topRight, child: LayoutBuilder(builder: (_, b) => img(image, b.maxHeight.clamp(24.0, 64.0).toDouble())))),
+            Expanded(child: Align(alignment: Alignment.topRight, child: LayoutBuilder(builder: (_, b) => Icon(icone, color: Colors.white, size: b.maxHeight.clamp(20.0, 52.0).toDouble())))),
             Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16)),
             Text(sous, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
           ])));

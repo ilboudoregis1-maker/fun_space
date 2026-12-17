@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-Widget img(String nom, double s) => Image.asset('img/$nom.png', width: s, height: s,
-    errorBuilder: (_, __, ___) => Icon(Icons.auto_awesome, size: s, color: Colors.amber));
-
 class Apparait extends StatelessWidget {
   final Widget child;
   final int delai;

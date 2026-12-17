@@ -54,14 +54,14 @@ class _Z extends State<PageQuiz> {
             padding: const EdgeInsets.all(30),
             decoration: neon(violet),
             child: Column(children: [
-              img('trophy', 110),
+              const Icon(Icons.emoji_events_rounded, color: ambre, size: 110),
               Text('$score / ${serie.length}', style: st(46)),
               Text('+${score * 10} pts', style: st(18, cyan)),
               const SizedBox(height: 16),
               FilledButton(onPressed: () => setState(recommencer), child: Text(t('Rejouer', 'Play again'))),
               TextButton(
                   onPressed: () {
-                    publier('🏆 Quiz : $score/${serie.length}');
+                    publier('Quiz · $score/${serie.length}');
                     message(t('Score publié', 'Score posted'));
                   },
                   child: Text(t('Publier mon score', 'Post my score'), style: st(14))),
@@ -130,7 +130,7 @@ class _W extends State<PagePrefere> {
           if (pris != null)
             OutlinedButton(
                 onPressed: () {
-                  publier('🤔 ${t('Je préfère', 'I’d rather')} : ${l(duo[pris!])}');
+                  publier('${t('Je préfère', 'I’d rather')} : ${l(duo[pris!])}');
                   message(t('Choix publié', 'Choice posted'));
                 },
                 child: Text(t('Publier mon choix', 'Post my choice'))),

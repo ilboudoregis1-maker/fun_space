@@ -37,7 +37,7 @@ Future<void> choisirPhoto() => essayer(() async {
       final v = DateTime.now().millisecondsSinceEpoch;
       await base.auth.updateUser(UserAttributes(data: {'photo': v}));
       photo.value = v;
-      message(t('Photo mise à jour ✅', 'Photo updated ✅'));
+      message(t('Photo mise à jour', 'Photo updated'));
     });
 
 Future<void> deconnecter() => essayer(() async {
@@ -128,7 +128,7 @@ class _K extends State<PageCompte> {
               child: AutofillGroup(
                   child: ListView(padding: const EdgeInsets.all(24), children: [
             Align(alignment: Alignment.centerRight, child: TextButton(onPressed: changerLangue, child: Text(t('EN', 'FR'), style: st(14, accent)))),
-            Center(child: Flotte(img('rocket', 110))),
+            const Center(child: Flotte(Icon(Icons.rocket_launch_rounded, color: cyan, size: 90))),
             const SizedBox(height: 12),
             Center(child: Text('FUN-SPACE', style: st(30, clair))),
             Center(child: Text(creation ? t('Crée ton compte', 'Create your account') : t('Content de te revoir', 'Welcome back'), style: st(15, doux))),
@@ -139,7 +139,7 @@ class _K extends State<PageCompte> {
             if (creation)
               boite(
                   Column(children: [
-                    Text(t('⚠️ Note ton mot de passe quelque part. Sans numéro ni e-mail, il ne peut pas être récupéré.', '⚠️ Write your password down. With no phone or e-mail, it cannot be recovered.'), style: TextStyle(color: clair)),
+                    Text(t(' Note ton mot de passe quelque part. Sans numéro ni e-mail, il ne peut pas être récupéré.', ' Write your password down. With no phone or e-mail, it cannot be recovered.'), style: TextStyle(color: clair)),
                     TextButton.icon(
                         onPressed: () {
                           if (passe.text.isEmpty) return;

@@ -4,6 +4,42 @@ import 'package:flutter/services.dart';
 import 'commun.dart';
 import 'gages.dart';
 
+const palettes = <List<Color>>[
+  [cyan, Color(0xFF3B82F6), violet, rose, vert, ambre],
+  [cyan, Color(0xFF38BDF8), Color(0xFF6366F1), Color(0xFF9D5CFF)],
+  [Color(0xFFFF5A36), ambre, Color(0xFFE11D48), Color(0xFFFACC15)],
+];
+const nomsFr = ['Néon', 'Glace', 'Plasma'];
+const nomsEn = ['Neon', 'Ice', 'Plasma'];
+const _ecran = Color(0xFF060A1C);
+
+IconData iconeDe(String cat) {
+  const m = {
+    'Ami': Icons.handshake_rounded,
+    'Camarade': Icons.school_rounded,
+    'Famille': Icons.home_rounded,
+    'Amour': Icons.favorite_rounded,
+    'Collègue': Icons.work_rounded,
+    'garçons': Icons.sports_soccer_rounded,
+    'filles': Icons.auto_awesome_rounded,
+    'mélangés': Icons.groups_rounded,
+    'Soirée': Icons.nightlife_rounded,
+    'Burkina': Icons.public_rounded,
+    'Vérité': Icons.psychology_rounded,
+    'Action': Icons.flash_on_rounded,
+    'Oui': Icons.help_rounded,
+    'Repas': Icons.restaurant_rounded,
+    'Sortie': Icons.explore_rounded,
+    'Sport': Icons.fitness_center_rounded,
+    'Nombre': Icons.pin_rounded,
+    'Qui': Icons.person_search_rounded,
+  };
+  for (final e in m.entries) {
+    if (cat.split('|')[0].contains(e.key)) return e.value;
+  }
+  return Icons.tune_rounded;
+}
+
 class PageRoue extends StatefulWidget {
   const PageRoue({super.key});
   @override
@@ -13,15 +49,19 @@ class PageRoue extends StatefulWidget {
 class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   late final a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
   String cat = gages.keys.first;
+  int parts = memoire.getInt('parts') ?? 10;
+  int palette = memoire.getInt('palette') ?? 0;
   late List<String> lot = tirage();
+  final historique = <String>[];
   double de = 0, vers = 0;
   int dernier = 0;
-  int parts = memoire.getInt('parts') ?? 12;
-  int palette = memoire.getInt('palette') ?? 0;
+
   List<String> tirage() => ([...gages[cat]!]..shuffle()).take(parts).toList();
   List<String> debut() => gages[cat]!.take(parts).toList();
   double get angle => de + (vers - de) * Curves.easeOutQuart.transform(a.value);
   int get vise => (((2 * pi - angle % (2 * pi)) % (2 * pi)) / (2 * pi / lot.length)).floor() % lot.length;
+  String texte(String v) => v.split('|')[langue.value == 'fr' ? 1 : 2];
+  List<Color> get tons => palettes[palette % palettes.length];
 
   @override
   void initState() {
@@ -38,14 +78,16 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
+  void poser(List<String> nouveau) => setState(() {
+        lot = nouveau;
+        de = vers = 0;
+        a.reset();
+      });
+
   void changer(String c) {
     if (a.isAnimating) return;
-    setState(() {
-      cat = c;
-      lot = debut();
-      de = vers = 0;
-      a.reset();
-    });
+    cat = c;
+    poser(tirage());
   }
 
   void lancer() {
@@ -53,76 +95,83 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
     de = vers % (2 * pi);
     vers = de + 16 * pi + Random().nextDouble() * 2 * pi;
     a.forward(from: 0).then((_) {
-      if (mounted) gagne(lot[vise]);
+      if (mounted) resultat(lot[vise]);
     });
+    setState(() {});
   }
 
-  String texte(String v) => v.split('|')[langue.value == 'fr' ? 1 : 2];
-
-  void gagne(String v) {
+  void resultat(String v) {
     HapticFeedback.heavyImpact();
     gagner(2);
+    setState(() {
+      historique.insert(0, texte(v));
+      if (historique.length > 5) historique.removeLast();
+    });
     showDialog(
         context: context,
-        builder: (d) => TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.3, end: 1),
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.elasticOut,
-            builder: (_, s, c) => Transform.scale(scale: s, child: c),
-            child: AlertDialog(
-                title: Text('${v.split('|')[0]} 🎉', textAlign: TextAlign.center, style: st(60, clair)),
-                content: Text(texte(v), textAlign: TextAlign.center, style: st(22, clair)),
-                actions: [
-                  TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Passer', 'Skip'))),
-                  FilledButton(
+        builder: (d) => Dialog(
+            backgroundColor: Colors.transparent,
+            child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                    color: _ecran,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(color: cyan, width: 2),
+                    boxShadow: [BoxShadow(color: cyan.withOpacity(0.4), blurRadius: 32)]),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(iconeDe(cat), color: cyan, size: 48),
+                  const SizedBox(height: 8),
+                  Text(l(cat).toUpperCase(), style: st(12, cyan).copyWith(letterSpacing: 3)),
+                  const SizedBox(height: 16),
+                  Text(texte(v), textAlign: TextAlign.center, style: st(24)),
+                  const SizedBox(height: 24),
+                  FilledButton.icon(
                       onPressed: () {
-                        publier('🎡 ${texte(v)}');
+                        Navigator.pop(d);
+                        lancer();
+                      },
+                      icon: const Icon(Icons.replay_rounded),
+                      label: Text(t('Relancer', 'Spin again'))),
+                  TextButton(
+                      onPressed: () {
+                        publier('Roue · ${texte(v)}');
                         Navigator.pop(d);
                       },
-                      child: Text(t('Publier', 'Post'))),
-                ])));
-  }
-
-  void recharge() {
-    if (!mounted) return;
-    setState(() {
-      if (!gages.containsKey(cat)) cat = gages.keys.first;
-      lot = debut();
-      de = vers = 0;
-      a.reset();
-    });
+                      child: Text(t('Publier dans la communauté', 'Post to community'), style: st(13))),
+                  if (lot.length > 2)
+                    TextButton(
+                        onPressed: () {
+                          Navigator.pop(d);
+                          poser([...lot]..remove(v));
+                        },
+                        child: Text(t('Retirer de la roue', 'Remove from wheel'), style: st(13, doux))),
+                  TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Fermer', 'Close'), style: st(13, doux))),
+                ]))));
   }
 
   void ecrire(StateSetter maj, {String? ancien}) {
     final liste = gages[cat]!;
-    final morceaux = ancien?.split('|');
-    saisir(context, t('Gage (tu peux commencer par un emoji suivi d’un espace)', 'Dare (you may start with an emoji and a space)'), (s) {
-      var x = s.replaceAll('|', ' ').replaceAll('\n', ' ');
-      var emoji = morceaux?[0] ?? '✨';
-      final premier = x.split(' ').first;
-      if (x.contains(' ') && premier.runes.first > 0x2000) {
-        emoji = premier;
-        x = x.substring(premier.length).trim();
-      }
-      final v = '$emoji|$x|$x';
+    saisir(context, t('Texte de la case', 'Slice text'), (s) {
+      final x = s.replaceAll('|', ' ').replaceAll('\n', ' ');
+      final v = '-|$x|$x';
       maj(() {
-        if (ancien == null) {
-          liste.insert(0, v);
+        final k = ancien == null ? -1 : liste.indexOf(ancien);
+        if (k >= 0) {
+          liste[k] = v;
         } else {
-          final k = liste.indexOf(ancien);
-          if (k >= 0) liste[k] = v;
+          liste.insert(0, v);
         }
       });
       garderGages();
-    }, morceaux == null ? '' : '${morceaux[0]} ${texte(ancien!)}');
+    }, ancien == null ? '' : texte(ancien));
   }
 
-  void nouvelleCategorie() => saisir(context, t('Nom de ta catégorie', 'Name of your category'), (s) {
+  void nouvelleCategorie() => saisir(context, t('Nom de ta roue', 'Name of your wheel'), (s) {
         final nom = '⭐ ${couper(s.replaceAll('|', ' '), 20)}';
-        gages.putIfAbsent(nom, () => ['🎤|Chante un refrain|Sing a chorus', '🕺|Danse 30 s|Dance for 30 s']);
+        gages.putIfAbsent(nom, () => ['-|Choix 1|Choice 1', '-|Choix 2|Choice 2']);
         garderGages();
         cat = nom;
-        recharge();
+        poser(debut());
       });
 
   void modifier() {
@@ -131,7 +180,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
         context: context,
         isScrollControlled: true,
         builder: (d) => StatefulBuilder(builder: (_, maj) {
-              final liste = gages[cat]!;
+              final liste = gages[cat] ?? <String>[];
               return SizedBox(
                   height: MediaQuery.of(context).size.height * 0.8,
                   child: ListView(padding: const EdgeInsets.all(12), children: [
@@ -158,13 +207,10 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                               memoire.setInt('palette', k);
                             }),
                     ]),
-                    ListTile(
-                        leading: Icon(Icons.add_circle, color: accent),
-                        title: Text(t('Écrire un gage', 'Write a dare')),
-                        onTap: () => ecrire(maj)),
+                    ListTile(leading: Icon(Icons.add_circle, color: accent), title: Text(t('Ajouter une case', 'Add a slice')), onTap: () => ecrire(maj)),
                     for (final v in liste)
                       ListTile(
-                          leading: Text(v.split('|')[0], style: const TextStyle(fontSize: 22)),
+                          leading: const Icon(Icons.chevron_right_rounded),
                           title: Text(texte(v)),
                           onTap: () => ecrire(maj, ancien: v),
                           trailing: IconButton(
@@ -180,7 +226,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                       OutlinedButton.icon(
                           onPressed: () => maj(() => reinitialiser(cat)),
                           icon: const Icon(Icons.restore),
-                          label: Text(t('Réinitialiser cette section', 'Reset this section')))
+                          label: Text(t('Réinitialiser cette roue', 'Reset this wheel')))
                     else
                       OutlinedButton.icon(
                           onPressed: () {
@@ -190,11 +236,11 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                             Navigator.pop(d);
                           },
                           icon: const Icon(Icons.delete_forever),
-                          label: Text(t('Supprimer ma catégorie', 'Delete my category'))),
+                          label: Text(t('Supprimer ma roue', 'Delete my wheel'))),
                     TextButton(
                         onPressed: () {
                           toutReinitialiser();
-                          parts = 12;
+                          parts = 10;
                           palette = 0;
                           memoire.remove('parts');
                           memoire.remove('palette');
@@ -203,25 +249,52 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                         },
                         child: Text(t('Tout réinitialiser', 'Reset everything'))),
                   ]));
-            })).then((_) => recharge());
+            })).then((_) {
+      if (!mounted) return;
+      if (!gages.containsKey(cat)) cat = gages.keys.first;
+      poser(debut());
+    });
   }
+
+  Widget tuileCategorie(String nom, IconData ic, bool choisi, VoidCallback f) => Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: Presse(
+          onTap: f,
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              width: 86,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                  color: choisi ? bleu : surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: choisi ? cyan : doux.withOpacity(0.3), width: choisi ? 2 : 1)),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(ic, color: choisi ? Colors.white : accent),
+                const SizedBox(height: 6),
+                Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(10, choisi ? Colors.white : clair)),
+              ]))));
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         entete(),
         SizedBox(
-            height: 46,
+            height: 78,
             child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final c in gages.keys)
-                Padding(padding: const EdgeInsets.only(right: 8), child: ChoiceChip(label: Text(l(c)), selected: c == cat, onSelected: (_) => changer(c))),
-              ActionChip(avatar: const Icon(Icons.add, size: 18), label: Text(t('Ma catégorie', 'My category')), onPressed: nouvelleCategorie),
+              for (final c in gages.keys) tuileCategorie(l(c), iconeDe(c), c == cat, () => changer(c)),
+              tuileCategorie(t('Créer', 'Create'), Icons.add_rounded, false, nouvelleCategorie),
             ])),
-        const SizedBox(height: 12),
+        const SizedBox(height: 14),
         Container(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            decoration: neon(cat.startsWith('🔥') ? const Color(0xFFB5124F) : nuit),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+                color: _ecran,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: cyan.withOpacity(0.5)),
+                boxShadow: [BoxShadow(color: cyan.withOpacity(0.2), blurRadius: 28)]),
             child: Column(children: [
-              const Icon(Icons.arrow_drop_down_circle, color: Colors.amber, size: 38),
+              Text('${l(cat).toUpperCase()}  //  ${lot.length}', style: st(12, cyan).copyWith(letterSpacing: 3)),
+              const SizedBox(height: 6),
+              const Icon(Icons.keyboard_double_arrow_down_rounded, color: rose, size: 30),
               Presse(
                   onTap: lancer,
                   child: AnimatedBuilder(
@@ -229,57 +302,73 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                       builder: (_, __) => FittedBox(
                           fit: BoxFit.scaleDown,
                           child: SizedBox(
-                              width: 310,
-                              height: 310,
+                              width: 340,
+                              height: 340,
                               child: Stack(alignment: Alignment.center, children: [
-                                Transform.rotate(angle: angle, child: CustomPaint(size: const Size(284, 284), painter: Disque(lot, palettes[palette % palettes.length]))),
-                                CustomPaint(size: const Size(310, 310), painter: Lampes((a.value * 60).floor())),
-                                Container(width: 74, height: 74, alignment: Alignment.center, decoration: neon(bleu).copyWith(borderRadius: BorderRadius.circular(40), border: Border.all(color: Colors.white, width: 4)), child: Text('GO', style: st(24))),
+                                Transform.rotate(
+                                    angle: angle,
+                                    child: CustomPaint(size: const Size(304, 304), painter: Disque([for (final v in lot) texte(v)], tons))),
+                                CustomPaint(size: const Size(340, 340), painter: Cadran(a.value)),
+                                Container(
+                                    width: 72,
+                                    height: 72,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: _ecran,
+                                        border: Border.all(color: cyan, width: 3),
+                                        boxShadow: [BoxShadow(color: cyan.withOpacity(0.7), blurRadius: 24)]),
+                                    child: Text('GO', style: st(22, cyan))),
                               ]))))),
             ])),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           OutlinedButton.icon(
               onPressed: () {
-                if (a.isAnimating) return;
-                setState(() {
-                  lot = tirage();
-                  de = vers = 0;
-                  a.reset();
-                });
+                if (!a.isAnimating) poser(tirage());
               },
               icon: const Icon(Icons.shuffle),
               label: Text(t('Mélanger', 'Shuffle'))),
           FilledButton.icon(onPressed: modifier, icon: const Icon(Icons.tune), label: Text(t('Personnaliser', 'Customise'))),
         ]),
+        if (historique.isNotEmpty) titre(t('Derniers résultats', 'Latest results')),
+        for (final h in historique)
+          Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                Icon(Icons.history_rounded, size: 18, color: doux),
+                const SizedBox(width: 8),
+                Expanded(child: Text(h, style: TextStyle(color: clair))),
+              ])),
       ]);
 }
 
-const palettes = <List<Color>>[
-  [Color(0xFFFF3D9A), violet, Color(0xFF2F9BFF), vert, Color(0xFFFF8A1F), Color(0xFFFFC51F)],
-  [cyan, bleu, violet, Color(0xFF0E9FB5), Color(0xFF3B5BFF), Color(0xFF9D5CFF)],
-  [Color(0xFFFF5A36), ambre, Color(0xFFE11D48), Color(0xFFF97316), Color(0xFFFACC15), Color(0xFFDB2777)],
-];
-const nomsFr = ['Fête', 'Galaxie', 'Feu'];
-const nomsEn = ['Party', 'Galaxy', 'Fire'];
-
 class Disque extends CustomPainter {
-  final List<String> lot;
+  final List<String> noms;
   final List<Color> tons;
-  Disque(this.lot, this.tons);
+  Disque(this.noms, this.tons);
+
   @override
   void paint(Canvas canvas, Size size) {
-    final r = size.width / 2, s = 2 * pi / lot.length;
-    final zone = Rect.fromCircle(center: Offset(r, r), radius: r);
+    final r = size.width / 2, s = 2 * pi / noms.length;
+    final zone = Rect.fromCircle(center: Offset.zero, radius: r);
     canvas.translate(r, r);
-    for (var k = 0; k < lot.length; k++) {
-      final c = tons[(k % tons.length == 0 && k == lot.length - 1) ? 1 : k % tons.length];
-      canvas.drawArc(zone.shift(Offset(-r, -r)), -pi / 2 + k * s, s, true,
-          Paint()..shader = RadialGradient(colors: [Color.lerp(c, Colors.white, 0.6)!, c]).createShader(zone.shift(Offset(-r, -r))));
-      final p = TextPainter(text: TextSpan(text: lot[k].split('|')[0], style: const TextStyle(fontSize: 26)), textDirection: TextDirection.ltr)..layout();
+    for (var k = 0; k < noms.length; k++) {
+      var i = k % tons.length;
+      if (i == 0 && k == noms.length - 1) i = 1;
+      final c = tons[i], debut = -pi / 2 + k * s;
+      canvas.drawArc(zone, debut, s, true, Paint()..color = Color.lerp(_ecran, c, k.isEven ? 0.42 : 0.24)!);
+      canvas.drawArc(zone, debut, s, true, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withOpacity(0.8));
+      canvas.drawArc(zone.deflate(4), debut + 0.02, s - 0.04, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c);
+      final p = TextPainter(
+          text: TextSpan(text: noms[k], style: const TextStyle(color: Colors.white, fontSize: 10.5, fontWeight: FontWeight.w700, height: 1.1)),
+          textDirection: TextDirection.ltr,
+          maxLines: noms.length > 8 ? 2 : 3,
+          ellipsis: '…')
+        ..layout(maxWidth: r * 0.60);
       canvas.save();
-      canvas.rotate((k + 0.5) * s);
-      p.paint(canvas, Offset(-p.width / 2, -r * 0.82));
+      canvas.rotate(debut + s / 2);
+      p.paint(canvas, Offset(r * 0.30, -p.height / 2));
       canvas.restore();
     }
   }
@@ -288,19 +377,30 @@ class Disque extends CustomPainter {
   bool shouldRepaint(Disque old) => true;
 }
 
-class Lampes extends CustomPainter {
-  final int phase;
-  Lampes(this.phase);
+class Cadran extends CustomPainter {
+  final double avance;
+  Cadran(this.avance);
+
   @override
   void paint(Canvas canvas, Size size) {
     final r = size.width / 2, c = Offset(r, r);
-    canvas.drawCircle(c, r - 7, Paint()..style = PaintingStyle.stroke..strokeWidth = 13..color = const Color(0xFF101B52));
-    for (var k = 0; k < 24; k++) {
-      final x = k * pi / 12;
-      canvas.drawCircle(c + Offset(cos(x), sin(x)) * (r - 7), 4, Paint()..color = (k + phase).isEven ? Colors.amber : Colors.white);
+    for (var k = 0; k < 72; k++) {
+      final x = k * pi / 36, long = k % 6 == 0;
+      final d = Offset(cos(x), sin(x));
+      canvas.drawLine(c + d * (r - (long ? 13 : 9)), c + d * (r - 3),
+          Paint()..strokeWidth = long ? 2.5 : 1..color = long ? cyan : cyan.withOpacity(0.35));
     }
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..color = rose;
+    final zone = Rect.fromCircle(center: c, radius: r - 1);
+    final tour = avance * 12 * pi;
+    canvas.drawArc(zone, tour, 0.8, false, arc);
+    canvas.drawArc(zone, tour + pi, 0.8, false, arc);
   }
 
   @override
-  bool shouldRepaint(Lampes old) => old.phase != phase;
+  bool shouldRepaint(Cadran old) => old.avance != avance;
 }

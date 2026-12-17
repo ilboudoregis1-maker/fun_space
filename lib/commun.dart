@@ -60,13 +60,13 @@ Widget entete() => Padding(
                   fit: BoxFit.scaleDown,
                   child: ShaderMask(
                       shaderCallback: (r) => LinearGradient(colors: [accent, clair, rose]).createShader(r),
-                      child: Text('☄️ FUN-SPACE', style: st(22)))))),
+                      child: Text('FUN-SPACE', style: st(22).copyWith(letterSpacing: 3)))))),
       Builder(
           builder: (c) => IconButton(
               icon: Icon(Icons.notifications_none_rounded, color: clair),
               onPressed: () {
                 recharger();
-                ouvrir(c, () => t('Nouveautés', 'What’s new'), () => fil(posts.value.take(20)));
+                ouvrir(c, () => t('Nouveautés', 'What’s new'), (x) => fil(x, posts.value.take(20)));
               })),
     ]));
 
