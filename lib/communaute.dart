@@ -568,8 +568,8 @@ class _CState extends State<_Communautes> {
                     ),
                   ),
                 if (membres.isEmpty && invs.isEmpty)
-                  const Padding(
-                      padding: EdgeInsets.all(40),
+                  Padding(
+                      padding: const EdgeInsets.all(40),
                       child: Center(
                           child: Text(
                               'Crée une communauté ou rejoins-en une avec un code.',
