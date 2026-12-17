@@ -17,7 +17,7 @@ Future<void> ouvrirStock() async {
   pseudo.value = memoire.getString('pseudo') ?? pseudo.value;
   langue.value = memoire.getString('langue') ?? 'fr';
   points.value = memoire.getInt('points') ?? 0;
-  sombre.value = memoire.getBool('sombre') ?? true;
+  sombre.value = memoire.getBool('sombre') ?? false;
   final s = memoire.getString('gages');
   if (s != null) {
     try {

@@ -90,6 +90,7 @@ class PageProfil extends StatelessWidget {
       ]),
       ...groupe(t('Application', 'App'), [
         ligne(Icons.system_update_rounded, vert, t('Rechercher une mise à jour', 'Check for updates'), verifierMaj, fin: Text('v$versionInstallee', style: st(13, doux))),
+        ligne(Icons.verified_rounded, violet, t('Créée par ILBOUDO Régis Canisius', 'Created by ILBOUDO Régis Canisius'), () => aller(context, const PageAPropos())),
         ligne(Icons.info_rounded, bleu, t('À propos', 'About'), () => aller(context, const PageAPropos())),
       ]),
       ...groupe(t('Compte', 'Account'), [

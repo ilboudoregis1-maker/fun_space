@@ -72,14 +72,9 @@ Widget entete() => Padding(
               alignment: Alignment.centerLeft,
               child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(gradient: const LinearGradient(colors: marque), borderRadius: BorderRadius.circular(12)),
-                        child: Text('FUN', style: st(20).copyWith(letterSpacing: 1))),
-                    const SizedBox(width: 8),
-                    Text('SPACE', style: st(19, clair).copyWith(letterSpacing: 4)),
-                  ])))),
+                  child: ShaderMask(
+                      shaderCallback: (z) => const LinearGradient(colors: marque).createShader(z),
+                      child: Text('FUN · SPACE', style: st(24).copyWith(letterSpacing: 3)))))),
       _rond(Text(t('EN', 'FR'), style: st(13, accent)), changerLangue),
       const SizedBox(width: 8),
       _rond(Icon(sombre.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: clair, size: 20), changerTheme),

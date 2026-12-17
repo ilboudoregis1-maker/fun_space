@@ -7,6 +7,7 @@ import 'gages.dart';
 import 'roue.dart';
 import 'prefere.dart';
 import 'salle.dart';
+import 'jeux_duo.dart';
 
 /// Onglet Jeux : la roue est affichée par défaut, les autres jeux sont à côté.
 class PageJeux extends StatefulWidget {
@@ -51,60 +52,6 @@ class _Jx extends State<PageJeux> {
                       ]))),
           ])),
       Expanded(child: IndexedStack(index: jeu, children: const [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire(), JeuDes(), JeuMains()])),
-    ]);
-  }
-}
-
-class JeuVerite extends StatefulWidget {
-  const JeuVerite({super.key});
-  @override
-  State<JeuVerite> createState() => _Ve();
-}
-
-class _Ve extends State<JeuVerite> {
-  String? texte;
-  bool verite = true;
-  int tour = 0;
-  final _r = Random();
-
-  void tirer(bool v) {
-    final cat = gages.keys.firstWhere((c) => c.startsWith(v ? 'Vérité' : 'Action'));
-    final liste = casesDe(cat, 50);
-    final x = liste[_r.nextInt(liste.length)].split('|');
-    HapticFeedback.mediumImpact();
-    setState(() {
-      verite = v;
-      texte = x[langue.value == 'fr' ? 1 : 2];
-      tour++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final joueurs = memoire.getStringList('joueurs') ?? [pseudo.value];
-    final nom = joueurs.isEmpty ? pseudo.value : joueurs[tour % joueurs.length];
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text('${t('Au tour de', 'Turn of')} $nom', textAlign: TextAlign.center, style: st(18, clair)),
-      const SizedBox(height: 14),
-      AnimatedSwitcher(
-          duration: const Duration(milliseconds: 450),
-          transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.easeOutBack), child: c),
-          child: Container(
-              key: ValueKey(tour),
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 280),
-              padding: const EdgeInsets.all(26),
-              alignment: Alignment.center,
-              decoration: neon(texte == null ? const Color(0xFF7B2FFF) : verite ? const Color(0xFF3B82F6) : const Color(0xFFE11D72)),
-              child: Text(texte ?? t('Vérité ou action ?', 'Truth or dare?'), textAlign: TextAlign.center, style: st(28)))),
-      const SizedBox(height: 18),
-      Row(children: [
-        Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFF3B82F6), foregroundColor: Colors.white), onPressed: () => tirer(true), icon: const Icon(Icons.psychology_rounded), label: Text(t('Vérité', 'Truth')))),
-        const SizedBox(width: 12),
-        Expanded(child: FilledButton.icon(style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE11D72), foregroundColor: Colors.white), onPressed: () => tirer(false), icon: const Icon(Icons.flash_on_rounded), label: const Text('Action'))),
-      ]),
-      const SizedBox(height: 10),
-      Text(t('Les prénoms viennent de « À plusieurs ». Chacun peut passer.', 'Names come from “Multiplayer”. Anyone may skip.'), textAlign: TextAlign.center, style: TextStyle(color: doux)),
     ]);
   }
 }
@@ -282,7 +229,6 @@ class JeuDes extends StatefulWidget {
 class _De extends State<JeuDes> {
   final _r = Random();
   int a = 1, b = 6, tours = 0;
-  bool? pile;
 
   void des() {
     HapticFeedback.mediumImpact();
@@ -317,21 +263,7 @@ class _De extends State<JeuDes> {
         Text('${a + b}', textAlign: TextAlign.center, style: st(44, clair)),
         FilledButton.icon(onPressed: des, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer les dés', 'Roll the dice'))),
         const SizedBox(height: 28),
-        Center(
-            child: Container(
-                width: 130,
-                height: 130,
-                alignment: Alignment.center,
-                decoration: neon(ambre).copyWith(borderRadius: BorderRadius.circular(65)),
-                child: Text(pile == null ? '🪙' : pile! ? t('PILE', 'TAILS') : t('FACE', 'HEADS'), style: st(30)))),
-        const SizedBox(height: 14),
-        OutlinedButton.icon(
-            onPressed: () {
-              HapticFeedback.mediumImpact();
-              setState(() => pile = _r.nextBool());
-            },
-            icon: const Icon(Icons.flip_rounded),
-            label: Text(t('Pile ou face', 'Flip a coin'))),
+        const CartePileFace(),
       ]);
 }
 

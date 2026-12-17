@@ -10,6 +10,7 @@ import 'profil.dart';
 import 'compte.dart';
 import 'intro.dart';
 import 'etat.dart';
+import 'polices.dart';
 
 ThemeData theme(bool noir) {
   final schema = ColorScheme.fromSeed(seedColor: const Color(0xFF7B2FFF), brightness: noir ? Brightness.dark : Brightness.light, primary: accent, surface: surface);
@@ -89,7 +90,7 @@ class _S extends State<Racine> {
                 Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: entete()),
                 Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommunaute(), PageProfil()]))),
               ]))),
-              bottomNavigationBar: Barre(i, changer, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
+              bottomNavigationBar: Barre(i, changer, () => saisirPublication(context, (s) {
                     publier(s);
                     changer(3);
                   })))));
