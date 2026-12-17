@@ -46,7 +46,7 @@ class Barre extends StatelessWidget {
                             decoration: verre().copyWith(borderRadius: BorderRadius.circular(35)),
                             child: Row(children: [
                               item(0, Icons.home_rounded, t('Accueil', 'Home')),
-                              item(1, Icons.casino_rounded, t('La roue', 'Wheel')),
+                              item(1, Icons.sports_esports_rounded, t('Jeux', 'Games')),
                               const SizedBox(width: 74),
                               item(3, Icons.groups_rounded, t('Social', 'Social')),
                               item(4, Icons.person_rounded, t('Profil', 'Profile')),

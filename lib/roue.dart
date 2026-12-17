@@ -1,9 +1,10 @@
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'commun.dart';
 import 'gages.dart';
-import 'salle.dart';
+import 'plus.dart';
 
 const palettes = <List<Color>>[
   [cyan, Color(0xFF3B82F6), violet, rose, vert, ambre],
@@ -32,50 +33,28 @@ List<Color> tonsDe(String cat, int palette) {
   return palettes[0];
 }
 
-bool _decision(String cat) => const ['Vérité', 'Oui ou Non', 'Repas', 'Sortie', 'Nombre', 'Qui commence', 'Action', 'Sport'].any(cat.contains);
-
-/// Cases disponibles : celles de la roue, complétées par le grand répertoire pour les gages.
+/// Cases d'une roue : celles du thème, puis le répertoire commun pour atteindre [n].
+/// Les roues de décision et les roues personnelles répètent leurs propres choix.
 List<String> casesDe(String cat, int n, {bool melange = false}) {
   if (cat.startsWith('Nombre')) {
-    final nombres = [for (var k = 1; k <= 50; k++) '-|$k|$k'];
+    final nombres = [for (var k = 1; k <= n; k++) '-|$k|$k'];
     if (melange) nombres.shuffle();
-    return nombres.take(n).toList();
+    return nombres;
   }
-  final base = [...gages[cat]!];
-  if (melange) base.shuffle();
-  if (base.length < n && !_decision(cat)) {
-    final plus = [...reserve]..removeWhere(base.contains);
-    if (melange) plus.shuffle();
-    base.addAll(plus);
+  final liste = [...gages[cat]!];
+  final propre = cat.startsWith('⭐') || const ['Oui ou Non', 'Repas', 'Sortie', 'Sport', 'Qui commence'].any(cat.contains);
+  if (!propre) {
+    for (final e in plus.entries) {
+      if (cat.split('|')[0].contains(e.key)) liste.addAll([for (final ligne in e.value.split('\n')) '-|$ligne']);
+    }
   }
-  return base.take(n).toList();
-}
-
-IconData iconeDe(String cat) {
-  const m = {
-    'Ami': Icons.handshake_rounded,
-    'Camarade': Icons.school_rounded,
-    'Famille': Icons.home_rounded,
-    'Amour': Icons.favorite_rounded,
-    'Collègue': Icons.work_rounded,
-    'garçons': Icons.sports_soccer_rounded,
-    'filles': Icons.auto_awesome_rounded,
-    'mélangés': Icons.groups_rounded,
-    'Soirée': Icons.nightlife_rounded,
-    'Burkina': Icons.public_rounded,
-    'Vérité': Icons.psychology_rounded,
-    'Action': Icons.flash_on_rounded,
-    'Oui': Icons.help_rounded,
-    'Repas': Icons.restaurant_rounded,
-    'Sortie': Icons.explore_rounded,
-    'Sport': Icons.fitness_center_rounded,
-    'Nombre': Icons.pin_rounded,
-    'Qui': Icons.person_search_rounded,
-  };
-  for (final e in m.entries) {
-    if (cat.split('|')[0].contains(e.key)) return e.value;
+  if (melange) liste.shuffle();
+  if (!propre && !cat.startsWith('Vérité') && liste.length < n) {
+    final autres = [...reserve]..removeWhere(liste.contains);
+    if (melange) autres.shuffle();
+    liste.addAll(autres);
   }
-  return Icons.tune_rounded;
+  return [for (var k = 0; k < n; k++) liste[k % liste.length]];
 }
 
 class PageRoue extends StatefulWidget {
@@ -87,7 +66,8 @@ class PageRoue extends StatefulWidget {
 class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   late final a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
   String cat = gages.keys.first;
-  int parts = memoire.getInt('parts') ?? 12;
+  int parts = memoire.getInt('cases') ?? 50;
+  bool geante = memoire.getBool('geante') ?? true;
   int palette = memoire.getInt('palette') ?? -1;
   late List<String> lot = tirage();
   final historique = <String>[];
@@ -226,21 +206,21 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                     const SizedBox(height: 8),
                     Text('${t('Cases sur la roue', 'Wheel slices')} : $parts', style: st(13, doux)),
                     Slider(
-                        min: 4,
-                        max: 50,
-                        divisions: 46,
+                        min: 10,
+                        max: 100,
+                        divisions: 90,
                         value: parts.toDouble(),
                         onChanged: (v) {
                           maj(() => parts = v.round());
-                          memoire.setInt('parts', parts);
+                          memoire.setInt('cases', parts);
                         }),
                     Wrap(spacing: 8, children: [
-                      for (final n in const [8, 12, 24, 50])
+                      for (final n in const [20, 50, 75, 100])
                         ActionChip(
                             label: Text('$n'),
                             onPressed: () {
                               maj(() => parts = n);
-                              memoire.setInt('parts', n);
+                              memoire.setInt('cases', n);
                             }),
                     ]),
                     Wrap(spacing: 8, children: [
@@ -306,9 +286,9 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                     TextButton(
                         onPressed: () {
                           toutReinitialiser();
-                          parts = 12;
+                          parts = 50;
                           palette = -1;
-                          memoire.remove('parts');
+                          memoire.remove('cases');
                           memoire.remove('palette');
                           cat = gages.keys.first;
                           Navigator.pop(d);
@@ -340,58 +320,64 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                 Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(10, choisi ? Colors.white : clair)),
               ]))));
 
+  Widget roue() => LayoutBuilder(builder: (_, b) {
+        final d = b.maxWidth * (geante ? 1.5 : 1.0);
+        return SizedBox(
+            height: geante ? d * 0.64 : d,
+            child: ClipRect(
+                child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    minWidth: d,
+                    maxWidth: d,
+                    minHeight: d,
+                    maxHeight: d,
+                    child: FittedBox(
+                        child: SizedBox(
+                            width: 340,
+                            height: 340,
+                            child: Stack(alignment: Alignment.center, children: [
+                              Transform.rotate(angle: angle, child: RepaintBoundary(child: CustomPaint(size: const Size(332, 332), painter: Disque([for (final v in lot) texte(v)], tons)))),
+                              CustomPaint(size: const Size(340, 340), painter: Cadran(a.value)),
+                              Container(
+                                  width: 56,
+                                  height: 56,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(shape: BoxShape.circle, color: _ecran, border: Border.all(color: cyan, width: 3), boxShadow: [BoxShadow(color: cyan.withOpacity(0.7), blurRadius: 24)]),
+                                  child: Text('GO', style: st(20, cyan))),
+                            ]))))));
+      });
+
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(10), children: [
-        entete(),
-        Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: OutlinedButton.icon(
-                onPressed: () => aller(context, const PageSalle()),
-                icon: const Icon(Icons.groups_rounded),
-                label: Text(t('Jouer à plusieurs (local ou en ligne)', 'Play together (local or online)')))),
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(8, 6, 8, 20), children: [
         SizedBox(
-            height: 78,
+            height: 74,
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final c in gages.keys) tuileCategorie(l(c), iconeDe(c), c == cat, () => changer(c)),
               tuileCategorie(t('Créer', 'Create'), Icons.add_rounded, false, nouvelleCategorie),
             ])),
-        const SizedBox(height: 14),
+        const SizedBox(height: 8),
         Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-                color: _ecran,
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: cyan.withOpacity(0.5)),
-                boxShadow: [BoxShadow(color: cyan.withOpacity(0.2), blurRadius: 28)]),
-            child: Column(children: [
-              Text('${l(cat).toUpperCase()}  //  ${lot.length}', style: st(12, cyan).copyWith(letterSpacing: 3)),
-              const SizedBox(height: 6),
-              const Icon(Icons.keyboard_double_arrow_down_rounded, color: rose, size: 30),
-              Presse(
-                  onTap: lancer,
-                  child: AnimatedBuilder(
-                      animation: a,
-                      builder: (_, __) => AspectRatio(
-                          aspectRatio: 1,
-                          child: FittedBox(
-                              child: SizedBox(
-                                  width: 360,
-                                  height: 360,
-                                  child: Stack(alignment: Alignment.center, children: [
-                                    Transform.rotate(angle: angle, child: CustomPaint(size: const Size(330, 330), painter: Disque([for (final v in lot) texte(v)], tons))),
-                                    CustomPaint(size: const Size(360, 360), painter: Cadran(a.value)),
-                                    Container(
-                                        width: 64,
-                                        height: 64,
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            color: _ecran,
-                                            border: Border.all(color: cyan, width: 3),
-                                            boxShadow: [BoxShadow(color: cyan.withOpacity(0.7), blurRadius: 24)]),
-                                        child: Text('GO', style: st(22, cyan))),
-                                  ])))))),
-            ])),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(color: _ecran, borderRadius: BorderRadius.circular(30), border: Border.all(color: cyan.withOpacity(0.5)), boxShadow: [BoxShadow(color: cyan.withOpacity(0.2), blurRadius: 28)]),
+            child: AnimatedBuilder(
+                animation: a,
+                builder: (_, __) => Column(children: [
+                      Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 6, 4, 0),
+                          child: Row(children: [
+                            Expanded(child: Text('${l(cat).toUpperCase()}  //  ${lot.length}', style: st(12, cyan).copyWith(letterSpacing: 2))),
+                            IconButton(
+                                tooltip: geante ? t('Voir la roue entière', 'Show whole wheel') : t('Roue géante', 'Giant wheel'),
+                                icon: Icon(geante ? Icons.zoom_out_map_rounded : Icons.zoom_in_rounded, color: cyan),
+                                onPressed: () {
+                                  setState(() => geante = !geante);
+                                  memoire.setBool('geante', geante);
+                                }),
+                          ])),
+                      SizedBox(height: 52, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Center(child: Text(texte(lot[vise]), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: st(18))))),
+                      const Icon(Icons.arrow_drop_down_rounded, color: rose, size: 44),
+                      Presse(onTap: lancer, child: roue()),
+                    ]))),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
           OutlinedButton.icon(
@@ -430,22 +416,25 @@ class Disque extends CustomPainter {
       final c = tons[i], debut = -pi / 2 + k * s;
       canvas.drawArc(zone, debut, s, true, Paint()..color = Color.lerp(_ecran, c, k.isEven ? 0.42 : 0.24)!);
       canvas.drawArc(zone, debut, s, true, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = c.withOpacity(0.8));
-      canvas.drawArc(zone.deflate(4), debut + 0.02, s - 0.04, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c);
+      canvas.drawArc(zone.deflate(4), debut + s * 0.08, s * 0.84, false, Paint()..style = PaintingStyle.stroke..strokeWidth = 6..color = c);
+      // taille du texte adaptée au nombre de cases
+      final arc = 2 * pi * r * 0.66 / noms.length;
+      final taille = (arc * 0.72).clamp(4.6, 12.0).toDouble();
       final p = TextPainter(
-          text: TextSpan(text: noms[k], style: TextStyle(color: Colors.white, fontSize: noms.length <= 12 ? 11 : noms.length <= 20 ? 9.5 : noms.length <= 32 ? 7.8 : 6.4, fontWeight: FontWeight.w700, height: 1.05)),
+          text: TextSpan(text: noms[k], style: TextStyle(color: Colors.white, fontSize: taille, fontWeight: FontWeight.w700, height: 1.05)),
           textDirection: TextDirection.ltr,
-          maxLines: noms.length <= 8 ? 3 : noms.length <= 16 ? 2 : 1,
+          maxLines: arc > taille * 2.3 ? 2 : 1,
           ellipsis: '…')
-        ..layout(maxWidth: r * 0.64);
+        ..layout(maxWidth: r * 0.66);
       canvas.save();
       canvas.rotate(debut + s / 2);
-      p.paint(canvas, Offset(r * 0.30, -p.height / 2));
+      p.paint(canvas, Offset(r * 0.28, -p.height / 2));
       canvas.restore();
     }
   }
 
   @override
-  bool shouldRepaint(Disque old) => true;
+  bool shouldRepaint(Disque old) => !listEquals(old.noms, noms) || old.tons != tons;
 }
 
 class Cadran extends CustomPainter {

@@ -146,7 +146,6 @@ class _C extends State<PageCommu> {
     return RefreshIndicator(
         onRefresh: recharger,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-          entete(),
           Container(
               padding: const EdgeInsets.all(18),
               decoration: neon(violet),

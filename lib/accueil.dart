@@ -14,14 +14,13 @@ class PageAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-        entete(),
         bandeaux(),
         Apparait(bienvenue()),
         const SizedBox(height: 12),
         Apparait(delai: 80, jouer(context)),
         section(t('Jeux', 'Games')),
         Row(children: [
-          Expanded(child: tuile(vert, Icons.casino_rounded, t('La roue', 'The wheel'), t('Jusqu’à 50 cases', 'Up to 50 slices'), () => versOnglet(1))),
+          Expanded(child: tuile(vert, Icons.casino_rounded, t('La roue', 'The wheel'), t('Jusqu’à 100 cases', 'Up to 100 slices'), () => versOnglet(1))),
           const SizedBox(width: 12),
           Expanded(child: tuile(const Color(0xFFFF8A1F), Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), () => aller(context, const PagePrefere()))),
         ]),

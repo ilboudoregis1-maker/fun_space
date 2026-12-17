@@ -33,7 +33,7 @@ class PageAPropos extends StatelessWidget {
               Text(t('Un espace pour s’amuser entre amis, en famille ou en couple, et pour garder ses pensées pour soi.', 'A space to have fun with friends, family or your partner, and to keep your thoughts to yourself.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
             ])),
         titre(t('Ce que tu peux faire', 'What you can do')),
-        bloc(Icons.casino_rounded, vert, t('La roue', 'The wheel'), t('Des roues par thème, jusqu’à 50 cases, personnalisables.', 'Themed wheels, up to 50 slices, customisable.')),
+        bloc(Icons.casino_rounded, vert, t('La roue', 'The wheel'), t('Des roues par thème, jusqu’à 100 cases, personnalisables.', 'Themed wheels, up to 100 slices, customisable.')),
         bloc(Icons.compare_arrows_rounded, ambre, t('Tu préfères ?', 'Would you rather?'), t('Choisis, compare avec les votes des autres, joue en salle avec tes amis.', 'Pick, compare with other votes, play in a room with friends.')),
         bloc(Icons.forum_rounded, bleu, 'Questions', t('Partage un lien et reçois des réponses anonymes, même de personnes sans compte.', 'Share a link and get anonymous replies, even from people without an account.')),
         bloc(Icons.menu_book_rounded, violet, t('Mon journal intime', 'My private diary'), t('Protégé par un code, avec humeurs, photos et calendrier.', 'Protected by a code, with moods, photos and calendar.')),
@@ -43,6 +43,6 @@ class PageAPropos extends StatelessWidget {
         titre(t('Règles', 'Rules')),
         bloc(Icons.favorite_rounded, rose, t('Respect', 'Respect'), t('Pas d’insultes ni de harcèlement. Tout gage peut être passé. Une réponse qui blesse peut être supprimée et la question fermée.', 'No insults or harassment. Any dare can be skipped. A hurtful reply can be deleted and the question closed.')),
         const SizedBox(height: 8),
-        Center(child: Text('Version 3.1', style: TextStyle(color: doux))),
+        Center(child: Text('Version 3.2', style: TextStyle(color: doux))),
       ]));
 }

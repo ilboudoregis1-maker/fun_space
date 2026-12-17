@@ -48,7 +48,6 @@ class PageProfil extends StatelessWidget {
   Widget build(BuildContext context) {
     final miens = posts.value.where((p) => p.auteur.toLowerCase() == pseudo.value.toLowerCase()).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
-      entete(),
       Stack(alignment: Alignment.topCenter, children: [
         Container(height: 110, width: double.infinity, decoration: neon(violet)),
         Padding(

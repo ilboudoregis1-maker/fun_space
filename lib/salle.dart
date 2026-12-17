@@ -328,7 +328,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
                   title: Text(l(c)),
                   onTap: () {
                     Navigator.pop(d);
-                    final lot = ([...gages[c]!]..shuffle()).take(10).toList();
+                    final lot = casesDe(c, 50, melange: true);
                     tirer({
                       'jeu': 'roue',
                       'cat': c,

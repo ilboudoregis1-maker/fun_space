@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
 import 'barre.dart';
 import 'accueil.dart';
-import 'roue.dart';
+import 'jouer.dart';
 import 'commu.dart';
 import 'profil.dart';
 import 'compte.dart';
@@ -83,7 +83,11 @@ class _S extends State<Racine> {
             if (!sorti) changer(0);
           },
           child: Scaffold(
-              body: halo(SafeArea(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), PageRoue(), const SizedBox(), PageCommu(), PageProfil()])))),
+              body: halo(SafeArea(
+                  child: Column(children: [
+                Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: entete()),
+                Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommu(), PageProfil()]))),
+              ]))),
               bottomNavigationBar: Barre(i, changer, () => saisir(context, t('Nouvelle publication', 'New post'), (s) {
                     publier(s);
                     changer(3);
