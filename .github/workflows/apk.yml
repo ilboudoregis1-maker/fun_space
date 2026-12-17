@@ -13,7 +13,7 @@ jobs:
           cache: true
       - run: flutter create . --project-name fun_space --platforms android
       - run: |
-          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus
+          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: |
           RES=android/app/src/main/res
@@ -24,7 +24,36 @@ jobs:
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}
-      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
+      - run: flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
       - run: gh release create "v${{ github.run_number }}" build/app/outputs/flutter-apk/app-release.apk
         env:
           GH_TOKEN: ${{ github.token }}
+  admin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          flutter create adminapp --project-name funspace_admin --platforms android
+          cp admin/main.dart adminapp/lib/main.dart
+          rm -rf adminapp/test
+          cd adminapp
+          flutter pub add supabase_flutter:^2.18.0
+          sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label="funspace_admin"/android:label="FUN-SPACE Admin"/' android/app/src/main/AndroidManifest.xml
+          RES=android/app/src/main/res
+          mkdir -p $RES/mipmap-anydpi-v26 $RES/drawable ~/.android
+          cp ../icon/ic_launcher.xml $RES/mipmap-anydpi-v26/
+          cp ../icon/ic_bg.xml ../icon/ic_fg.xml $RES/drawable/
+          echo "$KS" | base64 -d > ~/.android/debug.keystore
+          flutter build apk --release --target-platform android-arm64 --build-number=${{ github.run_number }}
+          cp build/app/outputs/flutter-apk/app-release.apk ../FUN-SPACE-Admin.apk
+        env:
+          KS: ${{ secrets.KEYSTORE }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: admin
+          path: FUN-SPACE-Admin.apk

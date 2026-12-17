@@ -39,10 +39,10 @@ class PageAPropos extends StatelessWidget {
         bloc(Icons.menu_book_rounded, violet, t('Mon journal intime', 'My private diary'), t('Protégé par un code, avec humeurs, photos et calendrier.', 'Protected by a code, with moods, photos and calendar.')),
         bloc(Icons.groups_rounded, rose, t('Communauté', 'Community'), t('Publie, aime et commente.', 'Post, like and comment.')),
         titre(t('Confidentialité', 'Privacy')),
-        bloc(Icons.lock_rounded, vert, t('Tes données', 'Your data'), t('Ton pseudo, ta photo, tes publications et commentaires sont visibles par tous. Ton journal reste sur ton téléphone. Les réponses anonymes ne sont visibles que par l’auteur de la question.', 'Your name, photo, posts and comments are public. Your diary stays on your phone. Anonymous replies are only visible to the question’s author.')),
+        bloc(Icons.lock_rounded, vert, t('Tes données', 'Your data'), t('Ton pseudo, ta photo, tes publications et commentaires sont visibles par tous. Ton journal reste sur ton téléphone. Les réponses anonymes sont sans nom ; elles sont lues par l’auteur de la question et, pour la modération, par les administrateurs.', 'Your name, photo, posts and comments are public. Your diary stays on your phone. Anonymous replies carry no name; they are read by the question’s author and, for moderation, by administrators.')),
         titre(t('Règles', 'Rules')),
         bloc(Icons.favorite_rounded, rose, t('Respect', 'Respect'), t('Pas d’insultes ni de harcèlement. Tout gage peut être passé. Une réponse qui blesse peut être supprimée et la question fermée.', 'No insults or harassment. Any dare can be skipped. A hurtful reply can be deleted and the question closed.')),
         const SizedBox(height: 8),
-        Center(child: Text('Version 2.1', style: TextStyle(color: doux))),
+        Center(child: Text('Version 3.0', style: TextStyle(color: doux))),
       ]));
 }

@@ -103,85 +103,108 @@ class _W extends State<PagePrefere> {
     }
   }
 
+  void suivant() => setState(() {
+        k = (k + 1) % serie.length;
+        effacer();
+      });
+
+  Widget moitie(int n, List<String> p, Color c, IconData ic) {
+    final total = monde == null ? 0 : monde![0] + monde![1];
+    final part = total == 0 ? 0.0 : monde![n] / total;
+    final choisi = pris == n;
+    return Expanded(
+        flex: pris == null ? 10 : (choisi ? 12 : 9),
+        child: Presse(
+            onTap: () => voter(n),
+            child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: pris == null || choisi ? 1 : 0.65,
+                child: Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                    clipBehavior: Clip.antiAlias,
+                    decoration: neon(c).copyWith(borderRadius: BorderRadius.circular(32), border: Border.all(color: choisi ? Colors.white : Colors.white24, width: choisi ? 4 : 1)),
+                    child: Stack(children: [
+                      Positioned(right: -18, bottom: -18, child: Icon(ic, size: 130, color: Colors.white12)),
+                      Center(
+                          child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(18),
+                              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                Text(l(p[n]), textAlign: TextAlign.center, style: st(27)),
+                                if (monde != null)
+                                  TweenAnimationBuilder<double>(
+                                      tween: Tween(begin: 0, end: part),
+                                      duration: const Duration(milliseconds: 900),
+                                      curve: Curves.easeOutCubic,
+                                      builder: (_, v, __) => Column(children: [
+                                            const SizedBox(height: 10),
+                                            Text('${(v * 100).round()} %', style: st(38)),
+                                            SizedBox(width: 180, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 8, color: Colors.white, backgroundColor: Colors.white24))),
+                                          ])),
+                                if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX ✓', 'YOUR PICK ✓'), style: st(12))),
+                              ]))),
+                    ])))));
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = serie[k].split('~');
     final th = themesPrefere[theme];
-    final total = monde == null ? 0 : monde![0] + monde![1];
-    Widget choix(int n, Color c) {
-      final part = total == 0 ? 0.0 : monde![n] / total;
-      return Presse(
-          onTap: () => voter(n),
-          child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 160),
-              padding: const EdgeInsets.all(20),
-              decoration: neon(c).copyWith(border: Border.all(color: pris == n ? Colors.white : Colors.white24, width: pris == n ? 4 : 1)),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(l(p[n]), textAlign: TextAlign.center, style: st(24)),
-                if (pris == n) const Padding(padding: EdgeInsets.only(top: 8), child: Icon(Icons.check_circle_rounded, color: Colors.white)),
-                if (monde != null) ...[
-                  const SizedBox(height: 12),
-                  Text('${(part * 100).round()} %', style: st(30)),
-                  const SizedBox(height: 6),
-                  TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: part),
-                      duration: const Duration(milliseconds: 900),
-                      curve: Curves.easeOutCubic,
-                      builder: (_, v, __) => ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 8, color: Colors.white, backgroundColor: Colors.white24))),
-                ],
-              ])));
-    }
-
     return Scaffold(
-        appBar: AppBar(title: Text(t('Tu préfères ?', 'Would you rather?'))),
-        body: ListView(padding: const EdgeInsets.all(16), children: [
+        appBar: AppBar(title: Text(t('Tu préfères ?', 'Would you rather?')), actions: [
+          IconButton(tooltip: t('Jouer en ligne', 'Play online'), icon: const Icon(Icons.groups_rounded), onPressed: () => aller(context, const PageSalle())),
+        ]),
+        body: SafeArea(
+            child: Column(children: [
           SizedBox(
-              height: 46,
-              child: ListView(scrollDirection: Axis.horizontal, children: [
+              height: 64,
+              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 10), children: [
                 for (var n = 0; n < themesPrefere.length; n++)
-                  Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                          avatar: Icon(themesPrefere[n].$2, size: 18, color: themesPrefere[n].$3),
-                          showCheckmark: false,
-                          label: Text(l(themesPrefere[n].$1)),
-                          selected: n == theme,
-                          onSelected: (_) => setState(() => choisirTheme(n)))),
+                  Presse(
+                      onTap: () => setState(() => choisirTheme(n)),
+                      child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          margin: const EdgeInsets.all(6),
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(color: n == theme ? themesPrefere[n].$3 : surface, borderRadius: BorderRadius.circular(26)),
+                          child: Row(children: [
+                            Icon(themesPrefere[n].$2, size: 20, color: n == theme ? Colors.white : themesPrefere[n].$3),
+                            const SizedBox(width: 8),
+                            Text(l(themesPrefere[n].$1), style: st(13, n == theme ? Colors.white : clair)),
+                          ]))),
               ])),
-          const SizedBox(height: 12),
-          boite(
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${t('QUESTION', 'QUESTION')} ${k + 1} / ${serie.length}', style: st(11, accent).copyWith(letterSpacing: 3)),
-                const SizedBox(height: 6),
-                Text(l('${p[2]}'), style: TextStyle(color: clair, fontSize: 15)),
-              ]),
-              th.$3),
-          choix(0, th.$3),
-          Padding(padding: const EdgeInsets.all(10), child: Center(child: Text(t('OU', 'OR'), style: st(20, doux)))),
-          choix(1, const Color(0xFF3B47C4)),
-          const SizedBox(height: 14),
-          if (monde != null) Center(child: Text('$total ${t('votes dans le monde', 'votes worldwide')}', style: TextStyle(color: doux))),
-          if (horsLigne) Center(child: Text(t('Pourcentages indisponibles (hors ligne).', 'Percentages unavailable (offline).'), style: TextStyle(color: doux))),
-          if (pris != null)
-            OutlinedButton.icon(
-                onPressed: () => saisir(context, t('Pourquoi ce choix ?', 'Why this choice?'), (s) {
-                      publier('${t('Je préfère', 'I’d rather')} : ${l(p[pris!])}. $s');
-                      message(t('Choix publié', 'Choice posted'));
-                    }),
-                icon: const Icon(Icons.forum_rounded),
-                label: Text(t('Expliquer et publier', 'Explain and post'))),
-          FilledButton(
-              onPressed: () => setState(() {
-                    k = (k + 1) % serie.length;
-                    effacer();
-                  }),
-              child: Text(t('Suivant →', 'Next →'))),
-          TextButton.icon(
-              onPressed: () => aller(context, const PageSalle()),
-              icon: const Icon(Icons.groups_rounded),
-              label: Text(t('Jouer en ligne avec des amis', 'Play online with friends'))),
-        ]));
+          Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (k + 1) / serie.length, minHeight: 6, color: th.$3, backgroundColor: surface))),
+          Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 4), child: Text(l(p[2]), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: doux, fontSize: 14))),
+          moitie(0, p, th.$3, th.$2),
+          CircleAvatar(radius: 22, backgroundColor: surface, child: Text(t('OU', 'OR'), style: st(14, clair))),
+          moitie(1, p, const Color(0xFF3B47C4), Icons.bolt_rounded),
+          SizedBox(
+              height: 26,
+              child: Center(
+                  child: Text(
+                      monde != null
+                          ? '${monde![0] + monde![1]} ${t('votes dans le monde', 'votes worldwide')}'
+                          : horsLigne
+                              ? t('Pourcentages indisponibles', 'Percentages unavailable')
+                              : pris == null
+                                  ? t('Touche ton camp', 'Tap your side')
+                                  : '',
+                      style: TextStyle(color: doux, fontSize: 12)))),
+          Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+              child: Row(children: [
+                IconButton.filledTonal(
+                    tooltip: t('Expliquer et publier', 'Explain and post'),
+                    onPressed: pris == null
+                        ? null
+                        : () => saisir(context, t('Pourquoi ce choix ?', 'Why this choice?'), (s) {
+                              publier('${t('Je préfère', 'I’d rather')} : ${l(p[pris!])}. $s');
+                              message(t('Choix publié', 'Choice posted'));
+                            }),
+                    icon: const Icon(Icons.forum_rounded)),
+                const SizedBox(width: 10),
+                Expanded(child: FilledButton(style: FilledButton.styleFrom(padding: const EdgeInsets.all(14)), onPressed: suivant, child: Text(t('Suivant →', 'Next →')))),
+              ])),
+        ])));
   }
 }

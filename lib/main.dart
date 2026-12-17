@@ -8,6 +8,7 @@ import 'commu.dart';
 import 'profil.dart';
 import 'compte.dart';
 import 'intro.dart';
+import 'etat.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -34,7 +35,7 @@ class Porte extends StatelessWidget {
   @override
   Widget build(BuildContext context) => StreamBuilder<AuthState>(
       stream: base.auth.onAuthStateChange,
-      builder: (_, __) => base.auth.currentSession == null ? const PageCompte() : const Racine());
+      builder: (_, __) => base.auth.currentSession == null ? const PageCompte() : const Verrou(Racine()));
 }
 
 class Racine extends StatefulWidget {

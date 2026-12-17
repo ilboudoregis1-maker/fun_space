@@ -4,7 +4,7 @@ import 'compte.dart';
 import 'journal.dart';
 import 'prefere.dart';
 import 'questions.dart';
-import 'apropos.dart';
+import 'etat.dart';
 import 'salle.dart';
 import 'commu.dart';
 
@@ -15,6 +15,7 @@ class PageAccueil extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
         entete(),
+        bandeaux(),
         Apparait(bienvenue()),
         const SizedBox(height: 12),
         Apparait(delai: 80, jouer(context)),
@@ -31,7 +32,6 @@ class PageAccueil extends StatelessWidget {
         if (posts.value.isEmpty)
           boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
         for (final p in posts.value.take(2)) cartePost(context, p),
-        rang(const Color(0xFF5B5BD6), Icons.info_rounded, t('À propos', 'About'), 'FUN-SPACE', () => aller(context, const PageAPropos())),
       ]);
 
   Widget bienvenue() => Container(

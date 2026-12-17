@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'commun.dart';
+import 'compte.dart';
 import 'contenu.dart';
 import 'gages.dart';
 
@@ -21,7 +22,6 @@ class _Q extends State<PageQuestions> {
   final nouvelles = <String>{};
   bool attente = true, envoi = false;
   String erreur = '';
-  int onglet = 0;
   Timer? minuteur;
 
   @override
@@ -106,44 +106,47 @@ class _Q extends State<PageQuestions> {
                 child: Text(t('Supprimer', 'Delete'))),
           ]));
 
-  Widget composer() => Container(
-      padding: const EdgeInsets.all(16),
-      decoration: neon(violet),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(t('Pose une question ou partage une pensée', 'Ask a question or share a thought'), style: st(17)),
-        const SizedBox(height: 10),
-        TextField(
-            controller: saisie,
-            minLines: 2,
-            maxLines: 4,
-            maxLength: 300,
-            style: const TextStyle(color: Color(0xFF1B1430)),
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(
-                hintText: t('Ex. : Que penses-tu vraiment de moi ?', 'e.g. What do you really think of me?'),
-                hintStyle: const TextStyle(color: Color(0xFF777093)),
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
-        SizedBox(
-            height: 40,
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final e in questions.keys)
-                Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ActionChip(
-                        label: Text('🎲 ${l(e)}'),
-                        onPressed: () {
-                          final liste = [...questions[e]!]..shuffle();
-                          saisie.text = l(liste.first);
-                        })),
+  void hasard() {
+    final liste = [for (final groupe in questions.values) ...groupe]..shuffle();
+    saisie.text = l(liste.first);
+  }
+
+  Widget composer() => ListView(padding: const EdgeInsets.all(20), children: [
+        Container(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+            decoration: BoxDecoration(
+                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B2FFF), Color(0xFFF0309A), Color(0xFFFF8A1F)]),
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [BoxShadow(color: rose.withOpacity(0.4), blurRadius: 28, offset: const Offset(0, 12))]),
+            child: Column(children: [
+              avatar(pseudo.value, 34),
+              const SizedBox(height: 8),
+              Text('@${pseudo.value}', style: st(14)),
+              const SizedBox(height: 14),
+              Container(
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(24)),
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: TextField(
+                      controller: saisie,
+                      minLines: 3,
+                      maxLines: 6,
+                      maxLength: 300,
+                      textAlign: TextAlign.center,
+                      textCapitalization: TextCapitalization.sentences,
+                      style: const TextStyle(color: Color(0xFF1B1430), fontSize: 20, fontWeight: FontWeight.w800),
+                      decoration: InputDecoration(hintText: t('Pose une question ou partage une pensée…', 'Ask a question or share a thought…'), hintStyle: const TextStyle(color: Color(0xFF9C95B5)), border: InputBorder.none))),
+              const SizedBox(height: 12),
+              TextButton.icon(onPressed: hasard, icon: const Icon(Icons.casino_rounded, color: Colors.white), label: Text(t('Une idée au hasard', 'Random idea'), style: st(13))),
             ])),
-        const SizedBox(height: 10),
+        const SizedBox(height: 18),
         FilledButton.icon(
+            style: FilledButton.styleFrom(padding: const EdgeInsets.all(18)),
             onPressed: envoi ? null : creer,
             icon: const Icon(Icons.ios_share_rounded),
-            label: Text(t('Créer mon lien et partager', 'Create my link and share'))),
-      ]));
+            label: Text(t('Créer mon lien et partager', 'Create my link and share'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800))),
+        const SizedBox(height: 12),
+        Text(t('Ceux qui ouvrent le lien répondent sans nom et sans compte.', 'People with the link reply without name or account.'), textAlign: TextAlign.center, style: TextStyle(color: doux)),
+      ]);
 
   Widget carteReponse(Map<String, dynamic> q, Map<String, dynamic> r) => Padding(
       padding: const EdgeInsets.only(bottom: 14),
@@ -229,32 +232,37 @@ class _Q extends State<PageQuestions> {
       for (final q in mes)
         for (final r in q['ano_reponses'] as List) (q, Map<String, dynamic>.from(r as Map))
     ]..sort((a, b) => '${b.$2['created_at']}'.compareTo('${a.$2['created_at']}'));
-    Widget vide(String s) => Padding(padding: const EdgeInsets.all(30), child: Text(s, textAlign: TextAlign.center, style: TextStyle(color: doux)));
-    return Scaffold(
-        appBar: AppBar(title: const Text('Questions'), actions: [IconButton(onPressed: charger, icon: const Icon(Icons.refresh_rounded))]),
-        body: RefreshIndicator(
-            onRefresh: charger,
-            child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+    Widget vide(IconData ic, String s) => Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(children: [Flotte(Icon(ic, size: 70, color: accent)), const SizedBox(height: 14), Text(s, textAlign: TextAlign.center, style: TextStyle(color: doux))]));
+    Widget liste(List<Widget> enfants) => RefreshIndicator(
+        onRefresh: charger,
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+          if (attente) const Center(child: CircularProgressIndicator()),
+          if (erreur.isNotEmpty) vide(Icons.cloud_off_rounded, erreur),
+          if (!attente && erreur.isEmpty) ...enfants,
+        ]));
+    return DefaultTabController(
+        length: 3,
+        child: Scaffold(
+            appBar: AppBar(
+                title: const Text('Questions'),
+                actions: [IconButton(onPressed: charger, icon: const Icon(Icons.refresh_rounded))],
+                bottom: TabBar(tabs: [
+                  Tab(icon: const Icon(Icons.add_circle_rounded), text: t('Créer', 'Create')),
+                  Tab(icon: Badge(isLabelVisible: nouvelles.isNotEmpty, label: Text('${nouvelles.length}'), child: const Icon(Icons.mark_email_unread_rounded)), text: '${t('Réponses', 'Replies')} ${reponses.length}'),
+                  Tab(icon: const Icon(Icons.link_rounded), text: '${t('Mes liens', 'My links')} ${mes.length}'),
+                ])),
+            body: TabBarView(children: [
               composer(),
-              const SizedBox(height: 16),
-              SegmentedButton<int>(
-                  segments: [
-                    ButtonSegment(value: 0, label: Text('${t('Réponses', 'Replies')} (${reponses.length})')),
-                    ButtonSegment(value: 1, label: Text('${t('Mes questions', 'My questions')} (${mes.length})')),
-                  ],
-                  selected: {onglet},
-                  onSelectionChanged: (s) => setState(() => onglet = s.first)),
-              const SizedBox(height: 16),
-              if (attente) const Center(child: CircularProgressIndicator()),
-              if (erreur.isNotEmpty) vide(erreur),
-              if (!attente && onglet == 0) ...[
-                if (reponses.isEmpty) vide(t('Pas encore de réponse. Partage ton lien !', 'No reply yet. Share your link!')),
+              liste([
+                if (reponses.isEmpty) vide(Icons.inbox_rounded, t('Pas encore de réponse. Partage ton lien !', 'No reply yet. Share your link!')),
                 for (final (q, r) in reponses) carteReponse(q, r),
-              ],
-              if (!attente && onglet == 1) ...[
-                if (mes.isEmpty) vide(t('Aucune question pour le moment.', 'No question yet.')),
+              ]),
+              liste([
+                if (mes.isEmpty) vide(Icons.link_off_rounded, t('Aucun lien pour le moment.', 'No link yet.')),
                 for (final q in mes) carteQuestion(q),
-              ],
+              ]),
             ])));
   }
 }
