@@ -4,6 +4,7 @@ import 'contenu.dart';
 import 'gages.dart';
 import 'defis.dart';
 import 'jeux.dart';
+import 'salle.dart';
 import 'commu.dart';
 
 class PageAccueil extends StatelessWidget {
@@ -51,6 +52,22 @@ class PageAccueil extends StatelessWidget {
                 ])),
                 Icon(Icons.chevron_right_rounded, color: doux),
               ])))),
+      const SizedBox(height: 12),
+      Presse(
+          onTap: () => aller(context, const PageSalle()),
+          child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: neon(violet),
+              child: Row(children: [
+                const Icon(Icons.sports_esports_rounded, color: Colors.white, size: 40),
+                const SizedBox(width: 14),
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('Jouer à plusieurs', 'Play together'), style: st(18)),
+                  Text(t('En local ou en ligne, tour à tour', 'Local or online, turn by turn'), style: const TextStyle(color: Colors.white70)),
+                ])),
+                const Icon(Icons.chevron_right_rounded, color: Colors.white),
+              ]))),
       titre(t('Explorer', 'Explore')),
       GridView.count(
           crossAxisCount: 2,

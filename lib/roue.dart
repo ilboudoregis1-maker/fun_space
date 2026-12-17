@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'commun.dart';
 import 'gages.dart';
+import 'salle.dart';
 
 const palettes = <List<Color>>[
   [cyan, Color(0xFF3B82F6), violet, rose, vert, ambre],
@@ -277,6 +278,12 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         entete(),
+        Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: OutlinedButton.icon(
+                onPressed: () => aller(context, const PageSalle()),
+                icon: const Icon(Icons.groups_rounded),
+                label: Text(t('Jouer à plusieurs (local ou en ligne)', 'Play together (local or online)')))),
         SizedBox(
             height: 78,
             child: ListView(scrollDirection: Axis.horizontal, children: [
