@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import 'commun.dart';
 import 'compte.dart';
 
@@ -45,6 +47,28 @@ void commentaires(BuildContext context, int id) => showModalBottomSheet(
               ]));
         }));
 
+Future<void> supprimerPost(Post p) => essayer(() async {
+      final r = await base.from('posts').delete().eq('id', p.id).select();
+      if (r.isEmpty) {
+        message(t('Suppression refusée (lance funspace-maj2.sql)', 'Deletion refused'));
+        return;
+      }
+      posts.value = posts.value.where((x) => x.id != p.id).toList();
+      message(t('Publication supprimée', 'Post deleted'));
+    });
+
+void _confirmerSuppression(BuildContext context, Post p) => showDialog(
+    context: context,
+    builder: (d) => AlertDialog(title: Text(t('Supprimer cette publication ?', 'Delete this post?')), content: Text(t('Ses commentaires seront aussi supprimés.', 'Its comments will be deleted too.')), actions: [
+          TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Annuler', 'Cancel'))),
+          FilledButton(
+              onPressed: () {
+                Navigator.pop(d);
+                supprimerPost(p);
+              },
+              child: Text(t('Supprimer', 'Delete'))),
+        ]));
+
 Widget cartePost(BuildContext context, Post p) {
   var corps = sansSymbole(p.texte);
   String? genre;
@@ -54,38 +78,53 @@ Widget cartePost(BuildContext context, Post p) {
       corps = corps.substring(g.length + 3);
     }
   }
-  Widget action(IconData ic, String n, Color c, VoidCallback f) => Presse(
-      onTap: f,
-      child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(color: c.withOpacity(0.14), borderRadius: BorderRadius.circular(20)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(ic, size: 18, color: c),
-            const SizedBox(width: 6),
-            Text(n, style: st(13, clair)),
-          ])));
-  return boite(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Row(children: [
-      avatar(p.auteur, 21),
-      const SizedBox(width: 12),
-      Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(p.auteur, style: st(15, clair)),
-        Text(ilYa(p.date), style: TextStyle(color: doux, fontSize: 12)),
-      ])),
-      if (genre != null)
-        Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(border: Border.all(color: accent), borderRadius: BorderRadius.circular(12)),
-            child: Text(genre.toUpperCase(), style: st(10, accent))),
-    ]),
-    Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(corps, style: TextStyle(color: clair, fontSize: 16, height: 1.4))),
-    Row(children: [
-      action(p.aime ? Icons.favorite_rounded : Icons.favorite_border_rounded, '${p.likes}', rose, () => aimer(p)),
-      const SizedBox(width: 10),
-      action(Icons.chat_bubble_outline_rounded, '${p.com.length}', accent, () => commentaires(context, p.id)),
-    ]),
-  ]), doux);
+  final mien = p.auteur.toLowerCase() == pseudo.value.toLowerCase();
+  Widget action(IconData ic, String n, Color c, VoidCallback f) => Expanded(
+      child: Presse(
+          onTap: f,
+          child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Icon(ic, size: 20, color: c),
+                const SizedBox(width: 6),
+                Text(n, style: st(13, doux)),
+              ]))));
+  return boite(
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          avatar(p.auteur, 21),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(p.auteur, style: st(15, clair)),
+            Text(genre == null ? ilYa(p.date) : '${ilYa(p.date)}  ·  $genre', style: TextStyle(color: doux, fontSize: 12)),
+          ])),
+          PopupMenuButton<String>(
+              icon: Icon(Icons.more_horiz_rounded, color: doux),
+              onSelected: (v) {
+                if (v == 'supprimer') {
+                  _confirmerSuppression(context, p);
+                } else {
+                  Clipboard.setData(ClipboardData(text: corps));
+                  message(t('Texte copié', 'Text copied'));
+                }
+              },
+              itemBuilder: (_) => [
+                    PopupMenuItem(value: 'copier', child: Text(t('Copier le texte', 'Copy text'))),
+                    if (mien) PopupMenuItem(value: 'supprimer', child: Text(t('Supprimer', 'Delete'), style: const TextStyle(color: rose))),
+                  ]),
+        ]),
+        Padding(padding: const EdgeInsets.fromLTRB(0, 12, 0, 12), child: Text(corps, style: TextStyle(color: clair, fontSize: 16, height: 1.45))),
+        Divider(height: 1, color: doux.withOpacity(0.2)),
+        Row(children: [
+          action(p.aime ? Icons.favorite_rounded : Icons.favorite_border_rounded, '${p.likes}', p.aime ? rose : doux, () => aimer(p)),
+          action(Icons.chat_bubble_outline_rounded, '${p.com.length}', doux, () => commentaires(context, p.id)),
+          action(Icons.ios_share_rounded, t('Partager', 'Share'), doux, () => essayer(() async {
+                await SharePlus.instance.share(ShareParams(text: '${p.auteur} : $corps\n\nFUN-SPACE'));
+              })),
+        ]),
+      ]),
+      doux);
 }
 
 class PageCommu extends StatefulWidget {
@@ -101,19 +140,36 @@ class _C extends State<PageCommu> {
   Widget build(BuildContext context) {
     final liste = [...posts.value];
     if (onglet == 1) liste.sort((x, y) => y.likes - x.likes);
-    if (onglet == 2) liste.retainWhere((p) => p.auteur == pseudo.value);
-    final noms = [t('Récents', 'Latest'), t('Top', 'Top'), t('Les miens', 'Mine')];
+    if (onglet == 2) liste.retainWhere((p) => p.auteur.toLowerCase() == pseudo.value.toLowerCase());
+    final noms = [t('Récents', 'Latest'), t('Populaires', 'Top'), t('Les miens', 'Mine')];
     final membres = posts.value.map((p) => p.auteur).toSet();
     return RefreshIndicator(
         onRefresh: recharger,
-        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.all(16), children: [
+        child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
           entete(),
-          Text(t('Communauté', 'Community'), style: st(28, clair)),
-          Text('${posts.value.length} ${t('publications récentes', 'recent posts')}  ·  ${membres.length} ${t('membres actifs', 'active members')}', style: TextStyle(color: doux)),
-          const SizedBox(height: 14),
-          if (membres.isNotEmpty)
+          Container(
+              padding: const EdgeInsets.all(18),
+              decoration: neon(violet),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(t('Communauté', 'Community'), style: st(24)),
+                Text('${posts.value.length} ${t('publications', 'posts')}  ·  ${membres.length} ${t('membres actifs', 'active members')}', style: const TextStyle(color: Colors.white70)),
+                const SizedBox(height: 14),
+                Presse(
+                    onTap: () => saisir(context, t('Nouvelle publication', 'New post'), publier),
+                    child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
+                        child: Row(children: [
+                          avatar(pseudo.value, 18),
+                          const SizedBox(width: 12),
+                          Expanded(child: Text(t('Quoi de neuf ?', 'What’s new?'), style: const TextStyle(color: Color(0xFF6B6485), fontSize: 15))),
+                          const CircleAvatar(radius: 18, backgroundColor: violet, child: Icon(Icons.send_rounded, color: Colors.white, size: 18)),
+                        ]))),
+              ])),
+          if (membres.isNotEmpty) ...[
+            const SizedBox(height: 16),
             SizedBox(
-                height: 74,
+                height: 76,
                 child: ListView(scrollDirection: Axis.horizontal, children: [
                   for (final m in membres.take(15))
                     Padding(
@@ -123,34 +179,13 @@ class _C extends State<PageCommu> {
                           SizedBox(width: 58, child: Text(m, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 11))),
                         ])),
                 ])),
-          const SizedBox(height: 8),
-          Presse(
-              onTap: () => saisir(context, t('Nouvelle publication', 'New post'), publier),
-              child: Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: verre(),
-                  child: Row(children: [
-                    avatar(pseudo.value, 20),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(t('Quoi de neuf ?', 'What’s new?'), style: TextStyle(color: doux, fontSize: 15))),
-                    Icon(Icons.send_rounded, color: accent),
-                  ]))),
-          const SizedBox(height: 14),
-          Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(20)),
-              child: Row(children: [
-                for (var k = 0; k < 3; k++)
-                  Expanded(
-                      child: Presse(
-                          onTap: () => setState(() => onglet = k),
-                          child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: onglet == k ? bleu : Colors.transparent, borderRadius: BorderRadius.circular(16)),
-                              child: Text(noms[k], style: st(13, onglet == k ? Colors.white : doux))))),
-              ])),
+          ],
+          const SizedBox(height: 12),
+          SegmentedButton<int>(
+              showSelectedIcon: false,
+              segments: [for (var k = 0; k < 3; k++) ButtonSegment(value: k, label: Text(noms[k]))],
+              selected: {onglet},
+              onSelectionChanged: (s) => setState(() => onglet = s.first)),
           const SizedBox(height: 14),
           for (final p in liste) cartePost(context, p),
           if (liste.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Text(t('Aucune publication ici. Lance la première.', 'Nothing here yet. Post first.'), textAlign: TextAlign.center, style: TextStyle(color: doux))),

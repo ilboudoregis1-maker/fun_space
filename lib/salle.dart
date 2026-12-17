@@ -153,10 +153,12 @@ class PagePartie extends StatefulWidget {
 }
 
 class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
-  late final onglets = TabController(length: enLigne ? 3 : 2, vsync: this);
+  late final onglets = TabController(length: 2, vsync: this);
   final saisie = TextEditingController();
   List<Map<String, dynamic>> discussion = [];
   int nonLus = 0;
+  bool chatOuvert = true;
+  final effaces = <String>{};
   final _r = Random();
   RealtimeChannel? canal;
   bool connecte = false;
@@ -179,7 +181,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     onglets.addListener(() => setState(() {
-          if (onglets.index == 2) nonLus = 0;
+          if (onglets.index == 0 && chatOuvert) nonLus = 0;
         }));
     if (enLigne) connecter();
   }
@@ -237,9 +239,9 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     setState(() {
       for (final r in recus) {
         final m = Map<String, dynamic>.from(r as Map);
-        if (m['id'] == null || discussion.any((x) => x['id'] == m['id'])) continue;
+        if (m['id'] == null || effaces.contains(m['id']) || discussion.any((x) => x['id'] == m['id'])) continue;
         discussion.add(m);
-        if (onglets.index != 2 && m['nom'] != pseudo.value) nonLus++;
+        if ((onglets.index != 0 || !chatOuvert) && m['nom'] != pseudo.value) nonLus++;
       }
       discussion.sort((a, b) => (a['h'] as num).compareTo(b['h'] as num));
       if (discussion.length > 100) discussion.removeRange(0, discussion.length - 100);
@@ -463,7 +465,6 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             bottom: TabBar(controller: onglets, tabs: [
               Tab(icon: const Icon(Icons.sports_esports_rounded), text: t('Jeu', 'Game')),
               Tab(icon: const Icon(Icons.leaderboard_rounded), text: '${t('Joueurs', 'Players')} ${joueurs.length}/$maxJoueurs'),
-              if (enLigne) Tab(icon: Badge(isLabelVisible: nonLus > 0, label: Text('$nonLus'), child: const Icon(Icons.chat_rounded)), text: t('Discussion', 'Chat')),
             ])),
         body: enAttente
             ? Center(
@@ -473,7 +474,13 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
                         complet ? t('Salle complète : 10 joueurs maximum', 'Room full: 10 players maximum') : t('Connexion à la salle…', 'Joining the room…'),
                         textAlign: TextAlign.center,
                         style: st(17, clair))))
-            : IndexedStack(index: onglets.index, children: [ongletJeu(), ongletJoueurs(), if (enLigne) ongletDiscussion()]));
+            : IndexedStack(index: onglets.index, children: [
+                if (enLigne)
+                  LayoutBuilder(builder: (_, b) => Column(children: [Expanded(child: ongletJeu()), discussionEnBas(b.maxHeight)]))
+                else
+                  ongletJeu(),
+                ongletJoueurs(),
+              ]));
   }
 
   Widget ongletJeu() {
@@ -540,31 +547,80 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     ]);
   }
 
-  Widget ongletDiscussion() => Column(children: [
-        Expanded(
-            child: discussion.isEmpty
-                ? Center(child: Text(t('Écris le premier message', 'Send the first message'), style: TextStyle(color: doux)))
-                : ListView(reverse: true, padding: const EdgeInsets.all(14), children: [
-                    for (final m in discussion.reversed) bulle(m),
-                  ])),
-        SafeArea(
-            top: false,
-            child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
-                child: TextField(
-                    controller: saisie,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 300,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: InputDecoration(
-                        hintText: t('Ton message…', 'Your message…'),
-                        counterText: '',
-                        filled: true,
-                        fillColor: surface,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(26)),
-                        suffixIcon: IconButton(icon: Icon(Icons.send_rounded, color: accent), onPressed: ecrire))))),
-      ]);
+  void ouvrirChat(bool v) => setState(() {
+        chatOuvert = v;
+        if (v) nonLus = 0;
+        if (!v) FocusScope.of(context).unfocus();
+      });
+
+  void retirer(Iterable<String> ids) => setState(() {
+        final l = ids.toSet();
+        effaces.addAll(l);
+        discussion.removeWhere((m) => l.contains(m['id']));
+      });
+
+  /// Discussion sous le jeu : on la glisse vers le bas pour la fermer,
+  /// et on balaie un message sur le côté pour l'effacer de son écran.
+  Widget discussionEnBas(double hauteur) => Container(
+      decoration: BoxDecoration(
+          color: surface,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 16)]),
+      child: SafeArea(
+          top: false,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => ouvrirChat(!chatOuvert),
+                onVerticalDragEnd: (d) {
+                  final v = d.primaryVelocity ?? 0;
+                  if (v != 0) ouvrirChat(v < 0);
+                },
+                child: Column(children: [
+                  Container(width: 42, height: 4, margin: const EdgeInsets.only(top: 8), decoration: BoxDecoration(color: doux.withOpacity(0.5), borderRadius: BorderRadius.circular(2))),
+                  SizedBox(
+                      height: 40,
+                      child: Row(children: [
+                        const SizedBox(width: 16),
+                        Badge(isLabelVisible: nonLus > 0, label: Text('$nonLus'), child: Icon(Icons.chat_rounded, color: accent, size: 20)),
+                        const SizedBox(width: 12),
+                        Expanded(child: Text(t('Discussion', 'Chat'), style: st(14, clair))),
+                        if (chatOuvert && discussion.isNotEmpty)
+                          IconButton(
+                              tooltip: t('Effacer pour moi', 'Clear for me'),
+                              icon: Icon(Icons.delete_sweep_rounded, color: doux, size: 22),
+                              onPressed: () => retirer([for (final m in discussion) '${m['id']}'])),
+                        Icon(chatOuvert ? Icons.keyboard_arrow_down_rounded : Icons.keyboard_arrow_up_rounded, color: doux),
+                        const SizedBox(width: 14),
+                      ])),
+                ])),
+            if (chatOuvert) ...[
+              SizedBox(
+                  height: (hauteur * 0.3).clamp(40.0, 210.0).toDouble(),
+                  child: discussion.isEmpty
+                      ? Center(child: Text(t('Écris le premier message', 'Send the first message'), style: TextStyle(color: doux)))
+                      : ListView(reverse: true, padding: const EdgeInsets.symmetric(horizontal: 14), children: [
+                          for (final m in discussion.reversed)
+                            Dismissible(key: ValueKey(m['id']), onDismissed: (_) => retirer(['${m['id']}']), child: bulle(m)),
+                        ])),
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: TextField(
+                      controller: saisie,
+                      minLines: 1,
+                      maxLines: 2,
+                      maxLength: 300,
+                      textCapitalization: TextCapitalization.sentences,
+                      decoration: InputDecoration(
+                          isDense: true,
+                          hintText: t('Ton message…', 'Your message…'),
+                          counterText: '',
+                          filled: true,
+                          fillColor: fond,
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(26), borderSide: BorderSide.none),
+                          suffixIcon: IconButton(icon: Icon(Icons.send_rounded, color: accent), onPressed: ecrire)))),
+            ],
+          ])));
 
   Widget bulle(Map<String, dynamic> m) {
     final moi = m['nom'] == pseudo.value;
@@ -576,7 +632,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
             constraints: const BoxConstraints(maxWidth: 290),
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            decoration: BoxDecoration(color: moi ? bleu : surface, borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: moi ? bleu : fond, borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (!moi) Text('${m['nom']}', style: st(11, accent)),
               Text('${m['msg']}', style: TextStyle(color: moi ? Colors.white : clair, fontSize: 15)),

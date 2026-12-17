@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
+import 'journal.dart';
 
 // Supabase exige un e-mail : on en fabrique un à partir du pseudo (jamais affiché).
 String _adresse(String p) => '${p.toLowerCase()}@funspace.app';
@@ -44,6 +45,84 @@ Future<void> deconnecter() => essayer(() async {
       await base.auth.signOut();
       posts.value = [];
     });
+
+class PageSuppression extends StatefulWidget {
+  const PageSuppression({super.key});
+  @override
+  State<PageSuppression> createState() => _Sup();
+}
+
+class _Sup extends State<PageSuppression> {
+  final passe = TextEditingController();
+  bool compris = false, attente = false;
+  String erreur = '';
+
+  @override
+  void dispose() {
+    passe.dispose();
+    super.dispose();
+  }
+
+  Future<void> supprimer() async {
+    final nav = Navigator.of(context);
+    final email = base.auth.currentUser?.email;
+    if (email == null) return;
+    setState(() {
+      attente = true;
+      erreur = '';
+    });
+    try {
+      // le mot de passe est redemandé avant tout effacement
+      await base.auth.signInWithPassword(email: email, password: passe.text);
+      await base.rpc('supprimer_mon_compte');
+    } on AuthException catch (_) {
+      erreur = t('Mot de passe incorrect', 'Wrong password');
+    } catch (_) {
+      erreur = t('Suppression impossible. Vérifie internet et la base (funspace-maj2.sql).', 'Could not delete. Check your internet.');
+    }
+    if (erreur.isNotEmpty) {
+      if (mounted) setState(() => attente = false);
+      return;
+    }
+    try {
+      await base.storage.from('avatars').remove(['${email.split('@').first}.jpg']);
+    } catch (_) {}
+    effacerJournal();
+    posts.value = [];
+    nav.popUntil((r) => r.isFirst);
+    try {
+      await base.auth.signOut(scope: SignOutScope.local);
+    } catch (_) {}
+    message(t('Compte supprimé', 'Account deleted'));
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: Text(t('Supprimer mon compte', 'Delete my account'))),
+      body: ListView(padding: const EdgeInsets.all(20), children: [
+        const Icon(Icons.warning_amber_rounded, color: rose, size: 70),
+        const SizedBox(height: 12),
+        boite(
+            Text(t('Seront effacés définitivement : ton compte, ta photo, tes publications, tes commentaires, tes questions et leurs réponses, et ton journal sur ce téléphone.', 'This permanently erases your account, photo, posts, comments, questions and replies, and the diary on this phone.'), style: TextStyle(color: clair, height: 1.5)),
+            rose),
+        TextField(
+            controller: passe,
+            obscureText: true,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(labelText: t('Ton mot de passe', 'Your password'), filled: true, fillColor: surface, border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
+        CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: compris,
+            onChanged: (v) => setState(() => compris = v == true),
+            title: Text(t('Je comprends que c’est irréversible', 'I understand this cannot be undone'), style: TextStyle(color: clair))),
+        if (erreur.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(erreur, style: st(13, rose))),
+        FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red.shade700, foregroundColor: Colors.white),
+            onPressed: compris && passe.text.isNotEmpty && !attente ? supprimer : null,
+            child: attente ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 3)) : Text(t('Supprimer définitivement', 'Delete forever'))),
+      ]));
+}
 
 class PageCompte extends StatefulWidget {
   const PageCompte({super.key});

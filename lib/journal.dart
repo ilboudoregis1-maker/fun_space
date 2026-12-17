@@ -43,6 +43,15 @@ Future<void> _garder(List<Map<String, dynamic>> l) async {
   await memoire.setString(_cleJournal, jsonEncode(l));
 }
 
+/// Efface toutes les pages, photos et le code du compte connecté.
+void effacerJournal() {
+  for (final e in _lire()) {
+    memoire.remove(_clePhoto('${e['id']}'));
+  }
+  memoire.remove(_cleJournal);
+  memoire.remove(_cleCode);
+}
+
 class PageJournal extends StatefulWidget {
   const PageJournal({super.key});
   @override
@@ -94,11 +103,7 @@ class _Jo extends State<PageJournal> {
                 TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Annuler', 'Cancel'))),
                 FilledButton(
                     onPressed: () {
-                      for (final e in _lire()) {
-                        memoire.remove(_clePhoto('${e['id']}'));
-                      }
-                      memoire.remove(_cleJournal);
-                      memoire.remove(_cleCode);
+                      effacerJournal();
                       Navigator.pop(d);
                       setState(() => premier = tape = alerte = '');
                     },

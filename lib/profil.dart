@@ -66,6 +66,7 @@ class PageProfil extends StatelessWidget {
       ligne(Icons.lock_rounded, t('Confidentialité', 'Privacy'), () => ouvrir(context, () => t('Confidentialité', 'Privacy'), (_) => [Text(t('Ton pseudo, ta photo, tes publications et commentaires sont visibles par tous.', 'Your name, photo, posts and comments are visible to everyone.'), style: TextStyle(color: clair))])),
       ligne(Icons.info_rounded, t('À propos', 'About'), () => aller(context, const PageAPropos())),
       ligne(Icons.logout_rounded, t('Se déconnecter', 'Log out'), deconnecter, rose),
+      ligne(Icons.delete_forever_rounded, t('Supprimer mon compte', 'Delete my account'), () => aller(context, const PageSuppression()), rose),
     ]);
   }
 }
