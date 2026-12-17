@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'distant.dart';
 import 'gages.dart';
 import 'salle.dart';
 
@@ -33,7 +34,7 @@ class _W extends State<PagePrefere> {
 
   void choisirTheme(int n) {
     theme = n;
-    serie = [...preferences]..shuffle(Random());
+    serie = [...preferences, ...?distantes['prefere']]..shuffle(Random());
     k = 0;
     effacer();
   }

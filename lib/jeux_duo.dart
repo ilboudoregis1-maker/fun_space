@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
+import 'distant.dart';
 
 final _r = Random();
 const _types = ['Vérité', 'Action'];
@@ -10,7 +11,7 @@ const _sections = ['Amis', 'Amour', 'Famille', 'Soirée'];
 const _base = <String, List<String>>{};
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];
-List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle]];
+List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle]];
 
 class JeuVerite extends StatefulWidget {
   const JeuVerite({super.key});

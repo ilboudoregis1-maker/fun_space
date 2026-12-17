@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'commun.dart';
 import 'compte.dart';
+import 'distant.dart';
 
 /// Numéro de la version installée (donné à la compilation).
 const versionInstallee = int.fromEnvironment('BUILD');
@@ -10,6 +11,7 @@ const versionInstallee = int.fromEnvironment('BUILD');
 final etatApp = ValueNotifier<Map<String, dynamic>>({});
 
 Future<bool> chargerEtat() async {
+  await chargerContenus();
   try {
     final r = await base.rpc('app_etat');
     etatApp.value = Map<String, dynamic>.from(r as Map);
