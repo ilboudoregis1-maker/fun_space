@@ -17,11 +17,11 @@ class Barre extends StatelessWidget {
                 width: i == k ? 54 : 34,
                 height: 32,
                 decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: i == k ? [bleu, violet] : [Colors.white, Colors.white]),
+                    gradient: LinearGradient(colors: i == k ? [bleu, violet] : [surface, surface]),
                     borderRadius: BorderRadius.circular(16)),
-                child: Icon(ic, size: 22, color: i == k ? Colors.white : const Color(0xFF8A94B8))),
+                child: Icon(ic, size: 22, color: i == k ? Colors.white : doux)),
             const SizedBox(height: 3),
-            Text(nom, maxLines: 1, style: st(10, i == k ? bleu : const Color(0xFF8A94B8))),
+            Text(nom, maxLines: 1, style: st(10, i == k ? cyan : doux)),
           ])));
 
   @override
@@ -34,7 +34,7 @@ class Barre extends StatelessWidget {
                 Positioned(
                     left: 0, right: 0, bottom: 0, height: 72,
                     child: Container(
-                        decoration: blanc().copyWith(borderRadius: BorderRadius.circular(36)),
+                        decoration: verre().copyWith(borderRadius: BorderRadius.circular(36)),
                         child: Row(children: [
                           item(0, Icons.home_rounded, t('Accueil', 'Home')),
                           item(1, Icons.sports_esports_rounded, t('Jouer', 'Play')),
@@ -48,8 +48,8 @@ class Barre extends StatelessWidget {
                         width: 66, height: 66,
                         decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(colors: [Color(0xFF22D3EE), bleu, violet]),
-                            border: Border.all(color: Colors.white, width: 4),
+                            gradient: const LinearGradient(colors: [cyan, bleu, violet]),
+                            border: Border.all(color: fond, width: 4),
                             boxShadow: [BoxShadow(color: bleu.withOpacity(0.55), blurRadius: 22, offset: const Offset(0, 8))]),
                         child: const Icon(Icons.add_rounded, color: Colors.white, size: 36))),
               ]))));

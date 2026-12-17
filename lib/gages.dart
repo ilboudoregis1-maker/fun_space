@@ -92,4 +92,24 @@ final gages = <String, List<String>>{
 😂|Premier qui rit perd|First to laugh loses
 🎤|Battle de chant|Singing battle
 👥|Décris quelqu’un, on devine|Describe someone, we guess'''),
+  '🎉 Soirée|🎉 Party': g('''
+🕺|Lance la danse|Start the dancing
+📣|Porte un toast rigolo|Give a funny toast
+🎧|Choisis la prochaine chanson|Pick the next song
+🤡|Imite une star|Imitate a star
+📱|Montre ta dernière photo drôle|Show your last funny photo
+🙃|Parle à l’envers 30 s|Talk backwards for 30 s
+🧊|Ne bouge plus pendant 30 s|Freeze for 30 s
+🎙️|Fais le DJ 1 minute|Be the DJ for 1 minute
+🐔|Danse de la poule|Do the chicken dance
+🗺️|Raconte un voyage imaginaire|Tell an imaginary trip'''),
+  '🌍 Burkina|🌍 Burkina': g('''
+🗣️|Salue en mooré ou en dioula|Greet in Mooré or Dioula
+🍲|Cite 3 plats burkinabè|Name 3 Burkinabè dishes
+💃|Montre un pas de danse traditionnelle|Show a traditional dance step
+🗺️|Cite 5 villes du Burkina|Name 5 towns in Burkina
+📖|Raconte un conte|Tell a folk tale
+🎵|Chante un air du pays|Sing a local tune
+🧠|Dis un proverbe|Say a proverb
+🥤|Décris le bissap comme une pub|Advertise bissap'''),
 };

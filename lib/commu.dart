@@ -17,7 +17,7 @@ class _C extends State<PageCommu> {
         child: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Column(children: [
-              Text('$nom   ${(n * 100 / total).round()}%', style: st(14, nuit)),
+              Text('$nom   ${(n * 100 / total).round()}%', style: st(14, clair)),
               LinearProgressIndicator(value: n / total, minHeight: 12),
             ])));
   }
@@ -33,14 +33,15 @@ class _C extends State<PageCommu> {
         for (var k = 0; k < 3; k++) ChoiceChip(label: Text(noms[k]), selected: onglet == k, onSelected: (_) => setState(() => onglet = k))
       ]),
       const SizedBox(height: 12),
-      if (onglet != 1) boite(Column(children: [Text(t('Été ou hiver ? ❄️☀️', 'Summer or winter? ❄️☀️'), style: st(17, nuit)), choix(0, t('Été ☀️', 'Summer ☀️'), 7), choix(1, t('Hiver ❄️', 'Winter ❄️'), 5)])),
+      if (onglet != 1) boite(Column(children: [Text(t('Été ou hiver ? ❄️☀️', 'Summer or winter? ❄️☀️'), style: st(17, clair)), choix(0, t('Été ☀️', 'Summer ☀️'), 7), choix(1, t('Hiver ❄️', 'Winter ❄️'), 5)])),
       if (onglet != 2) for (final p in liste) carte(p),
+      if (onglet != 2 && liste.isEmpty) Center(child: Text(t('Rien pour le moment', 'Nothing yet'))),
     ]);
   }
 
   Widget carte(Post p) => boite(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('👤 ${p.auteur}', style: st(14, bleu)),
-        Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(p.texte, style: st(15, nuit))),
+        Text('👤 ${p.auteur}', style: st(14, cyan)),
+        Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(p.texte, style: st(15, clair))),
         for (final c in p.com) Text('↳ $c'),
         Row(children: [
           TextButton.icon(

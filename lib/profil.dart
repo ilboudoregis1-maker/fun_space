@@ -19,18 +19,19 @@ class PageProfil extends StatelessWidget {
     final miens = posts.value.where((p) => p.auteur == pseudo.value);
     Widget ligne(String nom, List<Widget> Function() corps) => Presse(
         onTap: () => ouvrir(context, () => nom, corps),
-        child: boite(Text('$nom   ›', style: st(15, nuit))));
+        child: boite(Text('$nom   ›', style: st(15, clair))));
     return ListView(padding: const EdgeInsets.all(16), children: [
       entete(),
       const Center(child: CircleAvatar(radius: 52, backgroundColor: bleu, child: Text('😎', style: TextStyle(fontSize: 54)))),
-      Center(child: Text(pseudo.value, style: st(22, nuit))),
-      Center(child: Text('${miens.length} ${t('publications', 'posts')} • ${miens.fold(0, (n, p) => n + p.likes)} ❤️', style: st(14, bleu))),
+      Center(child: Text(pseudo.value, style: st(22, clair))),
+      Center(child: Text('${miens.length} ${t('publications', 'posts')} • ${miens.fold(0, (n, p) => n + p.likes)} ❤️', style: st(14, cyan))),
+      Center(child: Text('${t('Niveau', 'Level')} $niveau • ${points.value} pts', style: st(14, ambre))),
       const SizedBox(height: 12),
-      FilledButton(onPressed: () => saisir(context, t('Ton pseudo', 'Your name'), (s) => pseudo.value = s), child: Text(t('Modifier mon profil', 'Edit profile'))),
+      FilledButton(onPressed: () => saisir(context, t('Ton pseudo', 'Your name'), changerPseudo), child: Text(t('Modifier mon profil', 'Edit profile'))),
       const SizedBox(height: 12),
       ligne(t('📋 Mes activités', '📋 My activity'), () => fil(posts.value.where((p) => p.auteur == pseudo.value))),
       ligne(t('⭐ Mes j’aime', '⭐ My likes'), () => fil(posts.value.where((p) => p.aime))),
-      Presse(onTap: () => langue.value = langue.value == 'fr' ? 'en' : 'fr', child: boite(Text(t('🌍 Langue : français', '🌍 Language: English'), style: st(15, nuit)))),
+      Presse(onTap: changerLangue, child: boite(Text(t('🌍 Langue : français', '🌍 Language: English'), style: st(15, clair)))),
       ligne(t('🔒 Confidentialité', '🔒 Privacy'), () => [Text(t('Ton pseudo, tes publications et commentaires sont visibles par tous.', 'Your name, posts and comments are visible to everyone.'))]),
       ligne(t('ℹ️ À propos', 'ℹ️ About'), () => [Text(t('FUN-SPACE : joue, échange, partage. Tout gage peut être passé.', 'FUN-SPACE: play, chat, share. Any dare can be skipped.'))]),
     ]);
