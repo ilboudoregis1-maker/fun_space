@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -24,11 +26,11 @@ Future<void> essayer(Future<void> Function() action) async {
   try {
     await action();
   } catch (e) {
-    messager.currentState?.showSnackBar(SnackBar(content: Text('Erreur : $e')));
+    signaler(e);
   }
 }
 
-Future<void> recharger() => essayer(() async {
+Future<void> _rechargerBrut() => essayer(() async {
       final r = await base.from('posts').select('*, commentaires(texte)').order('created_at', ascending: false).limit(50);
       final aimes = posts.value.where((p) => p.aime).map((p) => p.id).toSet();
       posts.value = [
@@ -55,3 +57,49 @@ Future<void> aimer(Post p) => essayer(() async {
       await base.rpc('aimer', params: {'pid': p.id});
       await recharger();
     });
+
+final horsLigne = ValueNotifier<bool>(false);
+
+void signaler(Object e) {
+  final s = '$e';
+  final reseau = s.contains('SocketException') || s.contains('Failed host') || s.contains('ClientException') || s.contains('TimeoutException') || s.contains('HandshakeException');
+  if (reseau) {
+    if (!horsLigne.value) {
+      horsLigne.value = true;
+      messager.currentState?.showSnackBar(const SnackBar(content: Text('📡 Pas de connexion : mode hors ligne')));
+    }
+    return;
+  }
+  messager.currentState?.showSnackBar(SnackBar(content: Text('Erreur : $e')));
+}
+
+Future<void> sauverCache() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    await p.setString('cache_posts', jsonEncode([for (final x in posts.value) {'id': x.id, 'auteur': x.auteur, 'texte': x.texte, 'likes': x.likes, 'com': x.com, 'date': x.date?.toIso8601String()}]));
+  } catch (_) {}
+}
+
+Future<void> lireCache() async {
+  try {
+    final p = await SharedPreferences.getInstance();
+    final brut = p.getString('cache_posts');
+    if (brut == null) return;
+    final l = jsonDecode(brut) as List;
+    posts.value = [
+      for (final m in l)
+        Post(m['id'] as int, '${m['auteur']}', '${m['texte']}', (m['likes'] as num).toInt(), [for (final c in m['com'] as List) '$c'])
+          ..date = DateTime.tryParse('${m['date']}')
+    ];
+  } catch (_) {}
+}
+
+Future<void> recharger() async {
+  if (posts.value.isEmpty) await lireCache();
+  final avant = posts.value;
+  await _rechargerBrut();
+  if (!identical(avant, posts.value)) {
+    horsLigne.value = false;
+    await sauverCache();
+  }
+}

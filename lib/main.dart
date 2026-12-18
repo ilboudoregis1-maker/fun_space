@@ -1,3 +1,4 @@
+import 'effets.dart';
 import 'alertes.dart';
 import 'push.dart';
 import 'package:flutter/material.dart';
@@ -45,7 +46,7 @@ void main() async {
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
   runApp(ValueListenableBuilder<bool>(
       valueListenable: sombre,
-      builder: (_, noir, __) => MaterialApp(navigatorKey: cleNav, 
+      builder: (_, noir, __) => MaterialApp(builder: (ctx, enfant) => Etincelles(child: enfant ?? const SizedBox()), navigatorKey: cleNav, 
           scaffoldMessengerKey: messager,
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),

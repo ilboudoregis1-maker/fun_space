@@ -8,6 +8,7 @@ import 'journal.dart';
 import 'prefere.dart';
 import 'questions.dart';
 import 'etat.dart';
+import 'effets.dart';
 import 'salle.dart';
 import 'commu.dart';
 
@@ -16,8 +17,9 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
-        salut(),
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+        banniere(),
+        Apparait(salut()),
         const SizedBox(height: 14),
         Apparait(delai: 80, jouer(context)),
         section(t('Jeux', 'Games')),
@@ -35,7 +37,23 @@ class PageAccueil extends StatelessWidget {
         if (posts.value.isEmpty)
           boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
         for (final p in posts.value.take(2)) cartePost(context, p),
-      ]);
+      ])]);
+
+  Widget banniere() => ValueListenableBuilder<bool>(
+      valueListenable: horsLigne,
+      builder: (_, h, __) => AnimatedSize(
+          duration: const Duration(milliseconds: 300),
+          child: !h
+              ? const SizedBox(width: double.infinity)
+              : Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(color: const Color(0xFFFFB020).withOpacity(0.18), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFFB020).withOpacity(0.5))),
+                  child: Row(children: [
+                    const Text('📡 '),
+                    Expanded(child: Text(t('Hors ligne : tu vois tes dernières publications. Les jeux en local marchent toujours.', 'Offline: showing your latest posts. Local games still work.'), style: TextStyle(color: clair, fontSize: 13))),
+                    GestureDetector(onTap: recharger, child: Icon(Icons.refresh_rounded, color: accent)),
+                  ]))));
 
   Widget salut() {
     final h = DateTime.now().hour;
@@ -43,14 +61,51 @@ class PageAccueil extends StatelessWidget {
     final mom = h < 12 ? 'matin' : h < 18 ? 'apres-midi' : 'soir';
     final dist = [...?distantes['accueil ' + mom], ...?distantes['accueil tous']];
     final m = dist.isEmpty ? m0 : dist[mth.Random().nextInt(dist.length)];
+    final pts = (points.value as num).toInt();
+    final niveau = pts ~/ 100 + 1;
+    final reste = (pts % 100) / 100;
+    final nom = pseudo.value;
     return Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(22),
-        decoration: verre(bleu),
+        padding: const EdgeInsets.all(20),
+        decoration: neon(bleu),
         child: Column(children: [
-          Text(t('Bienvenue', 'Welcome'), style: st(28, clair)),
-          const SizedBox(height: 6),
-          Text('$m ✨', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 15)),
+          Row(children: [
+            Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3), gradient: const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)])),
+                child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(28))),
+            const SizedBox(width: 14),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('Bienvenue', 'Welcome'), style: const TextStyle(color: Colors.white70, fontSize: 14)),
+              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(24)),
+            ])),
+            const Flotte(Icon(Icons.rocket_launch_rounded, color: cyan, size: 38)),
+          ]),
+          const SizedBox(height: 14),
+          Row(children: [
+            Text('${t('Niveau', 'Level')} $niveau', style: st(15)),
+            const Spacer(),
+            Text('$pts pts', style: st(15, cyan)),
+            ValueListenableBuilder<bool>(
+                valueListenable: sonActif,
+                builder: (_, on, __) => GestureDetector(
+                    onTap: basculerSon,
+                    child: Padding(padding: const EdgeInsets.only(left: 10), child: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Colors.white70, size: 20)))),
+          ]),
+          const SizedBox(height: 8),
+          TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: reste),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(value: v, minHeight: 10, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(cyan)))),
+          const SizedBox(height: 12),
+          Text('$m ✨', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
         ]));
   }
 
