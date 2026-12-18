@@ -1,3 +1,4 @@
+import 'abonnements.dart';
 import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,7 @@ Future<void> _tour() async {
     final sb = Supabase.instance.client;
     final uid = sb.auth.currentUser?.id;
     final p = await SharedPreferences.getInstance();
+    await abonner(sb, uid, p);
     await _verifier(p, 'msg', () async {
       if (uid == null) return null;
       final r = await sb.from('fs_messages').select('id,sender_name,content').eq('receiver_id', uid).order('created_at', ascending: false).limit(30);
