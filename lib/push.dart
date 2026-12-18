@@ -1,3 +1,4 @@
+import 'dart:ui' show Color;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -13,8 +14,8 @@ Future<void> demarrerPush() async {
     FirebaseMessaging.onMessage.listen((msg) {
       final n = msg.notification;
       if (n == null) return;
-      pl.show(msg.hashCode, n.title, n.body,
-          const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', importance: Importance.high, priority: Priority.high)));
+      pl.show(msg.hashCode, '✨ 𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮', (n.body ?? '').isEmpty ? n.title : n.body,
+          const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', importance: Importance.high, priority: Priority.high, color: Color(0xFF7B2FFF))));
     });
   } catch (_) {}
 }
