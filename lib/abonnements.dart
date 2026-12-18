@@ -8,7 +8,7 @@ Future<void> abonner(SupabaseClient sb, String? uid, SharedPreferences p) async 
     final deja = p.getStringList('fcm_topics') ?? <String>[];
     final voulus = <String>[];
     if (uid != null) voulus.add('u_$uid');
-    final r = await sb.from('ano_questions').select('code');
+    final r = await sb.from('ano_questions').select('code').eq('owner', uid ?? '');
     for (final q in r) {
       if (q['code'] != null) voulus.add('q_${q['code']}');
     }
