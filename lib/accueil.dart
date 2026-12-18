@@ -1,3 +1,4 @@
+import 'communaute.dart' show PageMembres;
 import 'dart:math' as mth;
 import 'distant.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,7 @@ class PageAccueil extends StatelessWidget {
         ]),
         const SizedBox(height: 12),
         section(t('Pour toi', 'For you')),
+        rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
         rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),
         rang(violet, Icons.menu_book_rounded, t('Mon journal intime', 'My private diary'), t('Comment s’est passée ta journée ?', 'How was your day?'), () => aller(context, const PageJournal())),
         section(t('La communauté', 'Community'), t('Tout voir', 'See all'), () => versOnglet(3)),

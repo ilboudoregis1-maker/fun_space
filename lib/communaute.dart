@@ -189,7 +189,7 @@ class _PCState extends State<PageCommunaute>
             Tab(text: t('Public', 'Public')),
             Tab(text: t('Communautés', 'Communities')),
             Tab(text: t('Messages', 'Messages')),
-            Tab(text: t('Membres', 'Members')),
+            Tab(text: t('👥 Membres', '👥 Members')),
           ],
         ),
       ),
@@ -780,6 +780,12 @@ class _PageCom extends StatelessWidget {
 
 // ───────────────────────── MESSAGES PRIVÉS ─────────────────────────
 
+class PageMembres extends StatelessWidget {
+  const PageMembres({super.key});
+  @override
+  Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: const Text('Membres')), body: const _Membres());
+}
+
 class _Membres extends StatefulWidget {
   const _Membres();
   @override
@@ -789,7 +795,7 @@ class _Membres extends StatefulWidget {
 class _MbState extends State<_Membres> {
   final _k = TextEditingController();
   List<Map<String, dynamic>> _tous = [];
-  bool _charge = true, _erreur = false;
+  bool _charge = true, _erreur = false, _cache = false;
 
   @override
   void initState() {
@@ -799,10 +805,13 @@ class _MbState extends State<_Membres> {
 
   Future<void> _lire() async {
     try {
-      final r = await _sb.from('fs_profiles').select('id,pseudo').order('pseudo');
+      final r = await _sb.from('fs_profiles').select('id,pseudo,cache').order('pseudo');
+      final moi = _sb.auth.currentUser?.id;
+      final l = [for (final x in r) Map<String, dynamic>.from(x as Map)];
       if (!mounted) return;
       setState(() {
-        _tous = [for (final x in r) Map<String, dynamic>.from(x as Map)];
+        _tous = l;
+        _cache = l.any((x) => '${x['id']}' == moi && x['cache'] == true);
         _charge = false;
         _erreur = false;
       });
@@ -814,6 +823,15 @@ class _MbState extends State<_Membres> {
         });
       }
     }
+  }
+
+  Future<void> _bascule(bool visible) async {
+    final moi = _sb.auth.currentUser?.id;
+    if (moi == null) return;
+    try {
+      await _sb.from('fs_profiles').update({'cache': !visible}).eq('id', moi);
+    } catch (_) {}
+    _lire();
   }
 
   Widget _photo(String nom) {
@@ -829,57 +847,67 @@ class _MbState extends State<_Membres> {
 
   @override
   Widget build(BuildContext context) {
+    final doux = Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
     final q = _k.text.trim().toLowerCase();
     final moi = _sb.auth.currentUser?.id;
     final l = _tous.where((x) => '${x['id']}' != moi && '${x['pseudo']}'.toLowerCase().contains(q)).toList();
-    final doux = Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
-    return Column(children: [
-      Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-          child: TextField(
-              controller: _k,
-              onChanged: (_) => setState(() {}),
-              decoration: InputDecoration(
-                  hintText: 'Rechercher un membre…',
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: q.isEmpty
-                      ? null
-                      : IconButton(
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: () {
-                            _k.clear();
-                            setState(() {});
-                          })))),
-      Padding(padding: const EdgeInsets.fromLTRB(22, 4, 16, 4), child: Align(alignment: Alignment.centerLeft, child: Text(_charge ? '' : '${l.length} membre(s) sur Fun Space', style: TextStyle(color: doux)))),
-      Expanded(
-          child: _charge
-              ? const Center(child: CircularProgressIndicator())
-              : _erreur
-                  ? Center(
-                      child: TextButton.icon(
-                          onPressed: () {
-                            setState(() => _charge = true);
-                            _lire();
-                          },
-                          icon: const Icon(Icons.refresh_rounded),
-                          label: const Text('Impossible de charger les membres. Réessayer')))
-                  : RefreshIndicator(
-                      onRefresh: _lire,
-                      child: l.isEmpty
-                          ? ListView(children: [Padding(padding: const EdgeInsets.all(40), child: Center(child: Text('Aucun membre trouvé', style: TextStyle(color: doux))))])
-                          : ListView.builder(
-                              itemCount: l.length,
-                              itemBuilder: (_, i) {
-                                final m = l[i];
-                                final nom = '${m['pseudo']}';
-                                return ListTile(
-                                    leading: _photo(nom),
-                                    title: Text(nom, style: const TextStyle(fontWeight: FontWeight.bold)),
-                                    subtitle: const Text('Toucher pour envoyer un message'),
-                                    trailing: const Icon(Icons.chat_bubble_outline_rounded),
-                                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', nom))));
-                              }))),
-    ]);
+    if (_charge) return const Center(child: CircularProgressIndicator());
+    if (_erreur) {
+      return Center(
+          child: TextButton.icon(
+              onPressed: () {
+                setState(() => _charge = true);
+                _lire();
+              },
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Impossible de charger les membres. Réessayer')));
+    }
+    return RefreshIndicator(
+        onRefresh: _lire,
+        child: ListView(padding: const EdgeInsets.all(16), children: [
+          Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)])),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('🌍 Les membres', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 6),
+                Text('${_tous.length} personne(s) sur Fun Space', style: const TextStyle(color: Colors.white70, fontSize: 16)),
+              ])),
+          const SizedBox(height: 12),
+          SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Apparaître dans la recherche', style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: const Text('Si tu te masques, tu ne vois plus les autres non plus.'),
+              value: !_cache,
+              onChanged: _bascule),
+          if (_cache)
+            Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tu es invisible 🕶️\nRéactive l\'option ci-dessus pour voir les membres.', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 16))))
+          else ...[
+            TextField(
+                controller: _k,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                    hintText: 'Rechercher un membre…',
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    suffixIcon: q.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () {
+                              _k.clear();
+                              setState(() {});
+                            }))),
+            const SizedBox(height: 8),
+            if (l.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Center(child: Text('Aucun membre trouvé', style: TextStyle(color: doux)))),
+            for (final m in l)
+              ListTile(
+                  leading: _photo('${m['pseudo']}'),
+                  title: Text('${m['pseudo']}', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  subtitle: const Text('Toucher pour envoyer un message'),
+                  trailing: const Icon(Icons.chat_bubble_outline_rounded),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', '${m['pseudo']}')))),
+          ],
+        ]));
   }
 }
 
