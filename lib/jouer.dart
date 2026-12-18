@@ -1,3 +1,6 @@
+import 'dart:async' as da;
+import 'dart:math' as mt;
+import 'package:flutter/services.dart' as sv;
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -159,102 +162,209 @@ class JeuMemoire extends StatefulWidget {
 }
 
 class _Me extends State<JeuMemoire> {
-  static const formes = [Icons.rocket_launch_rounded, Icons.casino_rounded, Icons.bubble_chart_rounded, Icons.pets_rounded, Icons.local_florist_rounded, Icons.sports_soccer_rounded, Icons.music_note_rounded, Icons.star_rounded];
-  static const teintes = [Color(0xFF3B82F6), Color(0xFFFF8A1F), Color(0xFF9D5CFF), Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF0E9FB5), Color(0xFFFFB020), Color(0xFFE11D48)];
-  late List<int> cartes;
-  final trouvees = <int>{};
-  final vues = <int>[];
-  int coups = 0, partie = 0;
+  static const _symb = ['🥭', '🍍', '🌽', '🍌', '🥜', '🍉', '🍠', '🥥', '🍋', '🐓', '🐐', '🦁', '🐘', '🦒', '🥁', '🌴'];
+  int niveau = 1, coups = 0, trouvees = 0;
+  List<String> cartes = [];
+  List<bool> visibles = [], faites = [];
+  int? premiere;
+  bool bloque = true;
+  bool montre = true;
+  da.Timer? _timer;
+
+  int get paires => mt.min(10, 2 + (niveau - 1) ~/ 4);
+  int get duree => mt.max(1500 + paires * 250, 1500 + paires * 500 - niveau * 8);
+  int get sauve => int.tryParse((memoire.getStringList('mem_max') ?? ['1']).first) ?? 1;
 
   @override
   void initState() {
     super.initState();
-    melanger();
-  }
-
-  void melanger() {
-    cartes = [for (var r = 0; r < 2; r++) for (var k = 0; k < formes.length; k++) k]..shuffle();
-    trouvees.clear();
-    vues.clear();
-    coups = 0;
-    partie++;
-  }
-
-  void toucher(int k) {
-    if (vues.length == 2 || vues.contains(k) || trouvees.contains(k)) return;
-    HapticFeedback.selectionClick();
-    setState(() => vues.add(k));
-    if (vues.length < 2) return;
-    coups++;
-    final manche = partie;
-    Timer(const Duration(milliseconds: 700), () {
-      if (!mounted || manche != partie) return;
-      setState(() {
-        if (cartes[vues[0]] == cartes[vues[1]]) {
-          trouvees.addAll(vues);
-          if (trouvees.length == cartes.length) {
-            gagner(15);
-            final record = memoire.getInt('memory') ?? 999;
-            if (coups < record) memoire.setInt('memory', coups);
-          }
-        }
-        vues.clear();
-      });
-    });
-  }
-
-  Widget carteDos() => Container(
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, violet, 0.22)!]),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: violet.withOpacity(0.35)),
-          boxShadow: [BoxShadow(color: violet.withOpacity(0.18), blurRadius: 12, offset: const Offset(0, 5))],
-        ),
-        child: Icon(Icons.auto_awesome_rounded, color: violet, size: 26),
-      );
-
-  Widget carteFace(int k) {
-    final f = cartes[k];
-    final trouvee = trouvees.contains(k);
-    final c = trouvee ? vert : teintes[f];
-    return Container(
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: c, width: 2),
-        boxShadow: [BoxShadow(color: c.withOpacity(0.25), blurRadius: 14, offset: const Offset(0, 6))],
-      ),
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(color: c.withOpacity(0.15), shape: BoxShape.circle),
-        child: Icon(formes[f], color: c, size: 26),
-      ),
-    );
+    niveau = sauve.clamp(1, 100);
+    demarrer();
   }
 
   @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-        Text('${t('Coups', 'Moves')} : $coups   •   ${t('Record', 'Best')} : ${memoire.getInt('memory') ?? '—'}', textAlign: TextAlign.center, style: st(17, clair)),
-        if (trouvees.length == cartes.length)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Bravo !', 'Well done!'), textAlign: TextAlign.center, style: st(20, accent))),
-        const SizedBox(height: 12),
-        GridView.count(crossAxisCount: 4, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 10, crossAxisSpacing: 10, children: [
-          for (var k = 0; k < cartes.length; k++)
-            Presse(
-                onTap: () => toucher(k),
-                child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                    child: KeyedSubtree(
-                        key: ValueKey(vues.contains(k) || trouvees.contains(k)),
-                        child: vues.contains(k) || trouvees.contains(k) ? carteFace(k) : carteDos()))),
-        ]),
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: () => setState(melanger), icon: const Icon(Icons.shuffle_rounded), label: Text(t('Recommencer', 'Restart'))),
-      ]);
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void demarrer() {
+    _timer?.cancel();
+    final p = paires;
+    final s = [..._symb]..shuffle(mt.Random());
+    cartes = [...s.take(p), ...s.take(p)]..shuffle(mt.Random());
+    faites = List.filled(cartes.length, false);
+    visibles = List.filled(cartes.length, true);
+    premiere = null;
+    coups = 0;
+    trouvees = 0;
+    montre = true;
+    bloque = true;
+    setState(() {});
+    _timer = da.Timer(Duration(milliseconds: duree), cacher);
+  }
+
+  void cacher() {
+    _timer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      visibles = List.filled(cartes.length, false);
+      montre = false;
+      bloque = false;
+    });
+  }
+
+  void toucher(int i) {
+    if (bloque || visibles[i] || faites[i]) return;
+    sv.HapticFeedback.selectionClick();
+    setState(() => visibles[i] = true);
+    if (premiere == null) {
+      premiere = i;
+      return;
+    }
+    final a = premiere!;
+    premiere = null;
+    coups++;
+    if (cartes[a] == cartes[i]) {
+      sv.HapticFeedback.mediumImpact();
+      sv.SystemSound.play(sv.SystemSoundType.click);
+      setState(() {
+        faites[a] = true;
+        faites[i] = true;
+        trouvees++;
+      });
+      if (trouvees == paires) gagne();
+    } else {
+      bloque = true;
+      da.Timer(const Duration(milliseconds: 700), () {
+        if (!mounted) return;
+        setState(() {
+          visibles[a] = false;
+          visibles[i] = false;
+          bloque = false;
+        });
+      });
+    }
+  }
+
+  void gagne() {
+    final et = coups <= paires + paires ~/ 2 ? 3 : (coups <= paires * 2 ? 2 : 1);
+    if (niveau >= sauve && niveau < 100) memoire.setStringList('mem_max', ['${niveau + 1}']);
+    showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (d) => AlertDialog(
+              title: Text(niveau == 100 ? '🏆 100 niveaux terminés !' : 'Bravo ! ${'⭐' * et}'),
+              content: Text('Niveau $niveau terminé en $coups coups.'),
+              actions: [
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(d);
+                      demarrer();
+                    },
+                    child: const Text('Rejouer')),
+                if (niveau < 100)
+                  FilledButton(
+                      onPressed: () {
+                        Navigator.pop(d);
+                        niveau++;
+                        demarrer();
+                      },
+                      child: const Text('Niveau suivant')),
+              ],
+            ));
+  }
+
+  void choisirNiveau() => showModalBottomSheet(
+      context: context,
+      builder: (c) => GridView.count(
+          padding: const EdgeInsets.all(16),
+          crossAxisCount: 5,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            for (var n = 1; n <= 100; n++)
+              FilledButton(
+                  style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: n > sauve
+                      ? null
+                      : () {
+                          Navigator.pop(c);
+                          niveau = n;
+                          demarrer();
+                        },
+                  child: Text('$n')),
+          ]));
+
+  Widget carte(int i, double w, double h) {
+    final vue = visibles[i] || faites[i];
+    final fait = faites[i];
+    final taille = (w < h ? w : h) * 0.55;
+    return GestureDetector(
+        onTap: () => toucher(i),
+        child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: vue ? (fait ? [const Color(0xFF14B86A), const Color(0xFF0B7A45)] : [const Color(0xFF2A2F55), const Color(0xFF1A1E3D)]) : [const Color(0xFF7B2FFF), const Color(0xFFE11D72)]),
+                border: Border.all(color: Colors.white24, width: 2),
+                boxShadow: [BoxShadow(color: (vue ? Colors.white : const Color(0xFF7B2FFF)).withOpacity(0.2), blurRadius: 12)]),
+            child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                child: Text(vue ? cartes[i] : '?', key: ValueKey('$i$vue'), style: TextStyle(fontSize: taille, color: Colors.white, fontWeight: FontWeight.bold)))));
+  }
+
+  Widget corps(BuildContext context) {
+    final n = cartes.length;
+    final col = n <= 4 ? 2 : (n <= 12 ? 3 : 4);
+    final c0 = Theme.of(context).colorScheme.onSurface;
+    return Column(children: [
+      Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+          child: Row(children: [
+            Expanded(child: Text('Niveau $niveau / 100', style: TextStyle(color: c0, fontSize: 20, fontWeight: FontWeight.bold))),
+            Text('Coups : $coups', style: TextStyle(color: c0)),
+            IconButton(icon: Icon(Icons.grid_view_rounded, color: c0), onPressed: choisirNiveau),
+            IconButton(icon: Icon(Icons.refresh_rounded, color: c0), onPressed: demarrer),
+          ])),
+      if (montre)
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(children: [
+              Text('Mémorise toutes les cartes !', style: TextStyle(color: c0, fontSize: 16)),
+              const SizedBox(height: 6),
+              TweenAnimationBuilder<double>(
+                  key: ValueKey('$niveau$coups${cartes.hashCode}'),
+                  tween: Tween(begin: 1, end: 0),
+                  duration: Duration(milliseconds: duree),
+                  builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 8, borderRadius: BorderRadius.circular(8))),
+              TextButton(onPressed: cacher, child: const Text('Je suis prêt')),
+            ]))
+      else
+        Padding(padding: const EdgeInsets.only(top: 6), child: Text('Retrouve les paires', style: TextStyle(color: c0, fontSize: 16))),
+      Expanded(
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: LayoutBuilder(builder: (c, b) {
+                const gap = 10.0;
+                final rows = (n / col).ceil();
+                final w = (b.maxWidth - gap * (col - 1)) / col;
+                final h = ((b.maxHeight - gap * (rows - 1)) / rows).clamp(70.0, 400.0);
+                return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: col, mainAxisSpacing: gap, crossAxisSpacing: gap, childAspectRatio: w / h),
+                    itemCount: n,
+                    itemBuilder: (_, i) => carte(i, w, h));
+              }))),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (c, b) => SizedBox(height: b.maxHeight.isFinite ? b.maxHeight : MediaQuery.of(context).size.height - 160, child: corps(context)));
 }
 
 class JeuMains extends StatefulWidget {

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'commun.dart';
+import 'afrique.dart';
 import 'suggestions.dart';
 import 'distant.dart';
 
@@ -25,7 +26,7 @@ final _base = <String, List<String>>{
 };
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];
-List<String> _toutes(String cle) => [..._perso(cle), ...?_base[cle], ...?distantes[cle]];
+List<String> _toutes(String cle) => [..._perso(cle), ...?baseAfrique[cle], ...?distantes[cle]];
 
 class JeuVerite extends StatefulWidget {
   const JeuVerite({super.key});

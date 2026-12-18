@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'afrique.dart';
 import 'suggestions.dart';
 import 'distant.dart';
 import 'gages.dart';
@@ -45,7 +46,7 @@ class _W extends State<PagePrefere> {
     theme = n;
     final s = themesPrefere[n].$4;
     clePref = s.isEmpty ? 'pref_perso' : 'pref_$s';
-    serie = [...preferences, if (s.isEmpty) ...?distantes['prefere'], ...prefereSuggere(s)]..shuffle(Random());
+    serie = [...preferences, ...?distantes['prefere'], ...prefereAfrique]..shuffle(Random());
     k = 0;
     effacer();
   }
@@ -58,7 +59,7 @@ class _W extends State<PagePrefere> {
 
   Future<void> voter(int n) async {
     if (pris != null) return;
-    final cle = serie[k].split('~')[0];
+    final cle = serie[k];
     final question = serie[k];
     setState(() => pris = n);
     HapticFeedback.heavyImpact();
