@@ -27,7 +27,8 @@ Future<void> _montrer(int id, String titre, String corps) async {
 
 Future<void> verifierNotifs(SupabaseClient c) async {
   final sp = await SharedPreferences.getInstance();
-  if (sp.getBool('n_actif') != true) return;
+  const fcmActif = true;
+  if (fcmActif) return;
   final moi = (sp.getString('n_moi') ?? '').toLowerCase();
   try {
     final rp = await c.from('posts').select('id,auteur,texte').order('id', ascending: false).limit(5);

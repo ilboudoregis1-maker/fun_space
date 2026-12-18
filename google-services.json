@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "166873575096",
+    "project_id": "fun-space-7a957",
+    "storage_bucket": "fun-space-7a957.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:166873575096:android:70dd144eb6bef0dc9fce4d",
+        "android_client_info": {
+          "package_name": "com.example.fun_space"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCKMD2Go00rQobNBgOk4ekjceZS_Z_eYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
