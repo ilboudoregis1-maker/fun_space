@@ -6,7 +6,18 @@ import 'commun.dart';
 import 'journal.dart';
 
 // Supabase exige un e-mail : on en fabrique un à partir du pseudo (jamais affiché).
-String _adresse(String p) => '${p.toLowerCase()}@funspace.app';
+String identifiant(String s) {
+  const de = 'àáâãäåçèéêëìíîïñòóôõöùúûüýÿœæ';
+  const vers = 'aaaaaa' 'c' 'eeee' 'iiii' 'n' 'ooooo' 'uuuu' 'yy' 'oa';
+  var r = '';
+  for (final c in s.toLowerCase().split('')) {
+    final i = de.indexOf(c);
+    r += i >= 0 ? vers[i] : c;
+  }
+  r = r.replaceAll(RegExp(r'[^a-z0-9_]+'), '.');
+  return r.replaceAll(RegExp(r'^\.+|\.+$'), '');
+}
+String _adresse(String p) => '${identifiant(p)}@funspace.app';
 
 final photo = ValueNotifier<int>(0);
 
@@ -25,7 +36,7 @@ Widget avatar(String nom, double rayon) {
       alignment: Alignment.center,
       child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(rayon * 0.9)));
   final v = nom == pseudo.value ? '?v=${photo.value}' : '';
-  final url = base.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(nom.toLowerCase())}.jpg');
+  final url = base.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(identifiant(nom))}.jpg');
   return ClipOval(
       child: Image.network('$url$v', width: rayon * 2, height: rayon * 2, fit: BoxFit.cover, errorBuilder: (_, __, ___) => lettre));
 }
@@ -33,7 +44,7 @@ Widget avatar(String nom, double rayon) {
 Future<void> choisirPhoto() => essayer(() async {
       final f = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 512, maxHeight: 512, imageQuality: 80);
       if (f == null) return;
-      await base.storage.from('avatars').uploadBinary('${pseudo.value.toLowerCase()}.jpg', await f.readAsBytes(),
+      await base.storage.from('avatars').uploadBinary('${identifiant(pseudo.value)}.jpg', await f.readAsBytes(),
           fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'));
       final v = DateTime.now().millisecondsSinceEpoch;
       await base.auth.updateUser(UserAttributes(data: {'photo': v}));
@@ -144,10 +155,10 @@ class _K extends State<PageCompte> {
   }
 
   Future<void> valider() async {
-    final p = nom.text.trim(), m = passe.text;
+    final p = nom.text.trim().replaceAll(RegExp(r'\s+'), ' '), m = passe.text;
     String? e;
-    if (!RegExp(r'^[A-Za-z0-9_]{3,20}$').hasMatch(p)) {
-      e = t('Pseudo : 3 à 20 lettres sans accent, chiffres ou _', 'Name: 3 to 20 letters, digits or _');
+    if (p.length < 3 || p.length > 30 || identifiant(p).length < 3) {
+      e = t('Écris ton prénom et ton nom (3 à 30 caractères)', 'Write your first and last name (3 to 30 characters)');
     } else if (m.length < 6) {
       e = t('Mot de passe : 6 caractères minimum', 'Password: at least 6 characters');
     } else if (creation && m != encore.text) {
@@ -173,9 +184,9 @@ class _K extends State<PageCompte> {
       TextInput.finishAutofillContext();
     } on AuthException catch (x) {
       erreur = x.message.contains('already')
-          ? t('Ce pseudo est déjà pris', 'This name is taken')
+          ? t('Ce nom est déjà pris : ajoute une initiale ou un chiffre', 'This name is taken: add an initial or a digit')
           : x.message.contains('Invalid login')
-              ? t('Pseudo ou mot de passe incorrect', 'Wrong name or password')
+              ? t('Nom ou mot de passe incorrect', 'Wrong name or password')
               : x.message;
     } catch (x) {
       erreur = t('Connexion impossible. Vérifie internet.', 'Cannot connect. Check your internet.');
@@ -234,7 +245,7 @@ class _K extends State<PageCompte> {
                             message(t('Copié : colle-le dans un endroit sûr', 'Copied: paste it somewhere safe'));
                           },
                           icon: const Icon(Icons.copy),
-                          label: Text(t('Copier pseudo et mot de passe', 'Copy name and password'))),
+                          label: Text(t('Copier nom et mot de passe', 'Copy name and password'))),
                     ]),
                     dore),
               if (erreur.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(erreur, textAlign: TextAlign.center, style: st(13, rose))),

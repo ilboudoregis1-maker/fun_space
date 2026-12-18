@@ -1,3 +1,4 @@
+import 'compte.dart' show identifiant;
 import 'masques.dart';
 import 'commun.dart';
 import 'dart:math';
@@ -835,7 +836,7 @@ class _MbState extends State<_Membres> {
   }
 
   Widget _photo(String nom) {
-    final url = _sb.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(nom.toLowerCase())}.jpg');
+    final url = _sb.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(identifiant(nom))}.jpg');
     final lettre = Center(child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)));
     return Container(
         width: 52,
