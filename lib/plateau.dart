@@ -162,7 +162,9 @@ class _PlateauEtat extends State<PagePlateau> {
 
   bool get enLigne => widget.code != null;
   String get moi => pseudo.value;
-  List<String> get joueursSalon => enLigne ? presents.take(5).toList() : widget.locaux!;
+  late final List<String> _locaux = [...?widget.locaux];
+  final nomLocal = TextEditingController();
+  List<String> get joueursSalon => enLigne ? presents.take(5).toList() : _locaux;
   bool get chef => !enLigne || (presents.isNotEmpty && presents.first == moi);
   String get phase => etat['phase'] as String;
   String get mode => etat['mode'] as String;
@@ -187,6 +189,7 @@ class _PlateauEtat extends State<PagePlateau> {
   void dispose() {
     canal?.unsubscribe();
     recherche.dispose();
+    nomLocal.dispose();
     super.dispose();
   }
 
@@ -262,6 +265,21 @@ class _PlateauEtat extends State<PagePlateau> {
     } catch (_) {
       message(t('Envoi impossible', 'Could not send'));
     }
+  }
+
+  void ajouterLocal() {
+    final x = nomLocal.text.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (x.isEmpty) return;
+    if (_locaux.length >= 5) {
+      message(t('5 joueurs maximum', '5 players max'));
+      return;
+    }
+    if (_locaux.any((n) => n.toLowerCase() == x.toLowerCase())) {
+      message(t('Ce nom existe déjà', 'This name already exists'));
+      return;
+    }
+    setState(() => _locaux.add(x.length > 20 ? x.substring(0, 20) : x));
+    nomLocal.clear();
   }
 
   void lancerPartie() {
@@ -446,8 +464,21 @@ class _PlateauEtat extends State<PagePlateau> {
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 4, children: [
         for (var i = 0; i < js.length; i++)
-          Chip(avatar: CircleAvatar(backgroundColor: _couleurs[i % 5], child: Text(js[i].isEmpty ? '?' : js[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 12))), label: Text(js[i])),
+          InputChip(onDeleted: enLigne ? null : () => setState(() => _locaux.removeAt(i)), avatar: CircleAvatar(backgroundColor: _couleurs[i % 5], child: Text(js[i].isEmpty ? '?' : js[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 12))), label: Text(js[i])),
       ]),
+      if (!enLigne) ...[
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+              child: TextField(
+                  controller: nomLocal,
+                  textCapitalization: TextCapitalization.words,
+                  onSubmitted: (_) => ajouterLocal(),
+                  decoration: InputDecoration(hintText: t('Écris le nom du joueur…', 'Type the player name…'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(18))))),
+          const SizedBox(width: 8),
+          FilledButton(onPressed: ajouterLocal, child: const Icon(Icons.add_rounded)),
+        ]),
+      ],
       if (couple) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Le mode Couple se joue à deux exactement.', 'Couple mode needs exactly 2 players.'), style: const TextStyle(fontSize: 13))),
       const SizedBox(height: 16),
       if (chef)

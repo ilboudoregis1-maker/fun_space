@@ -95,7 +95,7 @@ class _E extends State<PageSalle> {
               const SizedBox(height: 8),
               OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                  onPressed: () => noms.length >= 2 ? aller(context, PagePlateau(locaux: [...noms])) : message(t('Ajoute au moins 2 joueurs en local, plus bas', 'Add at least 2 local players below')),
+                  onPressed: () => aller(context, PagePlateau(locaux: <String>[])),
                   icon: const Icon(Icons.phone_android_rounded),
                   label: Text(t('Jouer en local', 'Play locally'))),
             ])),
