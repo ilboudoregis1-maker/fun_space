@@ -11,6 +11,7 @@ Future<void> demarrerPush() async {
     await m.subscribeToTopic('tous');
     final pl = FlutterLocalNotificationsPlugin();
     await pl.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await pl.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('funspace', 'Fun Space', importance: Importance.high));
     FirebaseMessaging.onMessage.listen((msg) {
       final n = msg.notification;
       if (n == null) return;
