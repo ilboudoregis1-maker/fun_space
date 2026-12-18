@@ -1,3 +1,4 @@
+import 'notif.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'communaute.dart' show PageCommunaute;
@@ -38,6 +39,7 @@ void main() async {
   await ouvrirStock();
   await Supabase.initialize(url: adresse, publishableKey: cle);
   synchroniser();
+  demarrerNotifs();
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
   runApp(ValueListenableBuilder<bool>(
       valueListenable: sombre,
