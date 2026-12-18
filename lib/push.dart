@@ -1,3 +1,4 @@
+import 'alertes.dart';
 import 'dart:ui' show Color;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -10,7 +11,7 @@ Future<void> demarrerPush() async {
     await m.requestPermission();
     await m.subscribeToTopic('tous');
     final pl = FlutterLocalNotificationsPlugin();
-    await pl.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+    await pl.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')), onDidReceiveNotificationResponse: surClicNotif);
     await pl.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('funspace', 'Fun Space', importance: Importance.high));
     FirebaseMessaging.onMessage.listen((msg) {
       final n = msg.notification;

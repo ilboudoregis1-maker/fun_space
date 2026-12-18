@@ -1096,7 +1096,88 @@ class _DMState extends State<PageDM> {
               },
             ),
           ),
-          _Composer(_c, _envoyer, 'Message…'),
+          _ComposerDM(_c, _envoyer),
         ]),
+      );
+}
+
+class _ComposerDM extends StatefulWidget {
+  final TextEditingController c;
+  final VoidCallback envoyer;
+  const _ComposerDM(this.c, this.envoyer);
+  @override
+  State<_ComposerDM> createState() => _ComposerDMState();
+}
+
+class _ComposerDMState extends State<_ComposerDM> {
+  bool plein = false;
+  @override
+  void initState() {
+    super.initState();
+    plein = widget.c.text.trim().isNotEmpty;
+    widget.c.addListener(_maj);
+  }
+
+  @override
+  void dispose() {
+    widget.c.removeListener(_maj);
+    super.dispose();
+  }
+
+  void _maj() {
+    final p = widget.c.text.trim().isNotEmpty;
+    if (p != plein && mounted) setState(() => plein = p);
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: _card,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(color: _violet.withOpacity(0.35)),
+                  boxShadow: [BoxShadow(color: _violet.withOpacity(0.18), blurRadius: 14)],
+                ),
+                child: TextField(
+                  controller: widget.c,
+                  minLines: 1,
+                  maxLines: 5,
+                  textCapitalization: TextCapitalization.sentences,
+                  style: TextStyle(color: clair),
+                  decoration: InputDecoration(
+                    hintText: 'Écris un message…',
+                    hintStyle: TextStyle(color: clair.withOpacity(0.5)),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            AnimatedScale(
+              scale: plein ? 1 : 0.85,
+              duration: const Duration(milliseconds: 180),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(colors: plein ? [_violet, const Color(0xFFEC4899)] : [_card, _card]),
+                  boxShadow: plein ? [BoxShadow(color: _violet.withOpacity(0.5), blurRadius: 16)] : [],
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.send_rounded, size: 22, color: plein ? Colors.white : clair.withOpacity(0.4)),
+                  onPressed: plein ? widget.envoyer : null,
+                ),
+              ),
+            ),
+          ]),
+        ),
       );
 }

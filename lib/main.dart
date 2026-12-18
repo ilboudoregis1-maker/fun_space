@@ -45,7 +45,7 @@ void main() async {
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
   runApp(ValueListenableBuilder<bool>(
       valueListenable: sombre,
-      builder: (_, noir, __) => MaterialApp(
+      builder: (_, noir, __) => MaterialApp(navigatorKey: cleNav, 
           scaffoldMessengerKey: messager,
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
