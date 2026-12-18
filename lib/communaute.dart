@@ -140,7 +140,7 @@ class PageCommunaute extends StatefulWidget {
 
 class _PCState extends State<PageCommunaute>
     with SingleTickerProviderStateMixin {
-  late final TabController _t = TabController(length: 3, vsync: this);
+  late final TabController _t = TabController(length: 4, vsync: this);
 
   @override
   void initState() {
@@ -178,6 +178,8 @@ class _PCState extends State<PageCommunaute>
         elevation: 0,
         toolbarHeight: 0,
         bottom: TabBar(
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           controller: _t,
           indicatorColor: accent,
           indicatorWeight: 3,
@@ -187,10 +189,11 @@ class _PCState extends State<PageCommunaute>
             Tab(text: t('Public', 'Public')),
             Tab(text: t('Communautés', 'Communities')),
             Tab(text: t('Messages', 'Messages')),
+            Tab(text: t('Membres', 'Members')),
           ],
         ),
       ),
-      body: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages()]),
+      body: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres()]),
     );
   }
 }
@@ -776,6 +779,109 @@ class _PageCom extends StatelessWidget {
 }
 
 // ───────────────────────── MESSAGES PRIVÉS ─────────────────────────
+
+class _Membres extends StatefulWidget {
+  const _Membres();
+  @override
+  State<_Membres> createState() => _MbState();
+}
+
+class _MbState extends State<_Membres> {
+  final _k = TextEditingController();
+  List<Map<String, dynamic>> _tous = [];
+  bool _charge = true, _erreur = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lire();
+  }
+
+  Future<void> _lire() async {
+    try {
+      final r = await _sb.from('fs_profiles').select('id,pseudo').order('pseudo');
+      if (!mounted) return;
+      setState(() {
+        _tous = [for (final x in r) Map<String, dynamic>.from(x as Map)];
+        _charge = false;
+        _erreur = false;
+      });
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _charge = false;
+          _erreur = true;
+        });
+      }
+    }
+  }
+
+  Widget _photo(String nom) {
+    final url = _sb.storage.from('avatars').getPublicUrl('${Uri.encodeComponent(nom.toLowerCase())}.jpg');
+    final lettre = Center(child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)));
+    return Container(
+        width: 52,
+        height: 52,
+        clipBehavior: Clip.antiAlias,
+        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)])),
+        child: Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => lettre, loadingBuilder: (c, w, pr) => pr == null ? w : lettre));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _k.text.trim().toLowerCase();
+    final moi = _sb.auth.currentUser?.id;
+    final l = _tous.where((x) => '${x['id']}' != moi && '${x['pseudo']}'.toLowerCase().contains(q)).toList();
+    final doux = Theme.of(context).colorScheme.onSurface.withOpacity(0.6);
+    return Column(children: [
+      Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+          child: TextField(
+              controller: _k,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                  hintText: 'Rechercher un membre…',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: q.isEmpty
+                      ? null
+                      : IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () {
+                            _k.clear();
+                            setState(() {});
+                          })))),
+      Padding(padding: const EdgeInsets.fromLTRB(22, 4, 16, 4), child: Align(alignment: Alignment.centerLeft, child: Text(_charge ? '' : '${l.length} membre(s) sur Fun Space', style: TextStyle(color: doux)))),
+      Expanded(
+          child: _charge
+              ? const Center(child: CircularProgressIndicator())
+              : _erreur
+                  ? Center(
+                      child: TextButton.icon(
+                          onPressed: () {
+                            setState(() => _charge = true);
+                            _lire();
+                          },
+                          icon: const Icon(Icons.refresh_rounded),
+                          label: const Text('Impossible de charger les membres. Réessayer')))
+                  : RefreshIndicator(
+                      onRefresh: _lire,
+                      child: l.isEmpty
+                          ? ListView(children: [Padding(padding: const EdgeInsets.all(40), child: Center(child: Text('Aucun membre trouvé', style: TextStyle(color: doux))))])
+                          : ListView.builder(
+                              itemCount: l.length,
+                              itemBuilder: (_, i) {
+                                final m = l[i];
+                                final nom = '${m['pseudo']}';
+                                return ListTile(
+                                    leading: _photo(nom),
+                                    title: Text(nom, style: const TextStyle(fontWeight: FontWeight.bold)),
+                                    subtitle: const Text('Toucher pour envoyer un message'),
+                                    trailing: const Icon(Icons.chat_bubble_outline_rounded),
+                                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', nom))));
+                              }))),
+    ]);
+  }
+}
 
 class _Messages extends StatefulWidget {
   const _Messages();
