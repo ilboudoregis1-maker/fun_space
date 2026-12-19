@@ -892,7 +892,7 @@ class _Confettis extends StatefulWidget {
 
 class _ConfettisEtat extends State<_Confettis> with SingleTickerProviderStateMixin {
   late final AnimationController c = AnimationController(vsync: this, duration: const Duration(seconds: 5))..repeat();
-  static const _e = ['🎉', '⭐', '🏆', '✨', '💜', '🎊'];
+  static const _e = [Icons.celebration_rounded, Icons.star_rounded, Icons.emoji_events_rounded, Icons.auto_awesome_rounded, Icons.favorite_rounded, Icons.cake_rounded];
 
   @override
   void dispose() {
@@ -909,6 +909,6 @@ class _ConfettisEtat extends State<_Confettis> with SingleTickerProviderStateMix
                   Positioned(
                       left: ((i * 0.173) % 1.0) * (bc.maxWidth - 30) + sin(c.value * 2 * pi + i) * 12,
                       top: -30 + ((c.value * (0.6 + (i % 4) * 0.2) + i * 0.083) % 1.0) * (bc.maxHeight + 40),
-                      child: Transform.rotate(angle: c.value * 2 * pi + i, child: Text(_e[i % _e.length], style: TextStyle(fontSize: 18.0 + (i % 3) * 6)))),
+                      child: Transform.rotate(angle: c.value * 2 * pi + i, child: Icon(_e[i % _e.length], size: 18.0 + (i % 3) * 6, color: [const Color(0xFF7B2FFF), const Color(0xFFE11D72), const Color(0xFF22D3EE), const Color(0xFFFFB020)][i % 4]))),
               ])));
 }

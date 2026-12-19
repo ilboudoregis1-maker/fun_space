@@ -162,7 +162,7 @@ class _Q extends State<PageQuestions> {
                 decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF6A2CFF), rose])),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [
-                    Expanded(child: Text(t('RÉPONSE ANONYME 🤫', 'ANONYMOUS REPLY 🤫'), style: st(11).copyWith(letterSpacing: 2))),
+                    Expanded(child: Text(t('RÉPONSE ANONYME', 'ANONYMOUS REPLY'), style: st(11).copyWith(letterSpacing: 2))),
                     if (nouvelles.contains(r['id'])) Text(t('NOUVEAU', 'NEW'), style: st(11, ambre)),
                   ]),
                   const SizedBox(height: 8),

@@ -130,7 +130,7 @@ class _Ve extends State<JeuVerite> {
             Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                 decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(20)),
-                child: Text(type == 'Action' ? '⚡ ACTION : TU DOIS LE FAIRE' : '🔍 VÉRITÉ : RÉPONDS SINCÈREMENT', style: st(13))),
+                child: Text(type == 'Action' ? 'ACTION : TU DOIS LE FAIRE' : 'VÉRITÉ : RÉPONDS SINCÈREMENT', style: st(13))),
           ] else
             Pulse(child: Icon(Icons.bolt_rounded, size: 80, color: cyan, shadows: [Shadow(color: cyan, blurRadius: 24)])),
           const SizedBox(height: 18),

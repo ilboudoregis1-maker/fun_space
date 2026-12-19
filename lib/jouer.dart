@@ -372,7 +372,7 @@ class _Me extends State<JeuMemoire> {
         context: context,
         barrierDismissible: false,
         builder: (d) => AlertDialog(
-              title: Text(niveau == 100 ? '🏆 100 niveaux terminés !' : 'Bravo ! ${'⭐' * et}'),
+              title: Text(niveau == 100 ? '100 niveaux terminés !' : 'Bravo !'),
               content: Text('Niveau $niveau terminé en $coups coups.'),
               actions: [
                 TextButton(

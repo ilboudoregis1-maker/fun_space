@@ -66,7 +66,7 @@ void signaler(Object e) {
   if (reseau) {
     if (!horsLigne.value) {
       horsLigne.value = true;
-      messager.currentState?.showSnackBar(const SnackBar(content: Text('📡 Pas de connexion : mode hors ligne')));
+      messager.currentState?.showSnackBar(const SnackBar(content: Text('Pas de connexion : mode hors ligne')));
     }
     return;
   }

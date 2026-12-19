@@ -262,7 +262,7 @@ class _Jo extends State<PageJournal> {
                 const SizedBox(width: 16),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('🔥 ${serie(tout)} ${t('jour(s) d’affilée', 'day streak')}', style: st(20)),
+                  Text('${serie(tout)} ${t('jour(s) d’affilée', 'day streak')}', style: st(20)),
                   Text('${tout.length} ${t('page(s) écrite(s)', 'page(s) written')}', style: const TextStyle(color: Colors.white70)),
                 ])),
               ])),

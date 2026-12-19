@@ -134,7 +134,7 @@ class _PageFilState extends State<PageFil> {
           children: [
             ValueListenableBuilder<String>(
               valueListenable: Donnees.pseudo,
-              builder: (c2, p, _) => Text(t('Salut $p 👋', 'Hi $p 👋'),
+              builder: (c2, p, _) => Text(t('Salut $p', 'Hi $p'),
                   style: const TextStyle(color: Neon.doux, fontSize: 15)),
             ),
             ShaderMask(

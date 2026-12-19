@@ -31,7 +31,7 @@ class _PageQuestionsState extends State<PageQuestions> {
     Donnees.maj.value++;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(t('Question envoyée en anonyme ✨', 'Question sent anonymously ✨')),
+      content: Text(t('Question envoyée en anonyme', 'Question sent anonymously')),
       behavior: SnackBarBehavior.floating,
       backgroundColor: Neon.violet,
     ));

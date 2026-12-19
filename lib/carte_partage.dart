@@ -15,7 +15,7 @@ const _themes = <(String, List<Color>)>[
   ('Soleil', [Color(0xFFF5B301), Color(0xFFFF7A18), Color(0xFFE5484D)]),
   ('Bonbon', [Color(0xFFFF8FB8), Color(0xFFB28DFF), Color(0xFF6EC6FF)]),
 ];
-const _stickers = ['🔥', '💜', '✨', '😍', '🎉', '👀', '🤫', '💥'];
+const _stickers = [Icons.whatshot_rounded, Icons.favorite_rounded, Icons.auto_awesome_rounded, Icons.sentiment_very_satisfied_rounded, Icons.celebration_rounded, Icons.visibility_rounded, Icons.volume_off_rounded, Icons.bolt_rounded];
 const _spots = <(double, double, double)>[(22, 96, -0.25), (270, 120, 0.3), (24, 470, 0.2), (268, 488, -0.3), (150, 60, 0.1), (292, 300, 0.4), (8, 290, -0.4), (160, 520, -0.1)];
 
 Future<void> ouvrirCarte(BuildContext context, {required String texte, String? reponse, String? lien}) => showModalBottomSheet<void>(
@@ -89,7 +89,7 @@ class _CarteVue extends StatelessWidget {
                           decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
                           child: const Text('FUN-SPACE', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, letterSpacing: 3, fontSize: 12))),
                       const Spacer(),
-                      const Text('🤫', style: TextStyle(fontSize: 26)),
+                      const Icon(Icons.visibility_off_rounded, color: Colors.white, size: 26),
                     ]),
                     const Spacer(),
                     Container(
@@ -114,7 +114,7 @@ class _CarteVue extends StatelessWidget {
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(color: Colors.black.withOpacity(0.35), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white30, width: 1.5)),
                           child: Column(children: [
-                            Text(t('🤫 RÉPONSE ANONYME', '🤫 ANONYMOUS REPLY'), style: const TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w700)),
+                            Text(t('RÉPONSE ANONYME', 'ANONYMOUS REPLY'), style: const TextStyle(color: Colors.white70, fontSize: 11, letterSpacing: 2, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 8),
                             Text(reponse!, textAlign: TextAlign.center, maxLines: 7, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, height: 1.25)),
                           ]))
@@ -122,11 +122,11 @@ class _CarteVue extends StatelessWidget {
                       Container(
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                           decoration: BoxDecoration(color: Colors.white.withOpacity(0.2), borderRadius: BorderRadius.circular(30), border: Border.all(color: Colors.white54)),
-                          child: Text(t('👇 Réponds-moi en anonyme', '👇 Reply anonymously'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
+                          child: Text(t('Réponds-moi en anonyme', 'Reply anonymously'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15))),
                     const Spacer(),
-                    Text(lien ? t('👆 Le lien est dans le message', '👆 The link is in the message') : 'FUN-SPACE', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, letterSpacing: 2, fontSize: 11)),
+                    Text(lien ? t('Le lien est dans le message', 'The link is in the message') : 'FUN-SPACE', style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, letterSpacing: 2, fontSize: 11)),
                   ])),
-              for (final k in stickers) Positioned(left: _spots[k].$1, top: _spots[k].$2, child: Transform.rotate(angle: _spots[k].$3, child: Text(_stickers[k], style: const TextStyle(fontSize: 44)))),
+              for (final k in stickers) Positioned(left: _spots[k].$1, top: _spots[k].$2, child: Transform.rotate(angle: _spots[k].$3, child: Icon(_stickers[k], size: 44, color: Colors.white))),
             ])));
   }
 }
@@ -153,7 +153,7 @@ class _FeuilleE extends State<_Feuille> {
       final data = await img.toByteData(format: ui.ImageByteFormat.png);
       final f = File('${Directory.systemTemp.path}/funspace_${DateTime.now().millisecondsSinceEpoch}.png');
       await f.writeAsBytes(data!.buffer.asUint8List());
-      final msg = widget.lien == null ? 'FUN-SPACE' : '${t('Réponds-moi anonymement', 'Answer me anonymously')} 🤫\n${widget.lien}';
+      final msg = widget.lien == null ? 'FUN-SPACE' : '${t('Réponds-moi anonymement', 'Answer me anonymously')}\n${widget.lien}';
       await SharePlus.instance.share(ShareParams(files: [XFile(f.path, mimeType: 'image/png')], text: msg));
     } catch (e) {
       message(t('Partage impossible : $e', 'Could not share: $e'));
@@ -195,7 +195,7 @@ class _FeuilleE extends State<_Feuille> {
                 child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(color: stickers.contains(k) ? Colors.white30 : Colors.white10, borderRadius: BorderRadius.circular(14)),
-                    child: Text(_stickers[k], style: const TextStyle(fontSize: 24)))),
+                    child: Icon(_stickers[k], size: 24, color: Colors.white))),
         ]),
         const SizedBox(height: 16),
         SizedBox(

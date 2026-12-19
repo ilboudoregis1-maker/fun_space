@@ -44,7 +44,7 @@ class PageAccueil extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(color: const Color(0xFFFFB020).withOpacity(0.18), borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFFFB020).withOpacity(0.5))),
                   child: Row(children: [
-                    const Text('📡 '),
+                    const Icon(Icons.wifi_off_rounded, size: 18),
                     Expanded(child: Text(t('Hors ligne : tu vois tes dernières publications. Les jeux en local marchent toujours.', 'Offline: showing your latest posts. Local games still work.'), style: TextStyle(color: clair, fontSize: 13))),
                     GestureDetector(onTap: recharger, child: Icon(Icons.refresh_rounded, color: accent)),
                   ]))));
@@ -86,7 +86,7 @@ class PageAccueil extends StatelessWidget {
                     child: Padding(padding: const EdgeInsets.only(left: 10), child: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Colors.white70, size: 20)))),
           ]),
           const SizedBox(height: 12),
-          Text('$m ✨', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+          Text('$m', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
         ]));
   }
 

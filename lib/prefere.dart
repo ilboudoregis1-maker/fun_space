@@ -126,7 +126,7 @@ class _W extends State<PagePrefere> {
                                       const SizedBox(height: 6),
                                       Text('${(part * 100).round()} %', style: st(22)),
                                     ],
-                                    if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX ✓', 'YOUR PICK ✓'), style: st(12))),
+                                    if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX', 'YOUR PICK'), style: st(12))),
                                   ]))),
                         ]))))));
   }

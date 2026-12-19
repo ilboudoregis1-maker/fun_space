@@ -18,7 +18,7 @@ Future<void> demarrerPush() async {
       final de = msg.from ?? '';
       if (de.contains('/topics/u_') || de.contains('/topics/q_')) return;
       if (n == null) return;
-      pl.show(msg.hashCode, '✨ 𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮', (n.body ?? '').isEmpty ? n.title : n.body,
+      pl.show(msg.hashCode, '𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮', (n.body ?? '').isEmpty ? n.title : n.body,
           const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', icon: 'ic_notif', importance: Importance.high, priority: Priority.high, color: Color(0xFF7B2FFF))));
     });
   } catch (_) {}

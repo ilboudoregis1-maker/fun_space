@@ -7,7 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'abonnements.dart';
 import 'communaute.dart' show PageDM;
 
-const _titre = '✨ 𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮';
+const _titre = '𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮';
 final _pl = FlutterLocalNotificationsPlugin();
 final GlobalKey<NavigatorState> cleNav = GlobalKey<NavigatorState>();
 Timer? _minuteur;
@@ -58,24 +58,24 @@ Future<void> _tour() async {
     await _verifier(p, 'msg', () async {
       if (uid == null) return null;
       final r = await sb.from('fs_messages').select('id,sender_id,sender_name,content').eq('receiver_id', uid).order('created_at', ascending: false).limit(30);
-      return [for (final m in r) ['${m['id']}', '💬 ${m['sender_name'] ?? ''}', '${m['content'] ?? ''}', 'dm|${m['sender_id']}|${m['sender_name'] ?? ''}']];
+      return [for (final m in r) ['${m['id']}', '${m['sender_name'] ?? ''}', '${m['content'] ?? ''}', 'dm|${m['sender_id']}|${m['sender_name'] ?? ''}']];
     });
     await _verifier(p, 'inv', () async {
       if (uid == null) return null;
       final r = await sb.from('fs_invitations').select('id,from_name').eq('to_user', uid);
-      return [for (final m in r) ['${m['id']}', '💌 Invitation', '${m['from_name'] ?? ''} t\'invite dans une communauté']];
+      return [for (final m in r) ['${m['id']}', 'Invitation', '${m['from_name'] ?? ''} t\'invite dans une communauté']];
     });
     await _verifier(p, 'post', () async {
       if (uid == null) return null;
       final r = await sb.from('fs_posts').select('id,author_name,content').neq('author_id', uid).order('created_at', ascending: false).limit(20);
-      return [for (final m in r) ['${m['id']}', '📣 ${m['author_name'] ?? ''}', '${m['content'] ?? ''}']];
+      return [for (final m in r) ['${m['id']}', '${m['author_name'] ?? ''}', '${m['content'] ?? ''}']];
     });
     await _verifier(p, 'ano', () async {
       final r = await sb.from('ano_questions').select('*, ano_reponses(*)');
       final out = <List<String>>[];
       for (final q in r) {
         for (final x in (q['ano_reponses'] as List)) {
-          if (x['lue'] == false) out.add(['${x['id']}', '🕵️ Réponse anonyme', '${x['texte'] ?? 'Quelqu\'un t\'a répondu'}']);
+          if (x['lue'] == false) out.add(['${x['id']}', 'Réponse anonyme', '${x['texte'] ?? 'Quelqu\'un t\'a répondu'}']);
         }
       }
       return out;

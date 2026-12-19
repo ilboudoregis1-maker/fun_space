@@ -47,7 +47,7 @@ void ecouterMessages() {
           callback: (p) {
             HapticFeedback.heavyImpact();
             jouerSon('piege');
-            messager.currentState?.showSnackBar(SnackBar(content: Text('💬 Nouveau message de ${p.newRecord['sender_name'] ?? 'un ami'}')));
+            messager.currentState?.showSnackBar(SnackBar(content: Text('Nouveau message de ${p.newRecord['sender_name'] ?? 'un ami'}')));
           })
       .subscribe();
 }

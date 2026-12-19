@@ -238,7 +238,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                                       jouerSon('bonus');
                                       maj(() => rep = 1);
                                     },
-                                    child: Text('✅ ${t('OUI', 'YES')}', style: st(22)))),
+                                    child: Text('${t('OUI', 'YES')}', style: st(22)))),
                             const SizedBox(width: 10),
                             Expanded(
                                 child: FilledButton(
@@ -247,7 +247,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                                       jouerSon('piege');
                                       maj(() => rep = 0);
                                     },
-                                    child: Text('❌ ${t('NON', 'NO')}', style: st(22)))),
+                                    child: Text('${t('NON', 'NO')}', style: st(22)))),
                           ]),
                         ] else ...[
                           TweenAnimationBuilder<double>(
@@ -255,7 +255,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                               duration: const Duration(milliseconds: 700),
                               curve: Curves.elasticOut,
                               builder: (_, sc, c) => Transform.scale(scale: sc, child: c),
-                              child: Text(oui ? '✅ $qui ${t('le fait !', 'does it!')}' : '❌ ${t('Rien : $qui ne fait rien', 'Nothing: $qui does nothing')}', textAlign: TextAlign.center, style: st(23))),
+                              child: Text(oui ? '$qui ${t('le fait !', 'does it!')}' : '${t('Rien : $qui ne fait rien', 'Nothing: $qui does nothing')}', textAlign: TextAlign.center, style: st(23))),
                           const SizedBox(height: 16),
                           FilledButton.icon(
                               onPressed: () {
