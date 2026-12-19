@@ -75,8 +75,8 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   double de = 0, vers = 0;
   int dernier = 0;
 
-  List<String> tirage() => casesDe(cat, parts, melange: true);
-  List<String> debut() => casesDe(cat, parts);
+  List<String> tirage() => _noms(casesDe(cat, parts, melange: true));
+  List<String> debut() => _noms(casesDe(cat, parts));
   double get angle => de + (vers - de) * Curves.easeOutQuart.transform(a.value);
   int get vise => (((2 * pi - angle % (2 * pi)) % (2 * pi)) / (2 * pi / lot.length)).floor() % lot.length;
   String texte(String v) => v.split('|')[langue.value == 'fr' ? 1 : 2];
@@ -85,6 +85,22 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    gages.putIfAbsent('Groupe', () => [
+          '-|Dis à {nom} de te faire un compliment|Tell {nom} to compliment you',
+          '-|Dis à {nom} d’imiter un animal|Tell {nom} to imitate an animal',
+          '-|Dis à {nom} de chanter un refrain|Tell {nom} to sing a chorus',
+          '-|Dis à {nom} de faire 10 pompes|Tell {nom} to do 10 push-ups',
+          '-|Dis à {nom} de danser 15 secondes|Tell {nom} to dance for 15 seconds',
+          '-|Dis à {nom} de raconter sa plus grosse honte|Tell {nom} to share an embarrassing story',
+          '-|Dis à {nom} de te faire rire|Tell {nom} to make you laugh',
+          '-|Dis à {nom} d’imiter un autre joueur|Tell {nom} to imitate another player',
+          '-|Dis à {nom} de te donner un surnom|Tell {nom} to give you a nickname',
+          '-|Dis à {nom} de faire un discours de 20 secondes|Tell {nom} to give a 20 s speech',
+          '-|Dis à {nom} de mimer un métier|Tell {nom} to mime a job',
+          '-|Dis à {nom} de t’offrir un cadeau imaginaire|Tell {nom} to give you an imaginary gift',
+          '-|Dis à {nom} de parler comme un robot 30 s|Tell {nom} to talk like a robot for 30 s',
+          '-|Dis à {nom} de choisir qui joue ensuite|Tell {nom} to pick who plays next',
+        ]);
     a.addListener(() {
       if (vise != dernier) { HapticFeedback.selectionClick(); jouerSon('tic'); }
       dernier = vise;
@@ -119,6 +135,139 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
     setState(() {});
   }
 
+  List<String> get joueurs => memoire.getStringList('joueurs') ?? [pseudo.value];
+  int tourJ = 0;
+  final _hasard = Random();
+  String get actif => joueurs.isEmpty ? '' : joueurs[tourJ % joueurs.length];
+
+  String _cible() {
+    final autres = [...joueurs]..remove(actif);
+    if (autres.isEmpty) return actif;
+    return autres[_hasard.nextInt(autres.length)];
+  }
+
+  List<String> _noms(List<String> l) => [for (final v in l) v.contains('{nom}') ? v.replaceAll('{nom}', _cible()) : v];
+
+  Widget panneauJoueurs() {
+    final js = joueurs;
+    return Container(
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: _ecran, borderRadius: BorderRadius.circular(24), border: Border.all(color: rose.withOpacity(0.6), width: 1.5), boxShadow: [BoxShadow(color: rose.withOpacity(0.25), blurRadius: 20)]),
+        child: Column(children: [
+          Row(children: [
+            Pouls(
+                child: Container(
+                    width: 54,
+                    height: 54,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)]), border: Border.all(color: Colors.white, width: 2), boxShadow: [BoxShadow(color: rose, blurRadius: 16)]),
+                    child: Text(actif.isEmpty ? '?' : actif[0].toUpperCase(), style: st(24)))),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(js.length < 2 ? t('AJOUTE AU MOINS 2 JOUEURS', 'ADD AT LEAST 2 PLAYERS') : t('AU TOUR DE', 'TURN OF'), style: st(11, cyan).copyWith(letterSpacing: 3)),
+              AnimatedSwitcher(duration: const Duration(milliseconds: 400), transitionBuilder: (c, an) => ScaleTransition(scale: an, child: c), child: Text(actif, key: ValueKey(actif + '$tourJ'), style: st(26))),
+            ])),
+            IconButton(
+                tooltip: t('Ajouter un joueur', 'Add a player'),
+                icon: Icon(Icons.person_add_rounded, color: cyan),
+                onPressed: () => saisir(context, t('Prénom du joueur', 'Player name'), (x) {
+                      memoire.setStringList('joueurs', [...joueurs, x]);
+                      setState(() {});
+                    })),
+          ]),
+          const SizedBox(height: 6),
+          Wrap(spacing: 6, runSpacing: 4, children: [
+            for (var i = 0; i < js.length; i++)
+              InputChip(
+                  label: Text(js[i]),
+                  backgroundColor: i == tourJ % js.length ? rose.withOpacity(0.4) : null,
+                  onDeleted: js.length > 1
+                      ? () {
+                          memoire.setStringList('joueurs', [...js]..removeAt(i));
+                          setState(() {});
+                        }
+                      : null),
+          ]),
+        ]));
+  }
+
+  void _dialogJoueurs(String v) {
+    final nom = actif;
+    final txt = texte(v);
+    final cible = joueurs.firstWhere((j) => j != nom && txt.contains(j), orElse: () => '');
+    final qui = cible.isEmpty ? nom : cible;
+    int? rep;
+    showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (d) => StatefulBuilder(builder: (ctx, maj) {
+              final oui = rep == 1;
+              final coul = rep == null ? cyan : (oui ? const Color(0xFF14B86A) : const Color(0xFFE5484D));
+              return Dialog(
+                  backgroundColor: Colors.transparent,
+                  child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      padding: const EdgeInsets.all(22),
+                      decoration: BoxDecoration(color: _ecran, borderRadius: BorderRadius.circular(30), border: Border.all(color: coul, width: 2.5), boxShadow: [BoxShadow(color: coul.withOpacity(0.55), blurRadius: 36)]),
+                      child: SingleChildScrollView(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Pouls(
+                            child: Container(
+                                width: 76,
+                                height: 76,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)]), border: Border.all(color: Colors.white, width: 3), boxShadow: [BoxShadow(color: coul, blurRadius: 22)]),
+                                child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(34)))),
+                        const SizedBox(height: 8),
+                        Text('${t('TOUR DE', 'TURN OF')} ${nom.toUpperCase()}', style: st(13, cyan).copyWith(letterSpacing: 3)),
+                        const SizedBox(height: 14),
+                        Apparait(Text(txt, textAlign: TextAlign.center, style: st(txt.length > 50 ? 22 : 27))),
+                        const SizedBox(height: 18),
+                        if (rep == null) ...[
+                          Text(t('$qui le fait ?', 'Does $qui do it?'), textAlign: TextAlign.center, style: st(20, ambre)),
+                          const SizedBox(height: 12),
+                          Row(children: [
+                            Expanded(
+                                child: FilledButton(
+                                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFF14B86A), padding: const EdgeInsets.symmetric(vertical: 22)),
+                                    onPressed: () {
+                                      jouerSon('bonus');
+                                      maj(() => rep = 1);
+                                    },
+                                    child: Text('✅ ${t('OUI', 'YES')}', style: st(22)))),
+                            const SizedBox(width: 10),
+                            Expanded(
+                                child: FilledButton(
+                                    style: FilledButton.styleFrom(backgroundColor: const Color(0xFFE5484D), padding: const EdgeInsets.symmetric(vertical: 22)),
+                                    onPressed: () {
+                                      jouerSon('piege');
+                                      maj(() => rep = 0);
+                                    },
+                                    child: Text('❌ ${t('NON', 'NO')}', style: st(22)))),
+                          ]),
+                        ] else ...[
+                          TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0, end: 1),
+                              duration: const Duration(milliseconds: 700),
+                              curve: Curves.elasticOut,
+                              builder: (_, sc, c) => Transform.scale(scale: sc, child: c),
+                              child: Text(oui ? '✅ $qui ${t('le fait !', 'does it!')}' : '❌ ${t('Rien : $qui ne fait rien', 'Nothing: $qui does nothing')}', textAlign: TextAlign.center, style: st(23))),
+                          const SizedBox(height: 16),
+                          FilledButton.icon(
+                              onPressed: () {
+                                Navigator.pop(d);
+                                tourJ++;
+                                poser(tirage());
+                              },
+                              icon: const Icon(Icons.arrow_forward_rounded),
+                              label: Text(t('Joueur suivant', 'Next player'))),
+                        ],
+                      ]))));
+            }));
+  }
+
   void resultat(String v) {
     { HapticFeedback.heavyImpact(); jouerSon('victoire'); }
     gagner(2);
@@ -126,6 +275,10 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
       historique.insert(0, texte(v));
       if (historique.length > 5) historique.removeLast();
     });
+    if (joueurs.length >= 2) {
+      _dialogJoueurs(v);
+      return;
+    }
     showDialog(
         context: context,
         builder: (d) => Dialog(
@@ -355,8 +508,9 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final c in gages.keys) tuileCategorie(l(c), iconeDe(c), c == cat, () => changer(c)),
               tuileCategorie(t('Créer', 'Create'), Icons.add_rounded, false, nouvelleCategorie),
-            ])),
+              ])),
         const SizedBox(height: 8),
+        panneauJoueurs(),
         Container(
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: _ecran, borderRadius: BorderRadius.circular(30), border: Border.all(color: cyan.withOpacity(0.5)), boxShadow: [BoxShadow(color: cyan.withOpacity(0.2), blurRadius: 28)]),
@@ -464,4 +618,24 @@ class Cadran extends CustomPainter {
 
   @override
   bool shouldRepaint(Cadran old) => old.avance != avance;
+}
+
+
+class Pouls extends StatefulWidget {
+  final Widget child;
+  const Pouls({super.key, required this.child});
+  @override
+  State<Pouls> createState() => _PoulsE();
+}
+
+class _PoulsE extends State<Pouls> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: c, child: widget.child, builder: (_, ch) => Transform.scale(scale: 1 + 0.09 * Curves.easeInOut.transform(c.value), child: ch));
 }
