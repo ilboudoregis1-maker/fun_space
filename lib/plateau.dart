@@ -1,3 +1,6 @@
+import 'package:sensors_plus/sensors_plus.dart';
+import 'aventure_ui.dart';
+import 'sons.dart';
 import 'plateau_vue.dart';
 import 'sons.dart';
 import 'icones.dart';
@@ -258,6 +261,21 @@ String _aventure(Map<String, dynamic> e, int i, String type, Random r) {
   return '${v.$1}$g$m';
 }
 
+const _evD = <List<Object>>[
+  ['🌉', 'PONT SUSPENDU', 'Les planches craquent sous tes pieds. Que fais-tu ?', 'Traverser en courant', 'Contourner', 60, 3, 2, 'Tu bondis de planche en planche !', -1, -2, 'Une planche cède, tu tombes !', 1, 0, 'Tu contournes sans risque.'],
+  ['🐊', 'RIVIÈRE AUX CROCODILES', 'Un crocodile guette sur la rive.', 'Tenter la traversée', 'Attendre sur la berge', 55, 3, 1, 'Tu traverses sans un bruit !', -1, -2, 'Il te poursuit, tu recules !', 1, 0, 'Tu patientes en sécurité.'],
+  ['🧗', 'FALAISE VERTICALE', 'La falaise est raide mais le sommet brille.', 'Escalader', 'Prendre le sentier', 50, 3, 3, 'Tu atteins le sommet !', 0, -3, 'Tu glisses, retour en bas !', 1, 1, 'Le sentier est long mais sûr.'],
+  ['🔥', 'FORÊT EN FEU', 'Un incendie menace la forêt.', 'Éteindre le feu', 'Fuir vers l’ouest', 65, 2, 1, 'Tu sauves la forêt, bravo !', -1, 0, 'Les flammes te repoussent !', 0, 1, 'Tu fuis à toute vitesse.'],
+  ['🏹', 'CIBLE DES ANCIENS', 'Une cible magique s’illumine devant toi.', 'Tirer à l’arc', 'Garder ta flèche', 45, 4, 0, 'En plein dans le mille !', 0, -1, 'Ta flèche part trop loin.', 1, 0, 'Tu gardes ta flèche.'],
+];
+const _evM = <List<Object>>[
+  ['🗝️', 'COFFRE VERROUILLÉ', 'Un vieux coffre brille dans l’ombre.', 'Forcer la serrure', 'Chercher la clé', 50, 4, 0, 'Le coffre s’ouvre sur de l’or !', -1, 0, 'Piégé ! Il explose.', 2, 0, 'Tu trouves une clé cachée.'],
+  ['🌀', 'PORTAIL INSTABLE', 'Un portail tourbillonne devant toi.', 'Entrer dedans', 'Le contourner', 55, 0, 4, 'Il te téléporte en avant !', 0, -3, 'Il te renvoie en arrière !', 1, 0, 'Tu gardes tes distances.'],
+  ['🧙', 'SAGE MYSTÉRIEUX', 'Un sage te tend deux fioles.', 'Boire la bleue', 'Boire la rouge', 60, 3, 1, 'Une force magique t’envahit !', -1, -1, 'Elle est amère… tu ralentis.', 2, 2, 'La rouge te pousse en avant !'],
+  ['👻', 'MANOIR HANTÉ', 'Des chuchotements sortent du manoir.', 'Entrer', 'Fuir', 45, 4, 0, 'Tu trouves un trésor oublié !', -1, -2, 'Un fantôme te fait fuir !', 0, 1, 'Tu files sans te retourner.'],
+  ['📜', 'CARTE DU TRÉSOR', 'Une carte déchirée indique deux chemins.', 'Suivre la croix rouge', 'Suivre la rivière', 50, 3, 2, 'Tu déterres un trésor !', 0, -2, 'C’était un faux chemin !', 2, 0, 'Tu ramasses des pièces.'],
+];
+
 class PagePlateau extends StatefulWidget {
   final String? code; // en ligne
   final List<String>? locaux; // un seul téléphone
@@ -267,6 +285,50 @@ class PagePlateau extends StatefulWidget {
 }
 
 class _PlateauEtat extends State<PagePlateau> {
+  dynamic _sec;
+  DateTime _dernierSec = DateTime(2000);
+  bool _imm = false;
+
+  @override
+  void deactivate() {
+    _sec?.cancel();
+    _sec = null;
+    _imm = false;
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.deactivate();
+  }
+
+  void _ecouter() {
+    _sec ??= accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen((ev) {
+      final m = sqrt(ev.x * ev.x + ev.y * ev.y + ev.z * ev.z);
+      if (m > 25 && mounted && monTour && phase == 'des' && DateTime.now().difference(_dernierSec).inMilliseconds > 1500) {
+        _dernierSec = DateTime.now();
+        HapticFeedback.mediumImpact();
+        lancerDe();
+      }
+    }, onError: (_) {});
+  }
+
+  Widget? _evenement() {
+    final c = etat['carte'] as Map?;
+    if (phase != 'carte' || c == null || c['ev'] == null) return null;
+    final liste = c['k'] == 'defi' ? _evD : _evM;
+    final ev = liste[(c['ev'] as num).toInt() % liste.length];
+    return EvenementVue(
+        key: ValueKey('ev${etat['tour']}${etat['idx']}'),
+        icone: ev[0] as String,
+        titre: ev[1] as String,
+        question: ev[2] as String,
+        a: ev[3] as String,
+        b: ev[4] as String,
+        risque: ev[5] as int,
+        joueur: '$actif',
+        mien: monTour,
+        defi: c['k'] == 'defi',
+        onChoix: choisirEv);
+  }
+
+
   final _r = Random();
   RealtimeChannel? canal;
   bool connecte = false;
@@ -522,12 +584,10 @@ class _PlateauEtat extends State<PagePlateau> {
       default:
         info += type == 'defi' ? ' · 🎯 Défi !' : ' · ❓ Question !';
     }
-    if (type == 'defi' || type == 'question') info = '$nom : $d · ${_aventure(e, i, type, _r)}';
     e['info'] = info;
     if (type == 'defi' || type == 'question') {
       e['phase'] = 'carte';
-      e['carte'] = null;
-      _suivant(e);
+      e['carte'] = {'k': type, 'ev': _r.nextInt(type == 'defi' ? _evD.length : _evM.length), 'sel': -1};
     } else if (type == 'rejoue') {
       e['phase'] = 'des';
     } else {
@@ -540,6 +600,41 @@ class _PlateauEtat extends State<PagePlateau> {
     if (!monTour || phase != 'carte') return;
     final e = _copie(etat);
     (e['carte'] as Map)['sel'] = k;
+    pousser(e);
+  }
+
+  void choisirEv(int k) {
+    if (!monTour || phase != 'carte') return;
+    final e = _copie(etat);
+    final i = idx;
+    final c = e['carte'] as Map?;
+    if (c == null || c['ev'] == null) return;
+    final liste = c['k'] == 'defi' ? _evD : _evM;
+    final ev = liste[(c['ev'] as num).toInt() % liste.length];
+    var pts = ev[12] as int;
+    var pas = ev[13] as int;
+    var txt = ev[14] as String;
+    var pref = '🛡️';
+    if (k == 0) {
+      final ok = _r.nextInt(100) < (ev[5] as int);
+      pts = (ok ? ev[6] : ev[9]) as int;
+      pas = (ok ? ev[7] : ev[10]) as int;
+      txt = (ok ? ev[8] : ev[11]) as String;
+      pref = ok ? '✅' : '💥';
+    }
+    jouerSon(pts > 0 ? 'bonus' : (pts < 0 || pas < 0) ? 'piege' : 'pas');
+    _s(e, 'pts', i, max(0, _g(e, 'pts', i) + pts));
+    if (pas > 0) {
+      _deplacer(e, i, pas);
+    } else if (pas < 0) {
+      _s(e, 'pos', i, max(0, _g(e, 'pos', i) + pas));
+    }
+    final sg = pts > 0 ? '+' : '';
+    final sp = pas > 0 ? '+' : '';
+    final dep = pas != 0 ? ' · $sp$pas cases' : '';
+    e['info'] = '$pref ${noms[i]} : $txt ($sg$pts pt$dep)';
+    e['carte'] = null;
+    _suivant(e);
     pousser(e);
   }
 
@@ -579,11 +674,45 @@ class _PlateauEtat extends State<PagePlateau> {
           actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))]));
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-      appBar: AppBar(
-          title: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis'),
-          actions: [IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context))]),
-      body: SafeArea(child: phase == 'salon' ? salon(context) : jeu(context)));
+  Widget build(BuildContext context) {
+    final immersif = phase != 'salon';
+    if (immersif != _imm) {
+      _imm = immersif;
+      SystemChrome.setEnabledSystemUIMode(immersif ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge);
+    }
+    if (!immersif) {
+      return Scaffold(
+          appBar: AppBar(
+              title: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis'),
+              actions: [IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context))]),
+          body: SafeArea(child: salon(context)));
+    }
+    _ecouter();
+    final ov = _evenement();
+    return Theme(
+        data: ThemeData.dark(useMaterial3: true),
+        child: Scaffold(
+            backgroundColor: const Color(0xFF050818),
+            body: Stack(children: [
+              const Positioned.fill(child: FondAventure()),
+              SafeArea(
+                  child: Column(children: [
+                Row(children: [
+                  IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
+                  Expanded(child: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1))),
+                  IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context)),
+                ]),
+                Expanded(
+                    child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onHorizontalDragEnd: (d) {
+                          if ((d.primaryVelocity ?? 0).abs() > 700 && monTour && phase == 'des') lancerDe();
+                        },
+                        child: jeu(context))),
+              ])),
+              if (ov != null) Positioned.fill(child: ov),
+            ])));
+  }
 
   Widget salon(BuildContext context) {
     final js = joueursSalon;
@@ -768,9 +897,13 @@ class _PlateauEtat extends State<PagePlateau> {
       enfants.add(const SizedBox(height: 8));
       if (monTour) {
         enfants.add(FilledButton.icon(onPressed: lancerDe, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer le dé', 'Roll the dice'))));
+        enfants.add(const SizedBox(height: 4));
+        enfants.add(Text(t('ou secoue / glisse', 'or shake / swipe'), style: const TextStyle(fontSize: 11, color: Colors.white54)));
       } else {
         enfants.add(Text(mode == 'couple' ? t('Le chef de salle valide pour vous deux.', 'The host confirms for both of you.') : '$actif joue…', style: const TextStyle(fontStyle: FontStyle.italic)));
       }
+    } else if (phase == 'carte' && c != null && c['ev'] != null) {
+      enfants.add(Text(monTour ? t('Choisis ton action !', 'Choose your action!') : '$actif ${t('réfléchit…', 'is thinking…')}', style: const TextStyle(fontStyle: FontStyle.italic)));
     } else if (phase == 'carte' && c != null) {
       final ch = c['ch'] as List?;
       final sel = (c['sel'] as num).toInt();

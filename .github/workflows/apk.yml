@@ -15,7 +15,7 @@ jobs:
       - run: |
           sed -i 's/^flutter:/flutter:\n  assets:\n    - assets\/jeu\/\n    - assets\/sons\//' pubspec.yaml
       - run: |
-          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging audioplayers
+          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging audioplayers sensors_plus
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: |
           M=android/app/src/main/AndroidManifest.xml

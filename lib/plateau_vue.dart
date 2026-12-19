@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'commun.dart';
+import 'sons.dart';
 
 const _lieux = <(String, String)>[
   ('Camp de base', 'Base camp'), ('Forêt', 'Forest'), ('Coffre d’or', 'Gold chest'), ('Temple', 'Temple'),
@@ -72,6 +73,7 @@ class _PVState extends State<PlateauVue> with SingleTickerProviderStateMixin {
         aff[p] = av <= 12 ? (aff[p] + 1) % 24 : (aff[p] + 23) % 24;
         bouge = true;
       }
+      if (bouge) jouerSon('pas');
       if (bouge && mounted) setState(() {});
       if (!bouge) {
         tm?.cancel();
@@ -153,7 +155,10 @@ class _Case extends StatelessWidget {
     final col = _teintes[type]!;
     final d = _sombre(col);
     final nom = t(_lieux[i % 24].$1, _lieux[i % 24].$2);
-    return Padding(
+    return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _fiche(context, i, type),
+        child: Padding(
         padding: EdgeInsets.all(i % 6 == 0 ? 1 : 2),
         child: AnimatedBuilder(
             animation: a,
@@ -172,7 +177,7 @@ class _Case extends StatelessWidget {
                         Expanded(child: Transform.scale(scale: actif ? 1.1 + 0.12 * p : 1.0, child: CustomPaint(painter: _Icone(type, col, d, actif ? p : 0), size: Size.infinite))),
                         Container(height: cell * 0.22, width: double.infinity, color: col.withOpacity(0.15), alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text(nom, style: TextStyle(fontSize: 8, color: d, fontWeight: FontWeight.w700)))),
                       ])));
-            }));
+            })));
   }
 }
 
@@ -288,4 +293,39 @@ class _Icone extends CustomPainter {
 
   @override
   bool shouldRepaint(_Icone old) => old.p != p || old.type != type;
+}
+
+void _fiche(BuildContext ctx, int i, String type) {
+  final col = _teintes[type]!;
+  final x = _leg.firstWhere((e) => e.$1 == type);
+  showModalBottomSheet(
+      context: ctx,
+      backgroundColor: Colors.transparent,
+      builder: (_) => Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [const Color(0xFF0B1230), _sombre(col)]),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: col, width: 2),
+              boxShadow: [BoxShadow(color: col.withOpacity(0.5), blurRadius: 24)]),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              Container(
+                  width: 96,
+                  height: 96,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: col.withOpacity(0.2), border: Border.all(color: col, width: 2)),
+                  child: CustomPaint(painter: _Icone(type, col, Colors.white70, 0.6))),
+              const SizedBox(width: 14),
+              Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${t('CASE', 'TILE')} ${i + 1}', style: const TextStyle(color: Color(0xFF22D3EE), letterSpacing: 3, fontSize: 11, fontWeight: FontWeight.w700)),
+                Text(t(_lieux[i % 24].$1, _lieux[i % 24].$2), style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+                Text(t(x.$2, x.$3).toUpperCase(), style: TextStyle(color: col, letterSpacing: 2, fontWeight: FontWeight.w800)),
+              ])),
+            ]),
+            const SizedBox(height: 14),
+            Text(t(x.$4, x.$5), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 16)),
+          ])));
 }
