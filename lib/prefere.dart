@@ -36,10 +36,13 @@ class _W extends State<PagePrefere> {
   int? pris;
   List<int>? monde;
   bool horsLigne = false;
+  List<String> joueurs = [];
+  int tour = 0;
 
   @override
   void initState() {
     super.initState();
+    joueurs = memoire.getStringList('pref_joueurs') ?? [];
     choisirTheme(0);
   }
 
@@ -77,6 +80,7 @@ class _W extends State<PagePrefere> {
   void suivant() => setState(() {
         HapticFeedback.selectionClick();
         k = serie.isEmpty ? 0 : (k + 1) % serie.length;
+        if (joueurs.isNotEmpty) tour = (tour + 1) % joueurs.length;
         effacer();
       });
 
@@ -116,6 +120,72 @@ class _W extends State<PagePrefere> {
                                 if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX ✓', 'YOUR PICK ✓'), style: st(12))),
                               ]))),
                     ])))));
+  }
+
+  void ajouterJoueur() => saisir(context, t('Nom du joueur', 'Player name'), (s) {
+        final n = s.trim();
+        if (n.isEmpty) return;
+        setState(() => joueurs = [...joueurs, n]);
+        memoire.setStringList('pref_joueurs', joueurs);
+      });
+
+  void gererJoueurs() => showModalBottomSheet(
+      context: context,
+      builder: (d) => StatefulBuilder(
+          builder: (_, maj) => SizedBox(
+              height: 360,
+              child: ListView(padding: const EdgeInsets.all(12), children: [
+                Text(t('Joueurs', 'Players'), style: st(20, clair)),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                    onPressed: () {
+                      Navigator.pop(d);
+                      ajouterJoueur();
+                    },
+                    icon: const Icon(Icons.add),
+                    label: Text(t('Ajouter un joueur', 'Add a player'))),
+                for (final j in joueurs)
+                  ListTile(
+                      title: Text(j, style: TextStyle(color: clair)),
+                      trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () {
+                            joueurs = [...joueurs]..remove(j);
+                            memoire.setStringList('pref_joueurs', joueurs);
+                            if (tour >= joueurs.length) tour = 0;
+                            maj(() {});
+                            setState(() {});
+                          })),
+              ]))));
+
+  Widget bandeau(Color c) {
+    if (joueurs.isEmpty) {
+      return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+          child: TextButton.icon(onPressed: ajouterJoueur, icon: const Icon(Icons.group_add_rounded), label: Text(t('Ajouter des joueurs', 'Add players'))));
+    }
+    final nom = joueurs[tour % joueurs.length];
+    return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 12, 0),
+        child: Row(children: [
+          TweenAnimationBuilder<double>(
+              key: ValueKey('av$tour$nom'),
+              tween: Tween(begin: 0.5, end: 1.0),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.elasticOut,
+              builder: (_, v, w) => Transform.scale(scale: v, child: w),
+              child: CircleAvatar(radius: 20, backgroundColor: c, child: Text(nom[0].toUpperCase(), style: st(18)))),
+          const SizedBox(width: 12),
+          Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('AU TOUR DE', 'TURN OF'), style: st(10, c).copyWith(letterSpacing: 3)),
+            AnimatedSwitcher(
+                duration: const Duration(milliseconds: 400),
+                transitionBuilder: (w, an) => ScaleTransition(scale: an, child: w),
+                child: Text(nom, key: ValueKey('$nom$tour'), maxLines: 1, overflow: TextOverflow.ellipsis, style: st(22, clair))),
+          ])),
+          IconButton(tooltip: t('Joueurs', 'Players'), icon: const Icon(Icons.groups_rounded), onPressed: gererJoueurs),
+        ]));
   }
 
   void relancer() => setState(() {
@@ -214,8 +284,9 @@ class _W extends State<PagePrefere> {
               ])),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: ClipRRect(borderRadius: BorderRadius.circular(6), child: LinearProgressIndicator(value: (k + 1) / serie.length, minHeight: 6, color: th.$3, backgroundColor: surface))),
           Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 4), child: Text(l(p[2]), textAlign: TextAlign.center, maxLines: 2, style: TextStyle(color: doux, fontSize: 14))),
+          bandeau(th.$3),
           moitie(0, p, th.$3, th.$2),
-          CircleAvatar(radius: 22, backgroundColor: surface, child: Text(t('OU', 'OR'), style: st(14, clair))),
+          TweenAnimationBuilder<double>(key: ValueKey('ou$k'), tween: Tween(begin: 0.0, end: 1.0), duration: const Duration(milliseconds: 600), curve: Curves.elasticOut, builder: (_, v, w) => Transform.scale(scale: v, child: Transform.rotate(angle: (1 - v) * 3, child: w)), child: CircleAvatar(radius: 22, backgroundColor: surface, child: Text(t('OU', 'OR'), style: st(14, clair)))),
           moitie(1, p, const Color(0xFF3B47C4), Icons.bolt_rounded),
           SizedBox(
               height: 26,
