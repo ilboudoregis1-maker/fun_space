@@ -1,3 +1,4 @@
+import 'fond_frais.dart';
 import 'sons.dart';
 import 'icones.dart';
 import 'dart:math';
@@ -59,14 +60,15 @@ List<String> casesDe(String cat, int n, {bool melange = false}) {
 }
 
 class PageRoue extends StatefulWidget {
-  const PageRoue({super.key});
+  final String? depart;
+  const PageRoue({super.key, this.depart});
   @override
   State<PageRoue> createState() => _R();
 }
 
 class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   late final a = AnimationController(vsync: this, duration: const Duration(seconds: 5));
-  String cat = gages.keys.first;
+  late String cat = widget.depart ?? gages.keys.first;
   int parts = memoire.getInt('cases') ?? 20;
   bool geante = memoire.getBool('geante2') ?? false;
   int palette = memoire.getInt('palette') ?? -1;
@@ -503,13 +505,6 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.fromLTRB(8, 6, 8, 20), children: [
-        SizedBox(
-            height: 74,
-            child: ListView(scrollDirection: Axis.horizontal, children: [
-              for (final c in gages.keys) tuileCategorie(l(c), iconeDe(c), c == cat, () => changer(c)),
-              tuileCategorie(t('Créer', 'Create'), Icons.add_rounded, false, nouvelleCategorie),
-              ])),
-        const SizedBox(height: 8),
         panneauJoueurs(),
         Container(
             clipBehavior: Clip.antiAlias,
@@ -638,4 +633,49 @@ class _PoulsE extends State<Pouls> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(animation: c, child: widget.child, builder: (_, ch) => Transform.scale(scale: 1 + 0.09 * Curves.easeInOut.transform(c.value), child: ch));
+}
+
+class PageRoueChoix extends StatelessWidget {
+  const PageRoueChoix({super.key});
+
+  Widget carte(BuildContext context, String c, int k) {
+    final col = tonsDe(c, -1).first;
+    return Apparait(
+        delai: 70 * k,
+        Presse(
+            onTap: () => aller(context, Scaffold(appBar: AppBar(title: Text(l(c))), body: SafeArea(child: PageRoue(depart: c)))),
+            child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [col, Color.lerp(col, Colors.black, 0.4)!]),
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: [BoxShadow(color: col.withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 6))]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Flotte(Icon(iconeDe(c), color: Colors.white, size: 44)),
+                  const Spacer(),
+                  Text(l(c), maxLines: 2, style: st(17, Colors.white)),
+                ]))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cles = gages.keys.toList();
+    return Stack(children: [
+      Positioned.fill(child: FondFrais.simple(const [violet, cyan])),
+      ListView(padding: const EdgeInsets.all(16), children: [
+        Apparait(Text(t('Choisis une roue', 'Pick a wheel'), style: st(24, clair))),
+        const SizedBox(height: 4),
+        Apparait(delai: 80, Text(t('Touche une catégorie pour ouvrir la roue', 'Tap a category to open the wheel'), style: TextStyle(color: doux))),
+        const SizedBox(height: 16),
+        GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 14,
+            crossAxisSpacing: 14,
+            childAspectRatio: 1.05,
+            children: [for (var k = 0; k < cles.length; k++) carte(context, cles[k], k)]),
+      ]),
+    ]);
+  }
 }

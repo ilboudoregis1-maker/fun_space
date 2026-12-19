@@ -90,7 +90,7 @@ class _Jx extends State<PageJeux> {
     } else if (k == 5) {
       aller(context, const PageSalle());
     } else {
-      const jeux = [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire()];
+      const jeux = [PageRoueChoix(), JeuVerite(), JeuMorpion(), JeuMemoire()];
       aller(context, Scaffold(appBar: AppBar(title: Text(nom)), body: SafeArea(child: SizedBox.expand(child: jeux[k]))));
     }
   }
