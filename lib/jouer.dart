@@ -268,6 +268,9 @@ class _Mo extends State<JeuMorpion> with SingleTickerProviderStateMixin {
       ]);
 }
 
+const _vIcons = [Icons.rocket_launch_rounded, Icons.bolt_rounded, Icons.favorite_rounded, Icons.star_rounded, Icons.diamond_rounded, Icons.music_note_rounded, Icons.pets_rounded, Icons.local_fire_department_rounded, Icons.cake_rounded, Icons.sports_soccer_rounded, Icons.emoji_events_rounded, Icons.ac_unit_rounded, Icons.wb_sunny_rounded, Icons.nightlight_round, Icons.public_rounded, Icons.auto_awesome_rounded];
+const _vCols = [Color(0xFF22D3EE), Color(0xFFFACC15), Color(0xFFFF4FA3), Color(0xFFFFB020), Color(0xFF38BDF8), Color(0xFF9D5CFF), Color(0xFF14B86A), Color(0xFFFF6B35), Color(0xFFF472B6), Color(0xFF4ADE80), Color(0xFFFACC15), Color(0xFF7DD3FC), Color(0xFFFFB020), Color(0xFFA78BFA), Color(0xFF34D399), Color(0xFFE879F9)];
+
 class JeuMemoire extends StatefulWidget {
   const JeuMemoire({super.key});
   @override
