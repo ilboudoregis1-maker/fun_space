@@ -12,6 +12,7 @@ import 'gages.dart';
 import 'roue.dart';
 import 'compte.dart';
 import 'prefere.dart';
+import 'mes_contacts.dart';
 
 const maxJoueurs = 10;
 
@@ -27,6 +28,150 @@ void _ajouterDette(Map<String, dynamic> d) {
   memoire.setStringList('dettes', [jsonEncode(d), for (final x in l) jsonEncode(x)]);
 }
 
+class PageSalle extends StatefulWidget {
+  const PageSalle({super.key});
+  @override
+  State<PageSalle> createState() => _E();
+}
+
+class _E extends State<PageSalle> {
+  late final noms = memoire.getStringList('joueurs') ?? [pseudo.value];
+
+  void garder() => memoire.setStringList('joueurs', noms);
+
+  String nouveauCode() {
+    const lettres = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final r = Random.secure();
+    return List.generate(5, (_) => lettres[r.nextInt(lettres.length)]).join();
+  }
+
+  void rejoindre() => saisir(context, t('Code de la salle', 'Room code'), (s) {
+        final c = s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+        if (c.length == 5) {
+          ouvrirSalle(c);
+        } else {
+          message(t('Le code fait 5 caractères', 'The code has 5 characters'));
+        }
+      });
+
+  void ajouter() => saisir(context, t('Prénom du joueur', 'Player name'), (s) {
+        final x = couper(s, 20);
+        if (!noms.contains(x) && noms.length < maxJoueurs) {
+          setState(() => noms.add(x));
+          garder();
+        }
+      });
+
+  String? get salleActive => memoire.getString('salle_active');
+
+  void ouvrirSalle(String c) {
+    memoire.setString('salle_active', c);
+    aller(context, PagePartie(code: c));
+  }
+
+  Future<void> partager(String c) async {
+    await Clipboard.setData(ClipboardData(text: t('Rejoins ma salle sur Fun Space ! Code : $c', 'Join my Fun Space room! Code: $c')));
+    message(t('Message copié, colle-le dans ta conversation', 'Message copied, paste it in your chat'));
+  }
+
+  Widget carteSalle(String c) => Container(
+      padding: const EdgeInsets.all(20),
+      decoration: neon(const Color(0xFF14B86A)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(t('TA SALLE', 'YOUR ROOM'), style: st(12, vert).copyWith(letterSpacing: 3)),
+        const SizedBox(height: 8),
+        Center(child: SelectableText(c, style: st(34, clair).copyWith(letterSpacing: 8))),
+        const SizedBox(height: 12),
+        FilledButton.icon(onPressed: () => partager(c), icon: const Icon(Icons.send_rounded), label: Text(t('Envoyer le code', 'Send the code'))),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+            onPressed: () => aller(context, PageContacts(code: c)),
+            icon: const Icon(Icons.group_add_rounded),
+            label: Text(t('Inviter mes contacts', 'Invite my contacts'))),
+        const SizedBox(height: 8),
+        Row(children: [
+          Expanded(
+              child: OutlinedButton.icon(
+                  onPressed: () => ouvrirSalle(c),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text(t('Reprendre', 'Resume')))),
+          IconButton(
+              tooltip: t('Oublier cette salle', 'Forget this room'),
+              onPressed: () => setState(() => memoire.remove('salle_active')),
+              icon: const Icon(Icons.close_rounded)),
+        ]),
+      ]));
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      appBar: AppBar(title: Text(t('Jouer à plusieurs', 'Play together'))),
+      body: ListView(padding: const EdgeInsets.all(16), children: [
+        if (salleActive != null) ...[carteSalle(salleActive!), const SizedBox(height: 12)],
+        Container(
+            padding: const EdgeInsets.all(22),
+            decoration: neon(const Color(0xFF7B2FFF)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(children: [
+                Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(t('EN LIGNE', 'ONLINE'), style: st(12, cyan).copyWith(letterSpacing: 3)),
+                  Text(t('Chacun sur son téléphone', 'Everyone on their own phone'), style: st(21)),
+                ])),
+                const Flotte(Icon(Icons.public_rounded, color: Colors.white, size: 62)),
+              ]),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF3A0B78)),
+                  onPressed: () => ouvrirSalle(nouveauCode()),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(t('Créer une salle', 'Create a room'))),
+            ])),
+        const SizedBox(height: 12),
+        Container(padding: const EdgeInsets.all(22), decoration: neon(const Color(0xFF7B2FFF)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
+                  onPressed: rejoindre,
+                  icon: const Icon(Icons.login_rounded),
+                  label: Text(t('Rejoindre avec un code', 'Join with a code'))),
+            ])),
+        const SizedBox(height: 16),
+        Container(
+            padding: const EdgeInsets.all(20),
+            decoration: verre(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(t('EN LOCAL', 'LOCAL'), style: st(12, accent).copyWith(letterSpacing: 3)),
+              Text(t('Un téléphone qu’on se passe', 'One phone passed around'), style: st(19, clair)),
+              const SizedBox(height: 14),
+              Wrap(spacing: 8, runSpacing: 4, children: [
+                for (final n in noms)
+                  InputChip(
+                      avatar: CircleAvatar(backgroundColor: const Color(0xFF7B2FFF), child: Text(n.isEmpty ? '?' : n[0].toUpperCase(), style: st(12))),
+                      label: Text(n),
+                      onDeleted: () => setState(() {
+                            noms.remove(n);
+                            garder();
+                          })),
+                if (noms.length < maxJoueurs) ActionChip(avatar: const Icon(Icons.person_add_rounded, size: 18), label: Text(t('Ajouter', 'Add')), onPressed: ajouter),
+              ]),
+              const SizedBox(height: 8),
+              Text('${noms.length} / $maxJoueurs ${t('joueurs', 'players')}', style: TextStyle(color: doux)),
+              const SizedBox(height: 12),
+              FilledButton(
+                  onPressed: noms.isEmpty ? null : () => aller(context, PagePartie(locaux: [...noms])),
+                  child: Text(noms.length == 1 ? t('Jouer en solo', 'Play solo') : t('Commencer', 'Start'))),
+            ])),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+            onPressed: () => aller(context, const PageDettes()),
+            icon: const Icon(Icons.receipt_long_rounded),
+            label: Text(t('Qui doit quoi', 'Who owes what'))),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+            onPressed: () => aller(context, const PageContacts()),
+            icon: const Icon(Icons.people_alt_rounded),
+            label: Text(t('Mes contacts', 'My contacts'))),
+      ]));
+}
 
 class PageDettes extends StatefulWidget {
   const PageDettes({super.key});
@@ -101,6 +246,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
           if (onglets.index == 0 && chatOuvert) nonLus = 0;
         }));
     if (enLigne) connecter();
+    if (enLigne) chargerSalle();
   }
 
   void connecter() {
@@ -173,6 +319,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     canal?.sendBroadcastMessage(event: 'chat', payload: m);
     saisie.clear();
     recevoir([m]);
+    sauverChat();
   }
 
   @override
@@ -191,9 +338,35 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
 
   void envoyer() => canal?.sendBroadcastMessage(event: 'etat', payload: etat);
 
+  Future<void> chargerSalle() async {
+    try {
+      final r = await base.from('fs_salles').select('etat,chat').eq('code', widget.code!).maybeSingle();
+      if (r == null || !mounted) return;
+      final e = r['etat'];
+      if (e is Map && (e['v'] as num? ?? 0) > (etat['v'] as num)) setState(() => etat = Map<String, dynamic>.from(e));
+      final ch = r['chat'];
+      if (ch is List) recevoir(ch);
+    } catch (_) {}
+  }
+
+  Future<void> sauverEtat() async {
+    if (!enLigne || !chef) return;
+    try {
+      await base.from('fs_salles').upsert({'code': widget.code, 'chef': base.auth.currentUser?.id, 'etat': etat});
+    } catch (_) {}
+  }
+
+  Future<void> sauverChat() async {
+    if (!enLigne) return;
+    try {
+      await base.from('fs_salles').upsert({'code': widget.code, 'chat': discussion});
+    } catch (_) {}
+  }
+
   void maj(Map<String, dynamic> changement) {
     setState(() => etat = {...etat, ...changement, 'v': (etat['v'] as num).toInt() + 1});
     envoyer();
+    sauverEtat();
   }
 
   void tirer(Map<String, dynamic> d) => maj({
