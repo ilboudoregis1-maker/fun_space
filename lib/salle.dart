@@ -247,6 +247,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
         }));
     if (enLigne) connecter();
     if (enLigne) chargerSalle();
+    if (enLigne) memoire.setString('salle_active', widget.code!);
   }
 
   void connecter() {
@@ -320,6 +321,13 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     saisie.clear();
     recevoir([m]);
     sauverChat();
+  }
+
+  Future<void> finirJeu() async {
+    await sauverEtat();
+    await sauverChat();
+    memoire.remove('salle_active');
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -556,6 +564,18 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     final enAttente = enLigne && (!connecte || complet);
     return Scaffold(
         appBar: AppBar(
+            actions: [
+              if (enLigne) ...[
+                IconButton(
+                    tooltip: t('Pause : je reviens plus tard', 'Pause: I will be back'),
+                    icon: const Icon(Icons.pause_circle_outline_rounded),
+                    onPressed: () => Navigator.of(context).pop()),
+                IconButton(
+                    tooltip: t('Fin du jeu : sauvegarder', 'End game: save'),
+                    icon: const Icon(Icons.stop_circle_rounded),
+                    onPressed: finirJeu),
+              ],
+            ],
             title: Text(enLigne ? '${t('Salle', 'Room')} ${widget.code}' : t('Partie locale', 'Local game')),
             actions: [
               if (enLigne)
