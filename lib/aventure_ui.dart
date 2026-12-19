@@ -99,14 +99,14 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
           child: Container(
               width: double.infinity,
               margin: const EdgeInsets.only(top: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
               decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: cols[0].withOpacity(0.5), blurRadius: 12)]),
               child: Row(children: [
                 Text(ico, style: const TextStyle(fontSize: 28)),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(titre, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                  Text(titre, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
                   Text(sous, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                 ])),
                 const Icon(Icons.chevron_right_rounded, color: Colors.white),
@@ -143,13 +143,13 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
                             Text(widget.joueur.toUpperCase(), style: const TextStyle(color: Colors.white54, letterSpacing: 3, fontSize: 11)),
                             const SizedBox(height: 10),
                             Stack(alignment: Alignment.center, children: [
-                              Transform.rotate(angle: c.value * 2 * pi, child: CustomPaint(size: const Size(110, 110), painter: _Anneau(couleur))),
-                              Text(widget.icone, style: const TextStyle(fontSize: 54)),
+                              Transform.rotate(angle: c.value * 2 * pi, child: CustomPaint(size: const Size(150, 150), painter: _Anneau(couleur))),
+                              Text(widget.icone, style: const TextStyle(fontSize: 76)),
                             ]),
                             const SizedBox(height: 10),
-                            Text(widget.titre, textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: couleur, blurRadius: 12)])),
+                            Text(widget.titre, textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: couleur, blurRadius: 12)])),
                             const SizedBox(height: 10),
-                            Text(widget.question, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 17)),
+                            Text(widget.question, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.25)),
                             const SizedBox(height: 6),
                             bouton('🎲', widget.a, '${t('Risque', 'Risk')} · ${widget.risque}% ${t('de réussite', 'success')}', [couleur, const Color(0xFF7B2FFF)], 0),
                             bouton('🛡️', widget.b, t('Sans risque', 'Safe'), [const Color(0xFF0E9FB5), const Color(0xFF14B86A)], 1),

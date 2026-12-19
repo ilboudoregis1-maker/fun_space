@@ -28,19 +28,39 @@ const _leg = <(String, String, String, String, String)>[
 
 Color _sombre(Color c) => HSLColor.fromColor(c).withLightness(0.25).toColor();
 
+const _cols = 6, _rows = 8, _cell = 108.0;
+
 Offset _pt(int i) {
-  final s = i ~/ 6, j = (i % 6).toDouble();
-  switch (s) {
-    case 0:
-      return Offset(j, 0);
-    case 1:
-      return Offset(6, j);
-    case 2:
-      return Offset(6 - j, 6);
-    default:
-      return Offset(0, 6 - j);
-  }
+  if (i < 6) return Offset(i.toDouble(), 0);
+  if (i < 13) return Offset(5, (i - 5).toDouble());
+  if (i < 18) return Offset(5 - (i - 12).toDouble(), 7);
+  return Offset(0, 6 - (i - 18).toDouble());
 }
+
+void ouvrirLegende(BuildContext ctx) => showModalBottomSheet(
+    context: ctx,
+    backgroundColor: Colors.transparent,
+    builder: (_) => Container(
+        margin: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: const Color(0xFF0B1230), borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFF22D3EE), width: 1.5)),
+        child: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(t('LÉGENDE', 'LEGEND'), style: const TextStyle(color: Color(0xFF22D3EE), letterSpacing: 4, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          for (final x in _leg)
+            Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(children: [
+                  SizedBox(width: 42, height: 42, child: CustomPaint(painter: _Icone(x.$1, _teintes[x.$1]!, Colors.white54, 0))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(t(x.$2, x.$3), style: TextStyle(color: _teintes[x.$1], fontWeight: FontWeight.w800, fontSize: 17)),
+                    Text(t(x.$4, x.$5), style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  ])),
+                ])),
+        ]))));
 
 class PlateauVue extends StatefulWidget {
   final List<String> types;
@@ -55,10 +75,39 @@ class PlateauVue extends StatefulWidget {
   State<PlateauVue> createState() => _PVState();
 }
 
-class _PVState extends State<PlateauVue> with SingleTickerProviderStateMixin {
+class _PVState extends State<PlateauVue> with TickerProviderStateMixin {
   late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat(reverse: true);
+  late final AnimationController cam = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+  late final Animation<double> camCourbe = CurvedAnimation(parent: cam, curve: Curves.easeInOutCubic);
+  final tc = TransformationController();
+  Matrix4Tween? tw;
   late List<int> aff = [...widget.pos];
   Timer? tm;
+  Size vue = Size.zero;
+  String? cleCam;
+
+  @override
+  void initState() {
+    super.initState();
+    camCourbe.addListener(() {
+      final w = tw;
+      if (w != null) tc.value = w.transform(camCourbe.value);
+    });
+  }
+
+  void suivre() {
+    if (!mounted || vue == Size.zero || aff.isEmpty) return;
+    final p = _pt(aff[widget.idx.clamp(0, aff.length - 1)]);
+    final sc = tc.value.getMaxScaleOnAxis();
+    const wx = _cols * _cell, wy = _rows * _cell;
+    double borne(double v, double lo, double hi) => v < lo ? lo : (v > hi ? hi : v);
+    var tx = vue.width / 2 - (p.dx + 0.5) * _cell * sc;
+    var ty = vue.height * 0.36 - (p.dy + 0.5) * _cell * sc;
+    tx = wx * sc <= vue.width ? (vue.width - wx * sc) / 2 : borne(tx, vue.width - wx * sc, 0);
+    ty = wy * sc <= vue.height ? (vue.height - wy * sc) / 2 : borne(ty, vue.height - wy * sc, 0);
+    tw = Matrix4Tween(begin: tc.value.clone(), end: Matrix4(sc, 0, 0, 0, 0, sc, 0, 0, 0, 0, 1, 0, tx, ty, 0, 1));
+    cam.forward(from: 0);
+  }
 
   @override
   void didUpdateWidget(PlateauVue old) {
@@ -86,59 +135,54 @@ class _PVState extends State<PlateauVue> with SingleTickerProviderStateMixin {
   void dispose() {
     tm?.cancel();
     c.dispose();
+    cam.dispose();
+    tc.dispose();
     super.dispose();
   }
-
-  Widget legende() => Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(18)),
-      child: Wrap(spacing: 14, runSpacing: 8, alignment: WrapAlignment.center, children: [
-        for (final x in _leg)
-          GestureDetector(
-              onTap: () => message(t(x.$4, x.$5)),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                SizedBox(width: 26, height: 26, child: CustomPaint(painter: _Icone(x.$1, _teintes[x.$1]!, _sombre(_teintes[x.$1]!), 0))),
-                const SizedBox(width: 4),
-                Text(t(x.$2, x.$3), style: TextStyle(color: clair, fontSize: 12)),
-              ])),
-      ]));
 
   @override
   Widget build(BuildContext context) {
     final ps = aff.length == widget.pos.length ? aff : widget.pos;
     final actifPos = ps.isEmpty ? -1 : ps[widget.idx.clamp(0, ps.length - 1)];
-    return Column(children: [
-      LayoutBuilder(builder: (ctx, bc) {
-        final side = bc.maxWidth;
-        final cell = side / 7;
-        return SizedBox(
-            width: side,
-            height: side,
-            child: Stack(children: [
-              Positioned.fill(child: widget.fond),
-              for (var i = 0; i < widget.types.length; i++)
-                Positioned(
-                    left: _pt(i).dx * cell,
-                    top: _pt(i).dy * cell,
-                    width: cell,
-                    height: cell,
-                    child: _Case(i: i, type: widget.types[i], cell: cell, actif: i == actifPos && !widget.fin, a: c)),
-              Positioned(left: cell, top: cell, width: cell * 5, height: cell * 5, child: widget.centre),
-              for (var p = 0; p < ps.length; p++)
-                AnimatedPositioned(
-                    duration: const Duration(milliseconds: 240),
-                    curve: Curves.linear,
-                    left: _pt(ps[p]).dx * cell + (((p % 3) - 1) * cell * 0.13),
-                    top: _pt(ps[p]).dy * cell + ((p ~/ 3) * cell * 0.16) - cell * 0.1,
-                    width: cell,
-                    height: cell,
-                    child: Center(child: AnimatedScale(scale: p == widget.idx && !widget.fin ? 1.25 : 1.0, duration: const Duration(milliseconds: 300), child: widget.pion(p, cell * 0.62)))),
-            ]));
-      }),
-      const SizedBox(height: 10),
-      legende(),
-    ]);
+    const wx = _cols * _cell, wy = _rows * _cell;
+    return LayoutBuilder(builder: (ctx, bc) {
+      vue = Size(bc.maxWidth, bc.maxHeight);
+      final cle = '${widget.idx}:$actifPos';
+      if (cle != cleCam) {
+        cleCam = cle;
+        WidgetsBinding.instance.addPostFrameCallback((_) => suivre());
+      }
+      return InteractiveViewer(
+          transformationController: tc,
+          constrained: false,
+          minScale: 0.45,
+          maxScale: 1.8,
+          boundaryMargin: const EdgeInsets.all(120),
+          child: SizedBox(
+              width: wx,
+              height: wy,
+              child: Stack(children: [
+                Positioned.fill(child: Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0A2540), Color(0xFF0B3B4A), Color(0xFF0A2540)])))),
+                Positioned(left: _cell, top: _cell, width: _cell * 4, height: _cell * 6, child: ClipRRect(borderRadius: BorderRadius.circular(30), child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: 560, height: 500, child: widget.fond)))),
+                for (var i = 0; i < widget.types.length; i++)
+                  Positioned(
+                      left: _pt(i).dx * _cell,
+                      top: _pt(i).dy * _cell,
+                      width: _cell,
+                      height: _cell,
+                      child: _Case(i: i, type: widget.types[i], cell: _cell, actif: i == actifPos && !widget.fin, a: c)),
+                Positioned(left: _cell, top: _cell * 2.5, width: _cell * 4, height: _cell * 3, child: widget.centre),
+                for (var p = 0; p < ps.length; p++)
+                  AnimatedPositioned(
+                      duration: const Duration(milliseconds: 240),
+                      curve: Curves.linear,
+                      left: _pt(ps[p]).dx * _cell + (((p % 3) - 1) * _cell * 0.13),
+                      top: _pt(ps[p]).dy * _cell + ((p ~/ 3) * _cell * 0.16) - _cell * 0.1,
+                      width: _cell,
+                      height: _cell,
+                      child: Center(child: AnimatedScale(scale: p == widget.idx && !widget.fin ? 1.25 : 1.0, duration: const Duration(milliseconds: 300), child: widget.pion(p, _cell * 0.66)))),
+              ])));
+    });
   }
 }
 
@@ -173,9 +217,9 @@ class _Case extends StatelessWidget {
                   child: ClipRRect(
                       borderRadius: BorderRadius.circular(cell * 0.13),
                       child: Column(children: [
-                        Container(height: cell * 0.24, width: double.infinity, color: col, alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text(i == 0 ? t('DÉPART', 'START') : '${i + 1}', style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)))),
+                        Container(height: cell * 0.24, width: double.infinity, color: col, alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text(i == 0 ? t('DÉPART', 'START') : '${i + 1}', style: TextStyle(color: Colors.white, fontSize: cell * 0.17, fontWeight: FontWeight.w800)))),
                         Expanded(child: Transform.scale(scale: actif ? 1.1 + 0.12 * p : 1.0, child: CustomPaint(painter: _Icone(type, col, d, actif ? p : 0), size: Size.infinite))),
-                        Container(height: cell * 0.22, width: double.infinity, color: col.withOpacity(0.15), alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text(nom, style: TextStyle(fontSize: 8, color: d, fontWeight: FontWeight.w700)))),
+                        Container(height: cell * 0.22, width: double.infinity, color: col.withOpacity(0.15), alignment: Alignment.center, child: FittedBox(fit: BoxFit.scaleDown, child: Text(nom, style: TextStyle(fontSize: cell * 0.15, color: d, fontWeight: FontWeight.w700)))),
                       ])));
             })));
   }
