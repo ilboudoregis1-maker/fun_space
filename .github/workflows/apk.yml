@@ -15,11 +15,11 @@ jobs:
       - run: |
           sed -i 's/^flutter:/flutter:\n  assets:\n    - assets\/jeu\/\n    - assets\/sons\//' pubspec.yaml
       - run: |
-          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging audioplayers sensors_plus
+          flutter pub add open_filex path_provider http supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging audioplayers sensors_plus
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <application|' $M
+          sed -i 's|<application|<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application|' $M
           if [ -f android/app/build.gradle.kts ]; then
             G=android/app/build.gradle.kts
             sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' $G

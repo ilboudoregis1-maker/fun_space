@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'commun.dart';
 import 'compte.dart';
 import 'distant.dart';
+import 'maj_apk.dart';
 
 /// Numéro de la version installée (donné à la compilation).
 const versionInstallee = int.fromEnvironment('BUILD');
@@ -29,9 +30,7 @@ Future<void> ouvrirMaj() async {
     message(t('Lien de mise à jour indisponible', 'Update link unavailable'));
     return;
   }
-  await essayer(() async {
-    await launchUrl(u, mode: LaunchMode.externalApplication);
-  });
+  await installerMaj(u.toString());
 }
 
 Future<void> verifierMaj() async {
