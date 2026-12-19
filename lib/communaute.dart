@@ -1042,6 +1042,34 @@ class PageDM extends StatefulWidget {
 }
 
 class _DMState extends State<PageDM> {
+  Future<void> _sanction(BuildContext ctx) async {
+    try {
+      final deja = await _sb.from('fs_sanctions').select('target_id').eq('from_id', _uid!).eq('target_id', widget.peerId);
+      final actif = (deja as List).isNotEmpty;
+      if (!ctx.mounted) return;
+      final ok = await showDialog<bool>(
+          context: ctx,
+          builder: (d) => AlertDialog(
+                backgroundColor: _card,
+                title: Text(actif ? 'Lever la sanction ?' : 'Sanctionner ${widget.peerName} ?', style: _b),
+                content: Text(actif ? '${widget.peerName} pourra de nouveau t’écrire et réagir à tes publications.' : '${widget.peerName} ne pourra plus t’écrire ni réagir à tes publications.', style: _g),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
+                  FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(actif ? 'Lever' : 'Sanctionner')),
+                ],
+              ));
+      if (ok != true) return;
+      if (actif) {
+        await _sb.from('fs_sanctions').delete().eq('from_id', _uid!).eq('target_id', widget.peerId);
+      } else {
+        await _sb.from('fs_sanctions').insert({'from_id': _uid, 'target_id': widget.peerId});
+      }
+      if (mounted) _msg(context, actif ? 'Sanction levée' : 'Personne sanctionnée');
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
   final _c = TextEditingController();
   late final Stream<List<_M>> _s = _sb
       .from('fs_messages')
@@ -1051,6 +1079,13 @@ class _DMState extends State<PageDM> {
   Future<void> _envoyer() async {
     final t = _c.text.trim();
     if (t.isEmpty) return;
+    try {
+      final s = await _sb.from('fs_sanctions').select('from_id').eq('from_id', widget.peerId).eq('target_id', _uid!);
+      if ((s as List).isNotEmpty) {
+        if (mounted) _msg(context, 'Tu ne peux plus écrire à cette personne');
+        return;
+      }
+    } catch (_) {}
     _c.clear();
     try {
       await _sb.from('fs_messages').insert({
@@ -1076,7 +1111,7 @@ class _DMState extends State<PageDM> {
             const SizedBox(width: 10),
             Text(widget.peerName),
           ]),
-          actions: [IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {})))],
+          actions: [IconButton(tooltip: 'Sanctionner', icon: const Icon(Icons.gavel_rounded), onPressed: () => _sanction(context)), IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {})))],
         ),
         body: Column(children: [
           Expanded(
