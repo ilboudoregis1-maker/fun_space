@@ -125,7 +125,7 @@ class _BanniereEtat extends State<BanniereDuos> with SingleTickerProviderStateMi
               Row(children: [
                 AnimatedBuilder(
                     animation: c,
-                    builder: (_, __) => Transform.translate(offset: Offset(0, -7 * sin(c.value * 2 * pi).abs()), child: Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 46)))),
+                    builder: (_, __) => Transform.translate(offset: Offset(0, -7 * sin(c.value * 2 * pi).abs()), child: Icon(couple ? Icons.favorite_rounded : Icons.handshake_rounded, size: 46, color: Colors.white))),
                 const SizedBox(width: 14),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -260,7 +260,7 @@ class _PageDuoEtat extends State<PageDuoClassement> with SingleTickerProviderSta
         child: Row(children: [
           AnimatedBuilder(
               animation: c,
-              builder: (_, __) => Transform.rotate(angle: sin(c.value * 2 * pi) * 0.12, child: Transform.scale(scale: 1 + 0.06 * sin(c.value * 4 * pi), child: Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 62))))),
+              builder: (_, __) => Transform.rotate(angle: sin(c.value * 2 * pi) * 0.12, child: Transform.scale(scale: 1 + 0.06 * sin(c.value * 4 * pi), child: Icon(couple ? Icons.favorite_rounded : Icons.handshake_rounded, size: 62, color: Colors.white)))),
           const SizedBox(width: 14),
           Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -703,7 +703,7 @@ class _SynchroEtat extends State<PageSynchroDuo> with TickerProviderStateMixin {
       child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            AnimatedBuilder(animation: pulse, builder: (_, __) => Transform.scale(scale: 1 + 0.12 * pulse.value, child: Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 76)))),
+            AnimatedBuilder(animation: pulse, builder: (_, __) => Transform.scale(scale: 1 + 0.12 * pulse.value, child: Icon(couple ? Icons.favorite_rounded : Icons.handshake_rounded, size: 76, color: Colors.white))),
             const SizedBox(height: 18),
             Text(t('En attente de ton partenaire…', 'Waiting for your partner…'), style: _w(20, color: clair), textAlign: TextAlign.center),
             const SizedBox(height: 6),
