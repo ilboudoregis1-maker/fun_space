@@ -173,19 +173,19 @@ class SectionsDuos extends StatelessWidget {
             GestureDetector(
                 onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => PageDuoClassement(type: ty))),
                 child: Container(
-                    height: 180,
-                    padding: const EdgeInsets.all(16),
+                    height: 112,
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: cols),
                         borderRadius: BorderRadius.circular(26),
                         boxShadow: [BoxShadow(color: cols[0].withOpacity(0.32), blurRadius: 16, offset: const Offset(0, 8))]),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                      Flotte(Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 42))),
-                      const SizedBox(height: 12),
-                      Text(couple ? t('Meilleurs couples', 'Best couples') : t('Meilleurs amis', 'Best friends'), textAlign: TextAlign.center, style: _w(18)),
+                      Flotte(Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 30))),
+                      const SizedBox(height: 6),
+                      Text(couple ? t('Meilleurs couples', 'Best couples') : t('Meilleurs amis', 'Best friends'), textAlign: TextAlign.center, style: _w(15)),
                       const SizedBox(height: 2),
                       Text(couple ? t('Jouez à deux, grimpez au classement', 'Play together, climb the ranks') : t('Prouvez que vous vous connaissez', 'Prove you know each other'),
-                          textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: _w(12, color: Colors.white70, poids: FontWeight.w600)),
+                          textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: _w(11, color: Colors.white70, poids: FontWeight.w600)),
                     ]))),
             delai: delai));
   }
