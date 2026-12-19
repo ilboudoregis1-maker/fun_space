@@ -249,6 +249,7 @@ class _Me extends State<JeuMemoire> {
   }
 
   void gagne() {
+    jouerSon('victoire');
     final et = coups <= paires + paires ~/ 2 ? 3 : (coups <= paires * 2 ? 2 : 1);
     if (niveau >= sauve && niveau < 100) memoire.setStringList('mem_max', ['${niveau + 1}']);
     showDialog(
@@ -387,9 +388,11 @@ class _Ma extends State<JeuMains> {
       tel = autre;
       if ((k - autre + 3) % 3 == 1) {
         gagnes++;
+        jouerSon('gagne');
         gagner(2);
       } else if (k != autre) {
         perdus++;
+        jouerSon('piege');
       }
     });
   }

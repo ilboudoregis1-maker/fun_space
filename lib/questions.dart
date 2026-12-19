@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -85,6 +86,7 @@ class _Q extends State<PageQuestions> {
       final r = await base.from('ano_questions').insert({'texte': couper(texte, 300)}).select('code').single();
       saisie.clear();
       gagner(5);
+      jouerSon('bonus');
       await charger();
       await partager(texte, r['code'] as String);
     } catch (e) {
