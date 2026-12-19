@@ -1,3 +1,4 @@
+import 'plateau_vue.dart';
 import 'sons.dart';
 import 'icones.dart';
 import 'dart:convert';
@@ -222,6 +223,39 @@ Offset _xy(int i) {
     default:
       return Offset(0, 6 - j);
   }
+}
+
+const _evDefis = <(String, int, int)>[
+  ('🌊 Tu traverses la rivière à la nage', 2, 0),
+  ('🧗 Tu escalades la falaise', 2, 1),
+  ('🐊 Un crocodile te poursuit', 0, -2),
+  ('🪤 Tu tombes dans un filet', -1, 0),
+  ('🌿 Raccourci dans la jungle', 1, 3),
+  ('🏹 Tu rates ta cible', 0, -1),
+  ('🔥 Tu allumes un feu de camp', 1, 0),
+  ('🦜 Un perroquet te guide', 1, 2),
+];
+const _evMystere = <(String, int, int)>[
+  ('🗝️ Tu trouves une clé ancienne', 2, 0),
+  ('🧙 Un sage te donne une potion', 1, 2),
+  ('👻 Un fantôme te fait fuir', 0, -2),
+  ('📜 Une carte au trésor', 3, 0),
+  ('🌀 Un portail te téléporte', 0, 4),
+  ('🦇 Des chauves-souris te sèment', -1, -1),
+];
+
+String _aventure(Map<String, dynamic> e, int i, String type, Random r) {
+  final l = type == 'defi' ? _evDefis : _evMystere;
+  final v = l[r.nextInt(l.length)];
+  _s(e, 'pts', i, max(0, _g(e, 'pts', i) + v.$2));
+  if (v.$3 > 0) {
+    _deplacer(e, i, v.$3);
+  } else if (v.$3 < 0) {
+    _s(e, 'pos', i, max(0, _g(e, 'pos', i) + v.$3));
+  }
+  final g = v.$2 > 0 ? ' (+${v.$2} pts)' : v.$2 < 0 ? ' (${v.$2} pt)' : '';
+  final m = v.$3 > 0 ? ' · +${v.$3} cases' : v.$3 < 0 ? ' · ${v.$3} cases' : '';
+  return '${v.$1}$g$m';
 }
 
 class PagePlateau extends StatefulWidget {
@@ -488,10 +522,12 @@ class _PlateauEtat extends State<PagePlateau> {
       default:
         info += type == 'defi' ? ' · 🎯 Défi !' : ' · ❓ Question !';
     }
+    if (type == 'defi' || type == 'question') info = '$nom : $d · ${_aventure(e, i, type, _r)}';
     e['info'] = info;
     if (type == 'defi' || type == 'question') {
       e['phase'] = 'carte';
-      e['carte'] = tirer(type);
+      e['carte'] = null;
+      _suivant(e);
     } else if (type == 'rejoue') {
       e['phase'] = 'des';
     } else {
@@ -687,57 +723,19 @@ class _PlateauEtat extends State<PagePlateau> {
     return SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(children: [
-          LayoutBuilder(builder: (ctx, c) {
-            final side = min(c.maxWidth, 420.0);
-            final cell = side / 7;
-            return Transform(alignment: Alignment.center, transform: Matrix4.identity()..setEntry(3, 2, 0.0009)..rotateX(0.3), child: SizedBox(width: side, height: side,
-                child: Stack(children: [
-                  Positioned.fill(child: _ile(mode)),
-                  for (var i = 0; i < _n; i++)
-                    Positioned(
-                        left: _xy(i).dx * cell,
-                        top: _xy(i).dy * cell,
-                        width: cell,
-                        height: cell,
-                        child: Padding(
-                            padding: const EdgeInsets.all(1.5),
-                            child: Container(
-                                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_teinte[_typesCases[i]]!.withOpacity(0.95), HSLColor.fromColor(_teinte[_typesCases[i]]!).withLightness(0.32).toColor()]), borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white.withOpacity(0.55), width: 1.2), boxShadow: [BoxShadow(color: HSLColor.fromColor(_teinte[_typesCases[i]]!).withLightness(0.18).toColor(), offset: Offset(0, cell * 0.07), blurRadius: 0), BoxShadow(color: _teinte[_typesCases[i]]!.withOpacity(0.55), blurRadius: 10)]),
-                                child: Stack(children: [
-                                  Center(child: Text(_emoji[_typesCases[i]]!, style: TextStyle(fontSize: cell * 0.36))),
-                                  
-                                ])))),
-                  for (var p = 0; p < noms.length; p++)
-                    AnimatedPositioned(
-                        duration: const Duration(milliseconds: 750),
-                        curve: Curves.easeInOutCubic,
-                        left: _xy(_gi('pos', p)).dx * cell + (((p % 3) - 1) * cell * 0.13),
-                        top: _xy(_gi('pos', p)).dy * cell + ((p ~/ 3) * cell * 0.16) - cell * 0.1,
-                        width: cell,
-                        height: cell,
-                        child: Center(
-                            child: AnimatedScale(
-                                scale: p == idx && phase != 'fin' ? 1.25 : 1.0,
-                                duration: const Duration(milliseconds: 300),
-                                child: _Bob(
-                                    actif: p == idx,
-                                    child: Container(
-                                        decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]),
-                                        child: avN('${noms[p]}', p, cell * 0.62)))))),
-                  Positioned(
-                      left: cell,
-                      top: cell,
-                      width: cell * 5,
-                      height: cell * 5,
-                      child: Center(
-                          child: FittedBox(
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(t('TOUR', 'ROUND'), style: const TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
-                        Text('${min(tour, tours)} / $tours', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
-                        AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
-                      ])))),
-                ])));
-          }),
+          PlateauVue(
+            types: _typesCases,
+            pos: [for (var p = 0; p < noms.length; p++) _gi('pos', p)],
+            idx: idx,
+            fin: phase == 'fin',
+            fond: _ile(mode),
+            pion: (p, s) => _Bob(actif: p == idx, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]), child: avN('${noms[p]}', p, s))),
+            centre: Center(child: FittedBox(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(t('TOUR', 'ROUND'), style: const TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
+              Text('${min(tour, tours)} / $tours', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
+              AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
+            ]))),
+          ),
           const SizedBox(height: 12),
           panneau(context),
           const SizedBox(height: 12),
