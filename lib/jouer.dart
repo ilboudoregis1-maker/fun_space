@@ -504,6 +504,7 @@ class JeuMains extends StatefulWidget {
 
 class _Ma extends State<JeuMains> {
   static const mains = ['✊', '✋', '✌️'];
+  static const mainsIc = [Icons.sports_mma_rounded, Icons.back_hand_rounded, Icons.content_cut_rounded];
   int? moi, tel;
   int gagnes = 0, perdus = 0;
 
@@ -535,14 +536,14 @@ class _Ma extends State<JeuMains> {
             child: moi == null
                 ? Text(t('Choisis ta main', 'Pick your hand'), style: st(22))
                 : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text('${mains[moi!]}  VS  ${mains[tel!]}', style: st(52)),
+                    Row(mainAxisSize: MainAxisSize.min, children: [Icon(mainsIc[moi!], size: 56, color: Colors.white), Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text('VS', style: st(22))), Icon(mainsIc[tel!], size: 56, color: Colors.white)]),
                     const SizedBox(height: 8),
                     Text(moi == tel ? t('Égalité', 'Tie') : (moi! - tel! + 3) % 3 == 1 ? t('Gagné !', 'You win!') : t('Perdu', 'You lose'), style: st(22)),
                   ])),
         const SizedBox(height: 18),
         Row(children: [
           for (var k = 0; k < 3; k++)
-            Expanded(child: Presse(onTap: () => jouer(k), child: Container(height: 100, margin: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.center, decoration: verre(), child: Text(mains[k], style: const TextStyle(fontSize: 50))))),
+            Expanded(child: Presse(onTap: () => jouer(k), child: Container(height: 100, margin: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.center, decoration: verre(), child: Icon(mainsIc[k], size: 46, color: const Color(0xFF0E9FB5))))),
         ]),
       ]);
 }

@@ -93,7 +93,7 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
     super.dispose();
   }
 
-  Widget bouton(String ico, String titre, String sous, List<Color> cols, int k) => Opacity(
+  Widget bouton(IconData ico, String titre, String sous, List<Color> cols, int k) => Opacity(
       opacity: widget.mien ? 1 : 0.45,
       child: GestureDetector(
           onTap: widget.mien ? () => widget.onChoix(k) : null,
@@ -103,7 +103,7 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
               decoration: BoxDecoration(gradient: LinearGradient(colors: cols), borderRadius: BorderRadius.circular(18), boxShadow: [BoxShadow(color: cols[0].withOpacity(0.5), blurRadius: 12)]),
               child: Row(children: [
-                Text(ico, style: const TextStyle(fontSize: 28)),
+                Icon(ico, color: Colors.white, size: 30),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -152,8 +152,8 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
                             const SizedBox(height: 10),
                             Text(widget.question, textAlign: TextAlign.center, style: TextStyle(color: clair, fontSize: 21, height: 1.25)),
                             const SizedBox(height: 6),
-                            bouton('🎲', widget.a, '${t('Risque', 'Risk')} · ${widget.risque}% ${t('de réussite', 'success')}', [couleur, const Color(0xFF7B2FFF)], 0),
-                            bouton('🛡️', widget.b, t('Sans risque', 'Safe'), [const Color(0xFF0E9FB5), const Color(0xFF14B86A)], 1),
+                            bouton(Icons.casino_rounded, widget.a, '${t('Risque', 'Risk')} · ${widget.risque}% ${t('de réussite', 'success')}', [couleur, const Color(0xFF7B2FFF)], 0),
+                            bouton(Icons.shield_rounded, widget.b, t('Sans risque', 'Safe'), [const Color(0xFF0E9FB5), const Color(0xFF14B86A)], 1),
                             if (!widget.mien) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${widget.joueur} ${t('réfléchit…', 'is thinking…')}', style: TextStyle(color: doux, fontStyle: FontStyle.italic))),
                           ])));
                 })));

@@ -13,7 +13,7 @@ class PageEntreePlateau extends StatefulWidget {
 
 const _violet = Color(0xFF7B2FFF);
 const _rose = Color(0xFFF0309A);
-const _flottants = ['🎲', '⭐', '🎯', '❓', '🏁', '🔁', '💥', '🪙', '🎉', '🧭'];
+const _flottants = [Icons.casino_rounded, Icons.star_rounded, Icons.gps_fixed_rounded, Icons.help_rounded, Icons.flag_rounded, Icons.replay_rounded, Icons.bolt_rounded, Icons.toll_rounded, Icons.celebration_rounded, Icons.explore_rounded];
 
 class _EntreeEtat extends State<PageEntreePlateau> with TickerProviderStateMixin {
   late final AnimationController fond = AnimationController(vsync: this, duration: const Duration(seconds: 20))..repeat();
@@ -57,7 +57,7 @@ class _EntreeEtat extends State<PageEntreePlateau> with TickerProviderStateMixin
                           Positioned(
                               left: ((i * 0.37) % 1.0) * (bc.maxWidth - 40) + sin(fond.value * 2 * pi * (1 + i % 2) + i) * 14,
                               top: bc.maxHeight * (1 - ((i * 0.11 + fond.value * (1 + i % 2)) % 1.0)) - 30,
-                              child: Opacity(opacity: 0.22, child: Transform.rotate(angle: sin(fond.value * 2 * pi + i) * 0.5, child: Text(_flottants[i], style: TextStyle(fontSize: 24.0 + (i % 3) * 9)))))
+                              child: Opacity(opacity: 0.22, child: Transform.rotate(angle: sin(fond.value * 2 * pi + i) * 0.5, child: Icon(_flottants[i], color: _violet, size: 24.0 + (i % 3) * 9))))
                       ])))));
 
   Widget heros(double h) => Apparait(

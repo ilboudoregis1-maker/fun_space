@@ -11,6 +11,7 @@ String get _cleCode => 'journal_code_$_moi';
 String _clePhoto(String id) => 'journal_photo_$id';
 
 const _humeurs = ['🤩', '😊', '🥰', '😐', '😢', '😡'];
+const _humIcons = [Icons.sentiment_very_satisfied_rounded, Icons.sentiment_satisfied_alt_rounded, Icons.favorite_rounded, Icons.sentiment_neutral_rounded, Icons.sentiment_dissatisfied_rounded, Icons.sentiment_very_dissatisfied_rounded];
 const _nomsHumeurs = ['Super|Great', 'Bien|Good', 'Amoureux|In love', 'Moyen|So-so', 'Triste|Sad', 'Fâché|Angry'];
 const _teintes = [Color(0xFFFFC857), Color(0xFF34D399), Color(0xFFFF6FAE), Color(0xFF94A3B8), Color(0xFF60A5FA), Color(0xFFF87171)];
 const _papiers = [Color(0xFFFFF8E7), Color(0xFFFFE9F1), Color(0xFFE8F3FF), Color(0xFFE9FBEF)];
@@ -206,7 +207,7 @@ class _Jo extends State<PageJournal> {
                           shape: BoxShape.circle,
                           color: parJour[n] == null ? Colors.transparent : _teintes[parJour[n]!].withOpacity(0.3),
                           border: Border.all(color: jour == DateTime(mois.year, mois.month, n) ? accent : Colors.transparent, width: 2)),
-                      child: Text(parJour[n] == null ? '$n' : _humeurs[parJour[n]!], style: TextStyle(color: clair, fontSize: parJour[n] == null ? 12 : 18)))),
+                      child: (parJour[n] == null ? Text('$n', style: TextStyle(color: clair, fontSize: 12)) : Icon(_humIcons[parJour[n]!], color: _teintes[parJour[n]!], size: 20)))),
           ]),
         ]));
   }
@@ -222,7 +223,7 @@ class _Jo extends State<PageJournal> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: _papiers[(e['p'] as num).toInt()], borderRadius: BorderRadius.circular(20)),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_humeurs[h], style: const TextStyle(fontSize: 30)),
+                  Icon(_humIcons[h], color: _teintes[h], size: 32),
                   const SizedBox(width: 12),
                   Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -373,7 +374,7 @@ class _Ec extends State<PageEcrire> {
                             duration: const Duration(milliseconds: 250),
                             padding: const EdgeInsets.symmetric(vertical: 8),
                             decoration: BoxDecoration(color: humeur == k ? _teintes[k].withOpacity(0.4) : Colors.transparent, borderRadius: BorderRadius.circular(16)),
-                            child: Text(_humeurs[k], textAlign: TextAlign.center, style: TextStyle(fontSize: humeur == k ? 30 : 22))))),
+                            child: Center(child: Icon(_humIcons[k], color: _teintes[k], size: humeur == k ? 32 : 24))))),
             ]),
             Center(child: Text(_d(_nomsHumeurs[humeur]), style: const TextStyle(color: _encre))),
             const SizedBox(height: 10),
