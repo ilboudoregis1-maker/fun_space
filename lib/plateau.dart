@@ -721,9 +721,9 @@ class _PlateauEtat extends State<PagePlateau> {
     final couple = mode == 'couple';
     final pret = couple ? js.length == 2 : js.length >= 2;
     const modes = [
-      ['amis', '🎉 Amis', 'Défis fous et questions cash entre potes. Chacun joue pour soi.'],
-      ['famille', '👨‍👩‍👧 Famille', 'Défis doux et souvenirs partagés, pour tous les âges. Chacun joue pour soi.'],
-      ['couple', '💞 Couple', 'À deux obligatoirement : un seul pion, des choix à faire ensemble.'],
+      ['amis', 'Amis', 'Défis fous et questions cash entre potes. Chacun joue pour soi.'],
+      ['famille', 'Famille', 'Défis doux et souvenirs partagés, pour tous les âges. Chacun joue pour soi.'],
+      ['couple', 'Couple', 'À deux obligatoirement : un seul pion, des choix à faire ensemble.'],
     ];
     final desc = modes.firstWhere((m) => m[0] == mode)[2];
     return ListView(padding: const EdgeInsets.all(16), children: [
@@ -801,7 +801,7 @@ class _PlateauEtat extends State<PagePlateau> {
               Expanded(child: Text(js[i], overflow: TextOverflow.ellipsis)),
               SegmentedButton<String>(
                   showSelectedIcon: false,
-                  segments: const [ButtonSegment(value: 'h', label: Text('♂')), ButtonSegment(value: 'f', label: Text('♀'))],
+                  segments: const [ButtonSegment(value: 'h', icon: Icon(Icons.male_rounded), label: Text('')), ButtonSegment(value: 'f', icon: Icon(Icons.female_rounded), label: Text(''))],
                   selected: {_sexeDe(js[i], i)},
                   onSelectionChanged: (!enLigne || chef) ? (v) => setState(() => _sexes[js[i]] = v.first) : null),
             ])),
@@ -908,7 +908,7 @@ class _PlateauEtat extends State<PagePlateau> {
                     const SizedBox(width: 6),
                     Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text('${noms[i]}', style: TextStyle(color: clair, fontWeight: FontWeight.w800, fontSize: 12)),
-                      Text('⭐ ${_gi('pts', i)}   🔁 ${_gi('laps', i)}', style: TextStyle(color: doux, fontSize: 11)),
+                      Text('${_gi('pts', i)}   ${_gi('laps', i)}', style: TextStyle(color: doux, fontSize: 11)),
                     ]),
                   ])),
           ])),
@@ -955,7 +955,7 @@ class _PlateauEtat extends State<PagePlateau> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3)),
             const SizedBox(width: 14),
-            Text('🎲 ${t('Le dé roule…', 'Rolling the dice…')}', style: TextStyle(color: clair, fontSize: 19, fontWeight: FontWeight.w800)),
+            Text('${t('Le dé roule…', 'Rolling the dice…')}', style: TextStyle(color: clair, fontSize: 19, fontWeight: FontWeight.w800)),
           ]));
     }
     final fond = Theme.of(context).colorScheme.onSurface.withOpacity(0.07);
@@ -979,7 +979,7 @@ class _PlateauEtat extends State<PagePlateau> {
       final ch = c['ch'] as List?;
       final sel = (c['sel'] as num).toInt();
       enfants.add(const SizedBox(height: 8));
-      enfants.add(Text(c['k'] == 'defi' ? '🎯 ${t('DÉFI', 'DARE')}' : '❓ ${t('QUESTION', 'QUESTION')}', style: const TextStyle(letterSpacing: 3, fontWeight: FontWeight.w800)));
+      enfants.add(Text(c['k'] == 'defi' ? '${t('DÉFI', 'DARE')}' : '${t('QUESTION', 'QUESTION')}', style: const TextStyle(letterSpacing: 3, fontWeight: FontWeight.w800)));
       enfants.add(const SizedBox(height: 6));
       enfants.add(Text('${c['texte']}', textAlign: TextAlign.center, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600)));
       if (ch != null) {
@@ -995,9 +995,9 @@ class _PlateauEtat extends State<PagePlateau> {
       enfants.add(const SizedBox(height: 10));
       if (monTour) {
         enfants.add(Row(children: [
-          Expanded(child: OutlinedButton(onPressed: () => terminerCarte(false), child: Text(t('⏭️ Passer (−1)', '⏭️ Skip (−1)')))),
+          Expanded(child: OutlinedButton(onPressed: () => terminerCarte(false), child: Text(t('Passer (−1)', 'Skip (−1)')))),
           const SizedBox(width: 8),
-          Expanded(child: FilledButton(onPressed: ch == null || sel >= 0 ? () => terminerCarte(true) : null, child: Text(t('✅ Fait', '✅ Done')))),
+          Expanded(child: FilledButton(onPressed: ch == null || sel >= 0 ? () => terminerCarte(true) : null, child: Text(t('Fait', 'Done')))),
         ]));
       } else {
         enfants.add(Text('$actif ${t('relève le défi…', 'is on it…')}', style: const TextStyle(fontStyle: FontStyle.italic)));
@@ -1010,12 +1010,12 @@ class _PlateauEtat extends State<PagePlateau> {
         });
       enfants.add(const SizedBox(height: 8));
       enfants.add(_sp(15, 480, 495, 990, 150));
-      enfants.add(Text('🏆 ${t('Fin de la partie !', 'Game over!')}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)));
+      enfants.add(Text('${t('Fin de la partie !', 'Game over!')}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)));
       enfants.add(const SizedBox(height: 6));
       if (mode == 'couple') {
-        enfants.add(Text('${t('Bravo', 'Well done')} ${noms[0]} ! ${_gi('laps', 0)} ${t('tours de plateau', 'laps')} · ${_gi('pts', 0)} ${t('points', 'points')} 💞', textAlign: TextAlign.center));
+        enfants.add(Text('${t('Bravo', 'Well done')} ${noms[0]} ! ${_gi('laps', 0)} ${t('tours de plateau', 'laps')} · ${_gi('pts', 0)} ${t('points', 'points')} ', textAlign: TextAlign.center));
       } else {
-        const med = ['🥇', '🥈', '🥉', '4️⃣', '5️⃣'];
+        const med = ['1', '2', '3', '4', '5'];
         for (var r = 0; r < ordre.length; r++) {
           enfants.add(Text('${med[r]} ${noms[ordre[r]]} · ${_gi('laps', ordre[r])} ${t('tours', 'laps')} · ${_gi('pts', ordre[r])} pts', style: const TextStyle(fontSize: 16)));
         }
