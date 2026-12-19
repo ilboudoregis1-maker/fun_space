@@ -935,15 +935,20 @@ class _MState extends State<_Messages> {
     if (ok != true) return;
     try {
       await _sb.from('fs_messages').delete().or('and(sender_id.eq.$_uid,receiver_id.eq.$peer),and(sender_id.eq.$peer,receiver_id.eq.$_uid)');
+      if (mounted) _rafraichir();
     } catch (e) {
       if (mounted) _msg(context, 'Erreur : $e');
     }
   }
 
-  late final Stream<List<_M>> _s = _sb
+  Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
       .order('created_at', ascending: false);
+
+  void _rafraichir() => setState(() {
+        _s = _sb.from('fs_messages').stream(primaryKey: ['id']).order('created_at', ascending: false);
+      });
 
   Future<void> _nouveau() async {
     final k = TextEditingController();
@@ -973,7 +978,7 @@ class _MState extends State<_Messages> {
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => PageDM('${p['id']}', '${p['pseudo']}')));
+              builder: (_) => PageDM('${p['id']}', '${p['pseudo']}'))).then((_) { if (mounted) _rafraichir(); });
     } catch (e) {
       if (mounted) _msg(context, 'Erreur : $e');
     }
@@ -1024,7 +1029,7 @@ class _MState extends State<_Messages> {
                     onTap: () => Navigator.push(
                         ctx,
                         MaterialPageRoute(
-                            builder: (_) => PageDM(e.key, nom))),
+                            builder: (_) => PageDM(e.key, nom))).then((_) { if (mounted) _rafraichir(); }),
                     onLongPress: () => _supprimerConv(ctx, e.key, nom),
                   )));
                 }),
