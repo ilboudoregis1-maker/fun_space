@@ -45,7 +45,4 @@
             </aapt:attr>
         </path>
     </group>
-    <path
-        android:fillColor="#FF8FE3D6"
-        android:pathData="M76,26Q77,31 82,32Q77,33 76,38Q75,33 70,32Q75,31 76,26Z" />
 </vector>
