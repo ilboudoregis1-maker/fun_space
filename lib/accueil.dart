@@ -23,7 +23,6 @@ class PageAccueil extends StatelessWidget {
         Apparait(salut()),
         const SizedBox(height: 14),
         Apparait(delai: 80, jouer(context)),
-        const SectionsDuos(), const SizedBox(height: 14),
         section(t('Pour toi', 'For you')),
         rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
         rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),
