@@ -63,6 +63,13 @@ Widget _avatar(int i, double h) {
   return _sp(r[0], 258, r[1], 455, h);
 }
 
+const _degrades = {
+  'amis': [Color(0xFF7B2FFF), Color(0xFFF0309A)],
+  'famille': [Color(0xFF14B86A), Color(0xFF0EA5B7)],
+  'couple': [Color(0xFFF0309A), Color(0xFFFF6B6B)],
+};
+const _icones = {'amis': Icons.celebration_rounded, 'famille': Icons.family_restroom_rounded, 'couple': Icons.favorite_rounded};
+
 Widget _ile(String mode) {
   final b = mode == 'couple' ? const [940.0, 60.0, 1500.0, 560.0] : mode == 'famille' ? const [500.0, 400.0, 1060.0, 900.0] : const [140.0, 60.0, 700.0, 560.0];
   final w = (b[2] - b[0]) / _iw, hh = (b[3] - b[1]) / _ih;
@@ -758,25 +765,27 @@ class _PlateauEtat extends State<PagePlateau> {
       const SizedBox(height: 16),
       Text(t('Mode de jeu', 'Game mode'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
       const SizedBox(height: 8),
-      Wrap(spacing: 8, children: [
+      Wrap(spacing: 10, runSpacing: 10, children: [
         for (final m in modes)
           GestureDetector(
               onTap: chef ? () => reglage('mode', m[0]) : null,
               child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
-                  width: (MediaQuery.of(context).size.width - 32 - 16) / 3,
-                  height: mode == m[0] ? 104 : 92,
+                  width: (MediaQuery.of(context).size.width - 32 - 20) / 3,
+                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                   decoration: BoxDecoration(
-                      gradient: mode == m[0] ? const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
-                      color: mode == m[0] ? null : Colors.black12,
+                      gradient: mode == m[0] ? LinearGradient(colors: _degrades[m[0]]!, begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+                      color: mode == m[0] ? null : Colors.white,
                       borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: mode == m[0] ? Colors.white : Colors.black26, width: 2)),
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    Text(m[1].split(' ')[0], style: const TextStyle(fontSize: 32)),
-                    Text(m[1].substring(m[1].indexOf(' ') + 1), style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: mode == m[0] ? Colors.white : null)),
+                      boxShadow: mode == m[0] ? [BoxShadow(color: _degrades[m[0]]![0].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))] : [],
+                      border: Border.all(color: mode == m[0] ? Colors.white : _degrades[m[0]]![0].withOpacity(0.4), width: 2)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(_icones[m[0]], size: 34, color: mode == m[0] ? Colors.white : _degrades[m[0]]![0]),
+                    const SizedBox(height: 6),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(m[1], maxLines: 1, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: mode == m[0] ? Colors.white : const Color(0xFF1F1B3A)))),
                   ]))),
       ]),
-      const SizedBox(height: 6),
+      const SizedBox(height: 8),
       Text(desc, style: const TextStyle(fontSize: 13)),
       const SizedBox(height: 16),
       Text(t('Durée', 'Length'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
