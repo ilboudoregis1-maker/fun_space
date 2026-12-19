@@ -70,7 +70,8 @@ class PlateauVue extends StatefulWidget {
   final Widget fond;
   final Widget centre;
   final Widget Function(int, double) pion;
-  const PlateauVue({super.key, required this.types, required this.pos, required this.idx, required this.fin, required this.fond, required this.centre, required this.pion});
+  final Duration retard;
+  const PlateauVue({super.key, required this.types, required this.pos, required this.idx, required this.fin, required this.fond, required this.centre, required this.pion, this.retard = Duration.zero});
   @override
   State<PlateauVue> createState() => _PVState();
 }
@@ -81,9 +82,10 @@ class _PVState extends State<PlateauVue> with TickerProviderStateMixin {
   late List<int> aff = [...widget.pos];
   Timer? tm;
 
-  @override
-  void didUpdateWidget(PlateauVue old) {
-    super.didUpdateWidget(old);
+  Timer? depart;
+
+  void _demarrer() {
+    depart = null;
     tm ??= Timer.periodic(const Duration(milliseconds: 260), (_) {
       if (aff.length != widget.pos.length) aff = [...widget.pos];
       var bouge = false;
@@ -104,7 +106,21 @@ class _PVState extends State<PlateauVue> with TickerProviderStateMixin {
   }
 
   @override
+  void didUpdateWidget(PlateauVue old) {
+    super.didUpdateWidget(old);
+    if (tm != null || depart != null) return;
+    if (widget.retard == Duration.zero) {
+      _demarrer();
+    } else {
+      depart = Timer(widget.retard, () {
+        if (mounted) _demarrer();
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    depart?.cancel();
     tm?.cancel();
     c.dispose();
     super.dispose();

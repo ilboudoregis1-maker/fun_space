@@ -1,6 +1,7 @@
 import 'compte.dart' show identifiant;
 import 'masques.dart';
 import 'commun.dart';
+import 'fond_frais.dart';
 import 'dart:math';
 import 'commu.dart' show PageCommu;
 import 'package:flutter/material.dart';
@@ -8,6 +9,12 @@ import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final _sb = Supabase.instance.client;
+const _palettesOnglets = <List<Color>>[
+  [Color(0xFF7B2FFF), Color(0xFFF0309A), Color(0xFF22D3EE)],
+  [Color(0xFF14B86A), Color(0xFF22D3EE), Color(0xFF3B82F6)],
+  [Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFF0309A)],
+  [Color(0xFFFF8A1F), Color(0xFFF0309A), Color(0xFFFACC15)],
+];
 const _teintes = <Color?>[null, Color(0xFFF0309A), Color(0xFFE11D48), Color(0xFFFF5A36), Color(0xFFFF8A1F), Color(0xFFFACC15), Color(0xFF84CC16), Color(0xFF14B86A), Color(0xFF14B8A6), Color(0xFF22D3EE), Color(0xFF38BDF8), Color(0xFF3B82F6), Color(0xFF6366F1), Color(0xFF7B2FFF), Color(0xFF9D5CFF), Color(0xFFD946EF), Color(0xFFFF7AB6), Color(0xFFA16207), Color(0xFF64748B), Color(0xFF111827)];
 
 Color get _bg {
@@ -171,31 +178,18 @@ class _PCState extends State<PageCommunaute>
     @override
   Widget build(BuildContext context) {
     if (_uid == null) return const PageCommu();
-    return Scaffold(
-      backgroundColor: fond,
-      appBar: AppBar(
-        backgroundColor: fond,
-        foregroundColor: clair,
-        elevation: 0,
-        toolbarHeight: 0,
-        bottom: TabBar(
-          isScrollable: true,
-          tabAlignment: TabAlignment.start,
-          controller: _t,
-          indicatorColor: accent,
-          indicatorWeight: 3,
-          labelColor: accent,
-          unselectedLabelColor: doux,
-          tabs: [
-            Tab(text: t('Public', 'Public')),
-            Tab(text: t('Communautés', 'Communities')),
-            Tab(text: t('Messages', 'Messages')),
-            Tab(text: t('👥 Membres', '👥 Members')),
-          ],
-        ),
-      ),
-      body: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres()]),
-    );
+    return Stack(children: [
+      Positioned.fill(child: FondFrais(palettes: _palettesOnglets, page: _t.animation)),
+      Column(children: [
+        OngletsFrais(controller: _t, items: [
+          (Icons.public_rounded, t('Public', 'Public'), const Color(0xFF7B2FFF)),
+          (Icons.diversity_3_rounded, t('Communautés', 'Communities'), const Color(0xFF14B86A)),
+          (Icons.chat_bubble_rounded, 'Messages', const Color(0xFF3B82F6)),
+          (Icons.groups_rounded, t('Membres', 'Members'), const Color(0xFFFF8A1F)),
+        ]),
+        Expanded(child: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres()])),
+      ]),
+    ]);
   }
 }
 
@@ -307,7 +301,9 @@ class _PostTuile extends StatelessWidget {
   const _PostTuile(this.p, this.nb, this.onTap);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Apparait(_corps(context));
+
+  Widget _corps(BuildContext context) {
     final nom = '${p['author_name']}';
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -646,7 +642,9 @@ class _CState extends State<_Communautes> {
         ),
       );
 
-  Widget _tuileCom(BuildContext ctx, _M c) => Container(
+  Widget _tuileCom(BuildContext ctx, _M c) => Apparait(_tuileCom0(ctx, c));
+
+  Widget _tuileCom0(BuildContext ctx, _M c) => Container(
         margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: verre(violet),
         child: Material(
@@ -901,12 +899,15 @@ class _MbState extends State<_Membres> {
             const SizedBox(height: 8),
             if (l.isEmpty) Padding(padding: const EdgeInsets.all(40), child: Center(child: Text('Aucun membre trouvé', style: TextStyle(color: doux)))),
             for (final m in l)
-              ListTile(
+              Apparait(Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: verre(accent),
+                  child: ListTile(
                   leading: _photo('${m['pseudo']}'),
                   title: Text('${m['pseudo']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: const Text('Toucher pour envoyer un message'),
                   trailing: const Icon(Icons.chat_bubble_outline_rounded),
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', '${m['pseudo']}')))),
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', '${m['pseudo']}')))))),
           ],
         ]));
   }
@@ -990,7 +991,10 @@ class _MState extends State<_Messages> {
                   final m = e.value;
                   final moi = m['sender_id'] == _uid;
                   final nom = '${moi ? m['receiver_name'] : m['sender_name']}';
-                  return ListTile(
+                  return Apparait(Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: verre(accent),
+                    child: ListTile(
                     leading: _avatar(nom),
                     title: Text(nom,
                         style: _b.copyWith(fontWeight: FontWeight.bold)),
@@ -1001,7 +1005,7 @@ class _MState extends State<_Messages> {
                         ctx,
                         MaterialPageRoute(
                             builder: (_) => PageDM(e.key, nom))),
-                  );
+                  )));
                 }),
             ]);
           },

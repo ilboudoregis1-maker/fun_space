@@ -12,6 +12,18 @@ import 'roue.dart';
 import 'prefere.dart';
 import 'salle.dart';
 import 'jeux_duo.dart';
+import 'fond_frais.dart';
+
+const _palettesJeux = <List<Color>>[
+  [Color(0xFF14B86A), Color(0xFF3B82F6), Color(0xFF9D5CFF)],
+  [Color(0xFFF0309A), Color(0xFFFF8A1F), Color(0xFF7B2FFF)],
+];
+
+String _codeSalle() {
+  const l = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  final r = Random.secure();
+  return List.generate(5, (_) => l[r.nextInt(l.length)]).join();
+}
 
 /// Onglet Jeux : la roue est affichée par défaut, les autres jeux sont à côté.
 class PageJeux extends StatefulWidget {
@@ -21,7 +33,57 @@ class PageJeux extends StatefulWidget {
 }
 
 class _Jx extends State<PageJeux> {
+  void rejoindreSalle() => saisir(context, t('Code de la salle', 'Room code'), (s) {
+        final c = s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+        if (c.length == 5) {
+          aller(context, PagePartie(code: c));
+        } else {
+          message(t('Le code fait 5 caractères', 'The code has 5 characters'));
+        }
+      });
+
   void ouvrir(int k, String nom) {
+    if (k == 5) {
+      lancerLocal(k, nom);
+      return;
+    }
+    showModalBottomSheet(
+        context: context,
+        builder: (c) => SafeArea(
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Text(nom, textAlign: TextAlign.center, style: st(20, clair)),
+                  const SizedBox(height: 4),
+                  Text(t('Comment veux-tu jouer ?', 'How do you want to play?'), textAlign: TextAlign.center, style: TextStyle(color: doux)),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                      onPressed: () {
+                        Navigator.pop(c);
+                        lancerLocal(k, nom);
+                      },
+                      icon: const Icon(Icons.phone_android_rounded),
+                      label: Text(t('Sur ce téléphone', 'On this phone'))),
+                  const SizedBox(height: 10),
+                  FilledButton.icon(
+                      onPressed: () {
+                        Navigator.pop(c);
+                        aller(context, PagePartie(code: _codeSalle()));
+                      },
+                      icon: const Icon(Icons.public_rounded),
+                      label: Text(t('Créer une salle en ligne', 'Create an online room'))),
+                  const SizedBox(height: 10),
+                  OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.pop(c);
+                        rejoindreSalle();
+                      },
+                      icon: const Icon(Icons.login_rounded),
+                      label: Text(t('Rejoindre avec un code', 'Join with a code'))),
+                ]))));
+  }
+
+  void lancerLocal(int k, String nom) {
     if (k == 4) {
       aller(context, const PagePrefere());
     } else if (k == 5) {
@@ -37,7 +99,9 @@ class _Jx extends State<PageJeux> {
     final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
     const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
     const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF)];
-    return GridView.count(
+    return Stack(children: [
+      Positioned.fill(child: FondFrais(palettes: _palettesJeux)),
+      GridView.count(
       crossAxisCount: 2,
       padding: const EdgeInsets.all(16),
       mainAxisSpacing: 14,
@@ -45,7 +109,7 @@ class _Jx extends State<PageJeux> {
       childAspectRatio: 0.95,
       children: [
         for (var k = 0; k < noms.length; k++)
-          Presse(
+          Apparait(delai: 70 * k, Presse(
               onTap: () => ouvrir(k, noms[k]),
               child: Container(
                   padding: const EdgeInsets.all(16),
@@ -54,12 +118,12 @@ class _Jx extends State<PageJeux> {
                       borderRadius: BorderRadius.circular(26),
                       boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))]),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Icon(icones[k], color: Colors.white, size: 48),
+                    Flotte(Icon(icones[k], color: Colors.white, size: 48)),
                     const Spacer(),
                     Text(noms[k], maxLines: 2, style: st(17, Colors.white)),
-                  ]))),
+                  ])))),
       ],
-    );
+    )]);
   }
 }
 

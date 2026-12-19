@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'de_anime.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'aventure_ui.dart';
 import 'sons.dart';
@@ -288,6 +290,9 @@ class _PlateauEtat extends State<PagePlateau> {
   dynamic _sec;
   DateTime _dernierSec = DateTime(2000);
   bool _imm = false;
+  int? _jetVu;
+  bool _roule = false;
+  Timer? _tmRoule;
 
   @override
   void deactivate() {
@@ -418,6 +423,7 @@ class _PlateauEtat extends State<PagePlateau> {
 
   @override
   void dispose() {
+    _tmRoule?.cancel();
     canal?.unsubscribe();
     recherche.dispose();
     nomLocal.dispose();
@@ -555,6 +561,7 @@ class _PlateauEtat extends State<PagePlateau> {
     final i = (e['idx'] as num).toInt();
     final d = _r.nextInt(6) + 1;
     e['de'] = d;
+    e['jet'] = ((e['jet'] as num?)?.toInt() ?? 0) + 1;
     final nom = '${(e['noms'] as List)[i]}';
     _deplacer(e, i, d);
     final type = _typesCases[_g(e, 'pos', i)];
@@ -688,7 +695,18 @@ class _PlateauEtat extends State<PagePlateau> {
           body: SafeArea(child: salon(context)));
     }
     _ecouter();
-    final ov = _evenement();
+    final jet = (etat['jet'] as num?)?.toInt() ?? 0;
+    if (_jetVu == null || jet < _jetVu!) {
+      _jetVu = jet;
+    } else if (jet > _jetVu!) {
+      _jetVu = jet;
+      _roule = true;
+      _tmRoule?.cancel();
+      _tmRoule = Timer(const Duration(milliseconds: 1500), () {
+        if (mounted) setState(() => _roule = false);
+      });
+    }
+    final ov = _roule ? null : _evenement();
     return Scaffold(
         backgroundColor: fond,
         body: Stack(children: [
@@ -855,13 +873,14 @@ class _PlateauEtat extends State<PagePlateau> {
       idx: idx,
       fin: phase == 'fin',
       fond: _ile(mode),
+      retard: _roule ? const Duration(milliseconds: 1250) : Duration.zero,
       pion: (p, s) => _Bob(actif: p == idx, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]), child: avN('${noms[p]}', p, s))),
       centre: Center(
           child: FittedBox(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
         Text(t('TOUR', 'ROUND'), style: TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: ombre)),
         Text('${min(tour, tours)} / $tours', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: ombre)),
-        AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
+        DeAnime(valeur: de, jet: (etat['jet'] as num?)?.toInt() ?? 0, taille: 58),
       ]))),
     );
     final entete = Column(mainAxisSize: MainAxisSize.min, children: [
@@ -928,6 +947,17 @@ class _PlateauEtat extends State<PagePlateau> {
   }
 
   Widget panneau(BuildContext context) {
+    if (_roule) {
+      return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 14),
+          decoration: BoxDecoration(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.07), borderRadius: BorderRadius.circular(20)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 3)),
+            const SizedBox(width: 14),
+            Text('🎲 ${t('Le dé roule…', 'Rolling the dice…')}', style: TextStyle(color: clair, fontSize: 19, fontWeight: FontWeight.w800)),
+          ]));
+    }
     final fond = Theme.of(context).colorScheme.onSurface.withOpacity(0.07);
     final c = etat['carte'] as Map?;
     final enfants = <Widget>[];
