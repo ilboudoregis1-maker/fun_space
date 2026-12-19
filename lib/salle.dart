@@ -1,4 +1,5 @@
 import 'plateau.dart';
+import 'entree_plateau.dart';
 import 'icones.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -64,41 +65,32 @@ class _E extends State<PageSalle> {
   Widget build(BuildContext context) => Scaffold(
       appBar: AppBar(title: Text(t('Jouer à plusieurs', 'Play together'))),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEC4899), Color(0xFF7B2FFF)]),
-                borderRadius: BorderRadius.circular(26)),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const Text('🎲 TOUR DE DÉFIS', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: 1)),
-              const SizedBox(height: 4),
-              Text(t('Plateau de 2 à 5 joueurs : amis, famille ou couple', 'Board game for 2 to 5: friends, family or couple'), style: const TextStyle(color: Colors.white70)),
-              const SizedBox(height: 14),
-              FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF3A0B78)),
-                  onPressed: () => aller(context, PagePlateau(code: nouveauCode())),
-                  icon: const Icon(Icons.add_rounded),
-                  label: Text(t('Créer une salle en ligne', 'Create an online room'))),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                  onPressed: () => saisir(context, t('Code de la salle', 'Room code'), (s) {
-                        final c = s.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
-                        if (c.length == 5) {
-                          aller(context, PagePlateau(code: c));
-                        } else {
-                          message(t('Le code fait 5 caractères', 'The code has 5 characters'));
-                        }
-                      }),
-                  icon: const Icon(Icons.login_rounded),
-                  label: Text(t('Rejoindre avec un code', 'Join with a code'))),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white70)),
-                  onPressed: () => aller(context, PagePlateau(locaux: <String>[])),
-                  icon: const Icon(Icons.phone_android_rounded),
-                  label: Text(t('Jouer en local', 'Play locally'))),
-            ])),
+        Presse(
+            onTap: () => aller(context, const PageEntreePlateau()),
+            child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                    gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEC4899), Color(0xFF7B2FFF)]),
+                    borderRadius: BorderRadius.circular(26),
+                    boxShadow: [BoxShadow(color: const Color(0xFF7B2FFF).withOpacity(0.3), blurRadius: 18, offset: const Offset(0, 8))]),
+                child: Row(children: [
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Text('TOUR DE DÉFIS', style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                    const SizedBox(height: 4),
+                    Text(t('Plateau de 2 à 5 joueurs : amis, famille ou couple', 'Board game for 2 to 5: friends, family or couple'), style: const TextStyle(color: Colors.white70)),
+                    const SizedBox(height: 12),
+                    Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(t('Entrer dans le jeu', 'Enter the game'), style: const TextStyle(color: Color(0xFF3A0B78), fontWeight: FontWeight.w800)),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.arrow_forward_rounded, size: 18, color: Color(0xFF3A0B78)),
+                        ])),
+                  ])),
+                  const Flotte(Text('🎲', style: TextStyle(fontSize: 64))),
+                ]))),
         const SizedBox(height: 16),
         Container(
             padding: const EdgeInsets.all(22),

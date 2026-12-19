@@ -27,8 +27,9 @@ class _Fond extends CustomPainter {
   @override
   void paint(Canvas cv, Size sz) {
     final r = Offset.zero & sz;
-    cv.drawRect(r, Paint()..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF050818), Color(0xFF120A33), Color(0xFF062A3A)]).createShader(r));
-    final g = Paint()..color = const Color(0xFF22D3EE).withOpacity(0.06)..strokeWidth = 1;
+    final noir = sombre.value;
+    cv.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: noir ? const [Color(0xFF050818), Color(0xFF120A33), Color(0xFF062A3A)] : const [Color(0xFFF7F9FF), Color(0xFFEFE9FF), Color(0xFFE2F5FA)]).createShader(r));
+    final g = Paint()..color = (noir ? const Color(0xFF22D3EE) : const Color(0xFF7B2FFF)).withOpacity(noir ? 0.06 : 0.05)..strokeWidth = 1;
     const pas = 36.0;
     final dy = (t * pas * 4) % pas;
     for (var x = 0.0; x < sz.width; x += pas) {
@@ -40,8 +41,8 @@ class _Fond extends CustomPainter {
     for (var q = 0; q < 40; q++) {
       final x = (sin(q * 12.9898) * 0.5 + 0.5) * sz.width;
       final y = sz.height * (1 - ((q * 0.137 + t * (1 + q % 3)) % 1.0));
-      final col = q.isEven ? const Color(0xFF22D3EE) : const Color(0xFFF0309A);
-      cv.drawCircle(Offset(x, y), 1 + (q % 3) * 0.8, Paint()..color = col.withOpacity(0.15 + (q % 4) * 0.1));
+      final col = q.isEven ? (noir ? const Color(0xFF22D3EE) : const Color(0xFF7B2FFF)) : const Color(0xFFF0309A);
+      cv.drawCircle(Offset(x, y), 1.5 + (q % 3) * 1.2, Paint()..color = col.withOpacity((noir ? 0.15 : 0.12) + (q % 4) * 0.06));
     }
   }
 
@@ -116,7 +117,7 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final couleur = widget.defi ? const Color(0xFFF0309A) : const Color(0xFF3B82F6);
     return Container(
-        color: Colors.black.withOpacity(0.8),
+        color: Colors.black.withOpacity(0.5),
         alignment: Alignment.center,
         padding: const EdgeInsets.all(16),
         child: TweenAnimationBuilder<double>(
@@ -133,27 +134,27 @@ class _EvE extends State<EvenementVue> with SingleTickerProviderStateMixin {
                           constraints: const BoxConstraints(maxWidth: 420),
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B1230), Color(0xFF1A0B3B)]),
+                              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, couleur, 0.12)!]),
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(color: couleur.withOpacity(0.6 + 0.4 * p), width: 2),
                               boxShadow: [BoxShadow(color: couleur.withOpacity(0.3 + 0.3 * p), blurRadius: 20 + 20 * p)]),
                           child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            Text('◢ ${t('TRANSMISSION', 'TRANSMISSION')} ◣', style: const TextStyle(color: Color(0xFF22D3EE), letterSpacing: 4, fontSize: 11, fontWeight: FontWeight.w700)),
+                            Text('◢ ${t('AVENTURE', 'ADVENTURE')} ◣', style: TextStyle(color: accent, letterSpacing: 4, fontSize: 11, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
-                            Text(widget.joueur.toUpperCase(), style: const TextStyle(color: Colors.white54, letterSpacing: 3, fontSize: 11)),
+                            Text(widget.joueur.toUpperCase(), style: TextStyle(color: doux, letterSpacing: 3, fontSize: 11)),
                             const SizedBox(height: 10),
                             Stack(alignment: Alignment.center, children: [
                               Transform.rotate(angle: c.value * 2 * pi, child: CustomPaint(size: const Size(150, 150), painter: _Anneau(couleur))),
                               Text(widget.icone, style: const TextStyle(fontSize: 76)),
                             ]),
                             const SizedBox(height: 10),
-                            Text(widget.titre, textAlign: TextAlign.center, style: TextStyle(color: Colors.white, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: couleur, blurRadius: 12)])),
+                            Text(widget.titre, textAlign: TextAlign.center, style: TextStyle(color: clair, fontSize: 25, fontWeight: FontWeight.w900, letterSpacing: 3, shadows: [Shadow(color: couleur.withOpacity(0.35), blurRadius: 10)])),
                             const SizedBox(height: 10),
-                            Text(widget.question, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 21, height: 1.25)),
+                            Text(widget.question, textAlign: TextAlign.center, style: TextStyle(color: clair, fontSize: 21, height: 1.25)),
                             const SizedBox(height: 6),
                             bouton('🎲', widget.a, '${t('Risque', 'Risk')} · ${widget.risque}% ${t('de réussite', 'success')}', [couleur, const Color(0xFF7B2FFF)], 0),
                             bouton('🛡️', widget.b, t('Sans risque', 'Safe'), [const Color(0xFF0E9FB5), const Color(0xFF14B86A)], 1),
-                            if (!widget.mien) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${widget.joueur} ${t('réfléchit…', 'is thinking…')}', style: const TextStyle(color: Colors.white70, fontStyle: FontStyle.italic))),
+                            if (!widget.mien) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${widget.joueur} ${t('réfléchit…', 'is thinking…')}', style: TextStyle(color: doux, fontStyle: FontStyle.italic))),
                           ])));
                 })));
   }

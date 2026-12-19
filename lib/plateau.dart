@@ -689,15 +689,13 @@ class _PlateauEtat extends State<PagePlateau> {
     }
     _ecouter();
     final ov = _evenement();
-    return Theme(
-        data: ThemeData.dark(useMaterial3: true),
-        child: Scaffold(
-            backgroundColor: const Color(0xFF050818),
-            body: Stack(children: [
-              const Positioned.fill(child: FondAventure()),
-              Positioned.fill(child: jeu(context)),
-              if (ov != null) Positioned.fill(child: ov),
-            ])));
+    return Scaffold(
+        backgroundColor: fond,
+        body: Stack(children: [
+          const Positioned.fill(child: FondAventure()),
+          Positioned.fill(child: jeu(context)),
+          if (ov != null) Positioned.fill(child: ov),
+        ]));
   }
 
   Widget salon(BuildContext context) {
@@ -711,11 +709,11 @@ class _PlateauEtat extends State<PagePlateau> {
     ];
     final desc = modes.firstWhere((m) => m[0] == mode)[2];
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.webp', height: 150, width: double.infinity, fit: BoxFit.cover)),
+      Apparait(ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.webp', height: 150, width: double.infinity, fit: BoxFit.cover))),
       const SizedBox(height: 10),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-        if (couple) _sp(490, 495, 950, 985, 120),
-        if (enLigne) _sp(975, 590, 1260, 985, 120) else _sp(1265, 575, 1520, 985, 120),
+        if (couple) Flotte(_sp(490, 495, 950, 985, 120)),
+        Flotte(enLigne ? _sp(975, 590, 1260, 985, 120) : _sp(1265, 575, 1520, 985, 120)),
       ]),
       const SizedBox(height: 10),
       if (enLigne)
@@ -749,7 +747,7 @@ class _PlateauEtat extends State<PagePlateau> {
               child: AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   width: (MediaQuery.of(context).size.width - 32 - 16) / 3,
-                  height: 96,
+                  height: mode == m[0] ? 104 : 92,
                   decoration: BoxDecoration(
                       gradient: mode == m[0] ? const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
                       color: mode == m[0] ? null : Colors.black12,
@@ -850,70 +848,83 @@ class _PlateauEtat extends State<PagePlateau> {
         final c = _gi('laps', b).compareTo(_gi('laps', a));
         return c != 0 ? c : _gi('pts', b).compareTo(_gi('pts', a));
       });
-    return Stack(children: [
-      Positioned.fill(
-          child: PlateauVue(
-        types: _typesCases,
-        pos: [for (var p = 0; p < noms.length; p++) _gi('pos', p)],
-        idx: idx,
-        fin: phase == 'fin',
-        fond: _ile(mode),
-        pion: (p, s) => _Bob(actif: p == idx, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]), child: avN('${noms[p]}', p, s))),
-        centre: Center(
-            child: FittedBox(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(t('TOUR', 'ROUND'), style: const TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
-          Text('${min(tour, tours)} / $tours', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
-          AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
-        ]))),
-      )),
-      Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-              bottom: false,
-              child: Column(children: [
-                Row(children: [
-                  IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
-                  Expanded(child: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1, shadows: [Shadow(blurRadius: 6, color: Colors.black)]))),
-                  IconButton(tooltip: t('Légende', 'Legend'), icon: const Icon(Icons.map_rounded), onPressed: () => ouvrirLegende(context)),
-                  IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context)),
-                ]),
-                SizedBox(
-                    height: 54,
-                    child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: [
-                      for (final i in ordre)
-                        Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 3),
-                            padding: const EdgeInsets.fromLTRB(6, 4, 12, 4),
-                            decoration: BoxDecoration(color: const Color(0xCC0B1230), borderRadius: BorderRadius.circular(26), border: Border.all(color: i == idx && phase != 'fin' ? _couleurs[i % 5] : Colors.white24, width: 2)),
-                            child: Row(mainAxisSize: MainAxisSize.min, children: [
-                              avN('${noms[i]}', i, 32),
-                              const SizedBox(width: 6),
-                              Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                                Text('${noms[i]}', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-                                Text('⭐ ${_gi('pts', i)}   🔁 ${_gi('laps', i)}', style: const TextStyle(fontSize: 11)),
-                              ]),
-                            ])),
-                    ])),
-              ]))),
-      Positioned(
-          left: 10,
-          right: 10,
-          bottom: 0,
-          child: SafeArea(
-              top: false,
-              child: GestureDetector(
-                  onHorizontalDragEnd: (d) {
-                    if ((d.primaryVelocity ?? 0).abs() > 700 && monTour && phase == 'des') lancerDe();
-                  },
-                  child: Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.42),
-                      decoration: BoxDecoration(color: const Color(0xEB0B1230), borderRadius: BorderRadius.circular(26), border: Border.all(color: const Color(0xFF22D3EE).withOpacity(0.45), width: 1.5)),
-                      child: SingleChildScrollView(padding: const EdgeInsets.all(8), child: panneau(context)))))),
+    final ombre = [Shadow(blurRadius: 8, color: Colors.black.withOpacity(0.8))];
+    final plateau = PlateauVue(
+      types: _typesCases,
+      pos: [for (var p = 0; p < noms.length; p++) _gi('pos', p)],
+      idx: idx,
+      fin: phase == 'fin',
+      fond: _ile(mode),
+      pion: (p, s) => _Bob(actif: p == idx, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]), child: avN('${noms[p]}', p, s))),
+      centre: Center(
+          child: FittedBox(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(t('TOUR', 'ROUND'), style: TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: ombre)),
+        Text('${min(tour, tours)} / $tours', style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: ombre)),
+        AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
+      ]))),
+    );
+    final entete = Column(mainAxisSize: MainAxisSize.min, children: [
+      Row(children: [
+        IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: () => Navigator.pop(context)),
+        Expanded(child: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis', textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: TextStyle(color: clair, fontWeight: FontWeight.w800, letterSpacing: 1))),
+        IconButton(tooltip: t('Légende', 'Legend'), icon: const Icon(Icons.map_rounded), onPressed: () => ouvrirLegende(context)),
+        IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context)),
+      ]),
+      SizedBox(
+          height: 50,
+          child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: 8), children: [
+            for (final i in ordre)
+              AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+                  padding: const EdgeInsets.fromLTRB(6, 3, 12, 3),
+                  decoration: BoxDecoration(
+                      color: i == idx && phase != 'fin' ? Color.lerp(surface, _couleurs[i % 5], 0.14) : surface,
+                      borderRadius: BorderRadius.circular(26),
+                      border: Border.all(color: i == idx && phase != 'fin' ? _couleurs[i % 5] : _couleurs[i % 5].withOpacity(0.25), width: 2),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.06), blurRadius: 6, offset: const Offset(0, 2))]),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    avN('${noms[i]}', i, 30),
+                    const SizedBox(width: 6),
+                    Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('${noms[i]}', style: TextStyle(color: clair, fontWeight: FontWeight.w800, fontSize: 12)),
+                      Text('⭐ ${_gi('pts', i)}   🔁 ${_gi('laps', i)}', style: TextStyle(color: doux, fontSize: 11)),
+                    ]),
+                  ])),
+          ])),
     ]);
+    Widget boite(Widget enfant, {double? maxH}) => GestureDetector(
+        onHorizontalDragEnd: (d) {
+          if ((d.primaryVelocity ?? 0).abs() > 700 && monTour && phase == 'des') lancerDe();
+        },
+        child: Container(
+            constraints: maxH == null ? null : BoxConstraints(maxHeight: maxH),
+            decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(26), border: Border.all(color: accent.withOpacity(0.35), width: 1.5), boxShadow: [BoxShadow(color: const Color(0xFF7B2FFF).withOpacity(0.18), blurRadius: 18, offset: const Offset(0, 6))]),
+            child: SingleChildScrollView(padding: const EdgeInsets.all(8), child: enfant)));
+    return SafeArea(
+        child: LayoutBuilder(builder: (ctx, bc) {
+      final large = bc.maxWidth >= 600 && bc.maxWidth > bc.maxHeight * 1.1;
+      if (large) {
+        // paysage / tablette : plateau à gauche, panneau à droite
+        return Column(children: [
+          entete,
+          Expanded(
+              child: Row(children: [
+            Expanded(child: Padding(padding: const EdgeInsets.all(6), child: plateau)),
+            SizedBox(width: min(380.0, bc.maxWidth * 0.38), child: Padding(padding: const EdgeInsets.fromLTRB(0, 6, 12, 12), child: Align(alignment: Alignment.center, child: boite(panneau(context), maxH: bc.maxHeight * 0.8)))),
+          ])),
+        ]);
+      }
+      // portrait : plateau entier au centre, panneau fixe en bas (le plateau ne bouge pas)
+      return Stack(children: [
+        Column(children: [
+          entete,
+          Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 168), child: plateau)),
+        ]),
+        Positioned(left: 10, right: 10, bottom: 8, child: boite(panneau(context), maxH: bc.maxHeight * 0.45)),
+      ]);
+    }));
   }
 
   Widget panneau(BuildContext context) {
@@ -921,18 +932,17 @@ class _PlateauEtat extends State<PagePlateau> {
     final c = etat['carte'] as Map?;
     final enfants = <Widget>[];
     final info = '${etat['info'] ?? ''}';
-    if (info.isNotEmpty) enfants.add(Text(info, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)));
+    if (info.isNotEmpty) enfants.add(Text(info, maxLines: 3, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: TextStyle(color: clair, fontSize: 13)));
     if (phase == 'des') {
       enfants.add(const SizedBox(height: 8));
-      enfants.add(Text('${t('Au tour de', 'Turn of')} $actif', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)));
-      enfants.add(const SizedBox(height: 8));
-      if (monTour) {
-        enfants.add(FilledButton.icon(onPressed: lancerDe, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer le dé', 'Roll the dice'))));
-        enfants.add(const SizedBox(height: 4));
-        enfants.add(Text(t('ou secoue / glisse', 'or shake / swipe'), style: const TextStyle(fontSize: 11, color: Colors.white54)));
-      } else {
-        enfants.add(Text(mode == 'couple' ? t('Le chef de salle valide pour vous deux.', 'The host confirms for both of you.') : '$actif joue…', style: const TextStyle(fontStyle: FontStyle.italic)));
-      }
+      enfants.add(Row(children: [
+        Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('${t('Au tour de', 'Turn of')} $actif', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: clair, fontSize: 18, fontWeight: FontWeight.w800)),
+          Text(monTour ? t('Lance, secoue ou glisse', 'Roll, shake or swipe') : (mode == 'couple' ? t('Le chef de salle valide pour vous deux.', 'The host confirms for both of you.') : '$actif ${t('joue…', 'is playing…')}'), style: TextStyle(color: doux, fontSize: 12, fontStyle: monTour ? FontStyle.normal : FontStyle.italic)),
+        ])),
+        if (monTour) ...[const SizedBox(width: 8), FilledButton.icon(onPressed: lancerDe, icon: const Icon(Icons.casino_rounded), label: Text(t('Lancer', 'Roll')))],
+      ]));
     } else if (phase == 'carte' && c != null && c['ev'] != null) {
       enfants.add(Text(monTour ? t('Choisis ton action !', 'Choose your action!') : '$actif ${t('réfléchit…', 'is thinking…')}', style: const TextStyle(fontStyle: FontStyle.italic)));
     } else if (phase == 'carte' && c != null) {
