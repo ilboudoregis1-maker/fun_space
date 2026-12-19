@@ -26,7 +26,6 @@ List<Color> tonsDe(String cat, int palette) {
     'Camarade': [Color(0xFF3B82F6), Color(0xFFFACC15), Color(0xFF38BDF8), Color(0xFF6366F1)],
     'Famille': [Color(0xFFFF8A1F), Color(0xFF14B86A), Color(0xFFFFB020), Color(0xFFE05D5D)],
     'Collègue': [Color(0xFF64748B), Color(0xFF38BDF8), Color(0xFF818CF8), Color(0xFF2DD4BF)],
-    'Soirée': [Color(0xFF9D5CFF), Color(0xFFFF4FA3), Color(0xFF22D3EE), Color(0xFFFACC15)],
     'Burkina': [Color(0xFFEF2B2D), Color(0xFF009E49), Color(0xFFFCD116), Color(0xFF007A39)],
   };
   for (final e in themes.entries) {

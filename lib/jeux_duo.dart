@@ -10,20 +10,18 @@ import 'distant.dart';
 
 final _r = Random();
 const _types = ['Vérité', 'Action'];
-const _sections = ['Famille', 'Amis', 'Amour', 'Collègues', 'Proches', 'Soirée'];
+const _sections = ['Famille', 'Amis', 'Amour', 'Collègues', 'Proches'];
 final _base = <String, List<String>>{
   "Vérité Famille": ["Ton plus gros mensonge à tes parents ?", "Qui est ton préféré dans la famille ?", "Ton pire souvenir de vacances en famille ?", "Un truc jamais dit à ta mère ?", "Ta plus grosse bêtise d'enfant ?", "Qui te comprend le mieux chez toi ?"],
   "Vérité Amis": ["Ton secret gardé le plus longtemps ?", "Qui ici t'agace le plus ?", "Ton plus gros fou rire ?", "Un ami que tu as déjà déçu ?", "Qui ici est le plus drôle ?", "Ta pire honte devant un ami ?"],
   "Vérité Amour": ["Ton premier crush ?", "Déjà ghosté quelqu'un ?", "Ton plus gros râteau ?", "Le geste qui te fait craquer ?", "Tu crois au coup de foudre ?", "Déjà stalké un ex ?"],
   "Vérité Collègues": ["Un collègue que tu évites ?", "Déjà fait semblant d'être malade ?", "Ton pire moment au boulot ?", "Ton métier de rêve ?", "Une règle du boulot que tu détestes ?", "Le plus drôle de l'équipe ?"],
   "Vérité Proches": ["Qui compte le plus pour toi ?", "Une promesse non tenue ?", "Ce que tu admires chez nous ?", "Ton plus grand regret ?", "Ta dernière fois en larmes ?", "Un truc que tu caches à tous ?"],
-  "Vérité Soirée": ["Ton pire moment en soirée ?", "Ta chanson honteuse préférée ?", "Dernier message envoyé tard la nuit ?", "Déjà fui une soirée ?", "Ton plus gros fail en public ?", "Déjà dansé comme un fou ?"],
   "Action Famille": ["Imite ton père 10 secondes.", "Fais un câlin à quelqu'un.", "Chante une berceuse.", "Raconte une blague nulle.", "Parle comme un bébé 1 minute.", "Fais un compliment à chacun."],
   "Action Amis": ["Danse 15 secondes sans t'arrêter.", "Imite un autre joueur.", "Parle en robot pendant 2 tours.", "Fais 10 pompes.", "Dis un truc gentil à ton voisin.", "Envoie un emoji bizarre à un ami."],
   "Action Amour": ["Dis une phrase d'amour dramatique.", "Fais un regard de film romantique.", "Invente un mini poème d'amour.", "Fais un compliment sincère.", "Mime une demande en mariage.", "Chante une chanson d'amour."],
   "Action Collègues": ["Fais ton discours de patron.", "Mime une réunion ennuyeuse.", "Imite le téléphone du bureau.", "Présente-toi comme sur un CV.", "Fais un toast à l'équipe.", "Invente une note de service drôle."],
   "Action Proches": ["Dis merci à quelqu'un ici.", "Fais rire tout le monde.", "Fais un câlin de 5 secondes.", "Montre ta photo la plus ridicule.", "Écris un mot gentil à un proche.", "Raconte un souvenir drôle."],
-  "Action Soirée": ["Danse 20 secondes sans musique.", "Chante le refrain d'un tube.", "Fais un cri de victoire.", "Imite un DJ.", "Bois un verre d'eau cul sec.", "Fais un selfie moche."],
 };
 
 List<String> _perso(String cle) => memoire.getStringList('av_$cle') ?? [];

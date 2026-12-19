@@ -287,47 +287,6 @@ Fais tourner un compliment|Pass a compliment around
 Devine un nombre entre 1 et 10|Guess a number from 1 to 10
 Mime une émotion|Mime an emotion
 Termine la phrase d’un autre|Finish someone’s sentence''',
-  'Soirée': '''
-Lance un cri de fête|Shout a party cheer
-Chorégraphie de 10 s|10 s choreography
-Karaoké a cappella|A cappella karaoke
-Danse comme dans les années 80|Dance 80s style
-Fais une entrée de star|Make a star entrance
-Chante le dernier tube|Sing the latest hit
-Invente un cocktail sans alcool|Invent a mocktail
-Sers les boissons avec style|Serve drinks in style
-Fais un discours d’anniversaire|Give a birthday speech
-Lance une ronde|Start a circle dance
-Danse avec un objet|Dance with an object
-Imite un DJ|Imitate a DJ
-Fais un beatbox|Beatbox
-Photo de groupe folle|Crazy group photo
-Danse au ralenti|Slow-motion dance
-Devine la chanson en 3 notes|Guess a song in 3 notes
-Fais chanter tout le monde|Get everyone singing
-Raconte la meilleure fête|Tell about the best party
-Invente un pas à copier|Invent a move to copy
-Pas de danse coupé-décalé|Show a coupé-décalé step
-Fais le présentateur de soirée|Host the night
-Remercie l’hôte|Thank the host
-Danse les yeux fermés|Dance eyes closed
-Chante avec une voix aiguë|Sing in a high voice
-Duel de danse|Dance battle
-Fais la queue leu leu|Start a conga line
-Mime une chanson|Mime a song
-Choisis le prochain danseur|Pick the next dancer
-Imite un chanteur célèbre|Imitate a famous singer
-Fais une pose statue sur la musique|Freeze on the music
-Raconte une anecdote de soirée|Tell a party story
-Invente un refrain sur la soirée|Make up a party chorus
-Danse sur une jambe|Dance on one leg
-Fais applaudir quelqu’un|Get applause for someone
-Lance un toast au jus|Toast with juice
-Fais un salut de concert|Take a concert bow
-Joue d’un instrument imaginaire|Play an air instrument
-Parle en chantant 1 min|Sing your words for 1 min
-Organise un jeu express|Run a quick game
-Dis ton souhait de l’année|Share your wish for the year''',
   'Burkina': '''
 Dis bonjour en mooré|Say hello in Mooré
 Dis merci en dioula|Say thank you in Dioula
