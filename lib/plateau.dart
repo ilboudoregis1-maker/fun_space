@@ -428,6 +428,7 @@ class _PlateauEtat extends State<PagePlateau> {
     final liste = couple ? ['${js[0]} & ${js[1]}'] : [...js];
     e['equipe'] = couple ? js : <String>[];
     e['noms'] = liste;
+    e['sexes'] = {for (var k = 0; k < js.length; k++) js[k]: _sexeDe(js[k], k)};
     e['pos'] = List<int>.filled(liste.length, 0);
     e['laps'] = List<int>.filled(liste.length, 0);
     e['pts'] = List<int>.filled(liste.length, 0);
@@ -620,7 +621,7 @@ class _PlateauEtat extends State<PagePlateau> {
                   showSelectedIcon: false,
                   segments: const [ButtonSegment(value: 'h', label: Text('♂')), ButtonSegment(value: 'f', label: Text('♀'))],
                   selected: {_sexeDe(js[i], i)},
-                  onSelectionChanged: (!enLigne || js[i] == moi) ? (v) => setState(() => _sexes[js[i]] = v.first) : null),
+                  onSelectionChanged: (!enLigne || chef) ? (v) => setState(() => _sexes[js[i]] = v.first) : null),
             ])),
       if (!enLigne) ...[
         const SizedBox(height: 10),
@@ -663,8 +664,13 @@ class _PlateauEtat extends State<PagePlateau> {
   }
 
   final Map<String, String> _sexes = {};
-  String _sexeDe(String nom, int i) => _sexes[nom] ?? (i % 2 == 0 ? 'h' : 'f');
+  String _sexeDe(String nom, int i) {
+    final m = etat['sexes'];
+    if (m is Map && m[nom] != null) return '${m[nom]}';
+    return _sexes[nom] ?? (i % 2 == 0 ? 'h' : 'f');
+  }
   Widget avN(String nom, int i, double h) {
+    if (nom.contains(' & ')) return _sp(490, 495, 950, 985, h);
     final f = _sexeDe(nom, i) == 'f';
     final k = f ? const [1, 3][i % 2] : const [0, 2, 4][i % 3];
     final r = _avatarsXY[k];
