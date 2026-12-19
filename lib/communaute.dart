@@ -920,6 +920,26 @@ class _Messages extends StatefulWidget {
 }
 
 class _MState extends State<_Messages> {
+  Future<void> _supprimerConv(BuildContext ctx, String peer, String nom) async {
+    final ok = await showDialog<bool>(
+        context: ctx,
+        builder: (d) => AlertDialog(
+              backgroundColor: _card,
+              title: Text('Supprimer la conversation ?', style: _b),
+              content: Text('Tous les messages avec $nom seront supprimés.', style: _g),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Annuler')),
+                FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Supprimer')),
+              ],
+            ));
+    if (ok != true) return;
+    try {
+      await _sb.from('fs_messages').delete().or('and(sender_id.eq.$_uid,receiver_id.eq.$peer),and(sender_id.eq.$peer,receiver_id.eq.$_uid)');
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
+  }
+
   late final Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
@@ -1005,6 +1025,7 @@ class _MState extends State<_Messages> {
                         ctx,
                         MaterialPageRoute(
                             builder: (_) => PageDM(e.key, nom))),
+                    onLongPress: () => _supprimerConv(ctx, e.key, nom),
                   )));
                 }),
             ]);

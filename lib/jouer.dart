@@ -128,6 +128,146 @@ class _Jx extends State<PageJeux> {
   }
 }
 
+class JeuMorpion extends StatefulWidget {
+  const JeuMorpion({super.key});
+  @override
+  State<JeuMorpion> createState() => _Mo();
+}
+
+class _Mo extends State<JeuMorpion> with SingleTickerProviderStateMixin {
+  static const lignes = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  static const cx = Color(0xFF7B2FFF), co = Color(0xFFF0309A);
+  List<String> c = List.filled(9, '');
+  String tour = 'X';
+  bool contreTel = true;
+  int scoreX = 0, scoreO = 0;
+  late final AnimationController pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    pulse.dispose();
+    super.dispose();
+  }
+
+  List<int>? get gain {
+    for (final l in lignes) {
+      if (c[l[0]] != '' && c[l[0]] == c[l[1]] && c[l[1]] == c[l[2]]) return l;
+    }
+    return null;
+  }
+
+  bool get fini => gain != null || c.contains('') == false;
+
+  int? cherche(String s) {
+    for (final l in lignes) {
+      final v = [c[l[0]], c[l[1]], c[l[2]]];
+      if (v.where((e) => e == s).length == 2 && v.contains('')) return l[v.indexOf('')];
+    }
+    return null;
+  }
+
+  void poser(int k, {bool ordi = false}) {
+    if (c[k] != '' || fini) return;
+    if (contreTel && tour == 'O' && ordi == false) return;
+    HapticFeedback.selectionClick();
+    setState(() {
+      c[k] = tour;
+      tour = tour == 'X' ? 'O' : 'X';
+    });
+    final g = gain;
+    if (g != null) {
+      setState(() {
+        if (c[g[0]] == 'X') {
+          scoreX++;
+        } else {
+          scoreO++;
+        }
+      });
+      gagner(5);
+      return;
+    }
+    if (contreTel == false || fini || tour != 'O') return;
+    Future.delayed(const Duration(milliseconds: 450), () {
+      if (mounted == false || fini) return;
+      final libres = [for (var i = 0; i < 9; i++) if (c[i] == '') i]..shuffle();
+      poser(cherche('O') ?? cherche('X') ?? (c[4] == '' ? 4 : null) ?? libres.first, ordi: true);
+    });
+  }
+
+  void nouvelle() => setState(() {
+        c = List.filled(9, '');
+        tour = 'X';
+      });
+
+  Widget mode(String txt, bool actif, bool val) => Expanded(
+      child: GestureDetector(
+          onTap: () {
+            contreTel = val;
+            nouvelle();
+          },
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(gradient: actif ? const LinearGradient(colors: [cx, co]) : null, borderRadius: BorderRadius.circular(18)),
+              child: Text(txt, textAlign: TextAlign.center, style: TextStyle(color: actif ? Colors.white : doux, fontWeight: FontWeight.w800)))));
+
+  Widget score(String s, int n, Color col) {
+    final actif = fini == false && tour == s;
+    return Expanded(
+        child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: BoxDecoration(
+                color: col.withOpacity(actif ? 0.16 : 0.06),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: col.withOpacity(actif ? 0.9 : 0.25), width: 2),
+                boxShadow: actif ? [BoxShadow(color: col.withOpacity(0.35), blurRadius: 16)] : []),
+            child: Column(children: [
+              Icon(s == 'X' ? Icons.close_rounded : Icons.circle_outlined, color: col, size: 26),
+              Text('$n', style: TextStyle(color: col, fontSize: 26, fontWeight: FontWeight.w900)),
+            ])));
+  }
+
+  Widget cellule(int k) {
+    final v = c[k], col = v == 'O' ? co : cx;
+    final g = gain;
+    final gagne = g != null && g.contains(k);
+    return GestureDetector(
+        onTap: () => poser(k),
+        child: AnimatedBuilder(
+            animation: pulse,
+            builder: (_, __) => Container(
+                decoration: BoxDecoration(
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [col.withOpacity(v == '' ? 0.05 : 0.18), col.withOpacity(v == '' ? 0.12 : 0.34)]),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: v == '' ? cx.withOpacity(0.2) : col.withOpacity(0.8), width: 2),
+                    boxShadow: gagne ? [BoxShadow(color: col.withOpacity(0.3 + 0.4 * pulse.value), blurRadius: 10 + 18 * pulse.value)] : []),
+                child: Center(
+                    child: v == ''
+                        ? null
+                        : TweenAnimationBuilder<double>(
+                            key: ValueKey('$k$v'),
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 380),
+                            curve: Curves.elasticOut,
+                            builder: (_, s, __) => Transform.scale(scale: s, child: Icon(v == 'X' ? Icons.close_rounded : Icons.circle_outlined, color: col, size: 64)))))));
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: cx.withOpacity(0.08), borderRadius: BorderRadius.circular(22), border: Border.all(color: cx.withOpacity(0.25))),
+            child: Row(children: [mode(t('Contre le téléphone', 'Vs phone'), contreTel, true), mode(t('À deux', 'Two players'), contreTel == false, false)])),
+        const SizedBox(height: 14),
+        Row(children: [score('X', scoreX, cx), const SizedBox(width: 12), score('O', scoreO, co)]),
+        const SizedBox(height: 18),
+        AspectRatio(aspectRatio: 1, child: GridView.count(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, physics: const NeverScrollableScrollPhysics(), children: [for (var k = 0; k < 9; k++) cellule(k)])),
+        const SizedBox(height: 18),
+        FilledButton.icon(onPressed: nouvelle, icon: const Icon(Icons.refresh_rounded), label: Text(t('Nouvelle manche', 'New round'))),
+      ]);
+}
+
 class JeuMemoire extends StatefulWidget {
   const JeuMemoire({super.key});
   @override
