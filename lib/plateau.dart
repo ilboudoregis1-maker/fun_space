@@ -24,6 +24,44 @@ const _teinte = {'depart': Color(0xFF14B86A), 'defi': Color(0xFFF0309A), 'questi
 const _couleurs = [Color(0xFFE5484D), Color(0xFF3B82F6), Color(0xFF14B86A), Color(0xFFF5B301), Color(0xFF9D5CFF)];
 const _choixTours = [10, 15, 25, 50, 75, 100];
 
+const _iw = 1536.0, _ih = 1024.0;
+const _mapC = [1, 0, 2, 3, 4];
+const _pionsXY = [[45.0, 195.0], [205.0, 350.0], [360.0, 505.0], [515.0, 660.0], [672.0, 820.0]];
+const _avatarsXY = [[20.0, 203.0], [207.0, 392.0], [398.0, 582.0], [586.0, 768.0], [770.0, 955.0]];
+
+Widget _sp(double x0, double y0, double x1, double y1, double h) {
+  final w = (x1 - x0) / _iw, hh = (y1 - y0) / _ih;
+  final ax = 2 * (x0 / _iw) / (1 - w) - 1;
+  final ay = 2 * (y0 / _ih) / (1 - hh) - 1;
+  return SizedBox(
+      height: h,
+      width: h * (x1 - x0) / (y1 - y0),
+      child: FittedBox(
+          fit: BoxFit.fill,
+          child: ClipRect(
+              child: Align(
+                  alignment: Alignment(ax, ay),
+                  widthFactor: w,
+                  heightFactor: hh,
+                  child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/elements.png', fit: BoxFit.fill))))));
+}
+
+Widget _pion(int i, double h) {
+  final r = _pionsXY[_mapC[i % 5]];
+  return _sp(r[0], 25, r[1], 225, h);
+}
+
+Widget _avatar(int i, double h) {
+  final r = _avatarsXY[_mapC[i % 5]];
+  return _sp(r[0], 258, r[1], 455, h);
+}
+
+Widget _face(int n, double h) {
+  final c = (n - 1) % 3, r = (n - 1) ~/ 3;
+  final x = 1228.0 + c * 100, y = 318.0 + r * 100;
+  return _sp(x, y, x + 85, y + 85, h);
+}
+
 const _defisAmis = [
   "Imite un animal pendant 10 secondes.",
   "Fais ton meilleur pas de danse.",
@@ -424,6 +462,13 @@ class _PlateauEtat extends State<PagePlateau> {
     ];
     final desc = modes.firstWhere((m) => m[0] == mode)[2];
     return ListView(padding: const EdgeInsets.all(16), children: [
+      ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.png', height: 150, width: double.infinity, fit: BoxFit.cover)),
+      const SizedBox(height: 10),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+        if (couple) _sp(490, 495, 950, 985, 120),
+        if (enLigne) _sp(975, 590, 1260, 985, 120) else _sp(1265, 575, 1520, 985, 120),
+      ]),
+      const SizedBox(height: 10),
       if (enLigne)
         Container(
             padding: const EdgeInsets.all(18),
@@ -542,10 +587,7 @@ class _PlateauEtat extends State<PagePlateau> {
                                       child: Wrap(alignment: WrapAlignment.center, spacing: 1, runSpacing: 1, children: [
                                         for (var p = 0; p < noms.length; p++)
                                           if (_gi('pos', p) == i)
-                                            Container(
-                                                width: cell * 0.22,
-                                                height: cell * 0.22,
-                                                decoration: BoxDecoration(color: _couleurs[p % 5], shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5))),
+                                            _pion(p % 5, cell * 0.42),
                                       ])),
                                 ])))),
                   Positioned(
@@ -558,7 +600,7 @@ class _PlateauEtat extends State<PagePlateau> {
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
                         Text(t('TOUR', 'ROUND'), style: const TextStyle(letterSpacing: 4, fontSize: 12)),
                         Text('${min(tour, tours)} / $tours', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
-                        Text(de > 0 ? _faces[de - 1] : '🎲', style: const TextStyle(fontSize: 56)),
+                        de > 0 ? _face(de, 64) : _sp(985, 318, 1200, 545, 64),
                       ])))),
                 ]));
           }),
@@ -574,7 +616,7 @@ class _PlateauEtat extends State<PagePlateau> {
                     borderRadius: BorderRadius.circular(14),
                     border: i == idx && phase != 'fin' ? Border.all(color: _couleurs[i % 5], width: 2) : null),
                 child: Row(children: [
-                  Container(width: 14, height: 14, decoration: BoxDecoration(color: _couleurs[i % 5], shape: BoxShape.circle)),
+                  _avatar(i % 5, 36),
                   const SizedBox(width: 10),
                   Expanded(child: Text('${noms[i]}', style: const TextStyle(fontWeight: FontWeight.w700))),
                   Text('🔁 ${_gi('laps', i)}   ⭐ ${_gi('pts', i)}'),
@@ -631,6 +673,7 @@ class _PlateauEtat extends State<PagePlateau> {
           return x != 0 ? x : _gi('pts', b).compareTo(_gi('pts', a));
         });
       enfants.add(const SizedBox(height: 8));
+      enfants.add(_sp(15, 480, 495, 990, 150));
       enfants.add(Text('🏆 ${t('Fin de la partie !', 'Game over!')}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)));
       enfants.add(const SizedBox(height: 6));
       if (mode == 'couple') {
