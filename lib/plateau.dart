@@ -56,6 +56,48 @@ Widget _avatar(int i, double h) {
   return _sp(r[0], 258, r[1], 455, h);
 }
 
+Widget _ile(String mode) {
+  final b = mode == 'couple' ? const [940.0, 60.0, 1500.0, 560.0] : mode == 'famille' ? const [500.0, 400.0, 1060.0, 900.0] : const [140.0, 60.0, 700.0, 560.0];
+  final w = (b[2] - b[0]) / _iw, hh = (b[3] - b[1]) / _ih;
+  final ax = 2 * (b[0] / _iw) / (1 - w) - 1, ay = 2 * (b[1] / _ih) / (1 - hh) - 1;
+  return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Stack(fit: StackFit.expand, children: [
+        FittedBox(
+            fit: BoxFit.fill,
+            child: ClipRect(
+                child: Align(
+                    alignment: Alignment(ax, ay),
+                    widthFactor: w,
+                    heightFactor: hh,
+                    child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/plateau.png', fit: BoxFit.fill))))),
+        DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withOpacity(0.12), Colors.black.withOpacity(0.5)]))),
+      ]));
+}
+
+class _Bob extends StatefulWidget {
+  final Widget child;
+  final bool actif;
+  const _Bob({required this.child, this.actif = false});
+  @override
+  State<_Bob> createState() => _BobE();
+}
+
+class _BobE extends State<_Bob> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: c,
+      builder: (_, ch) => Transform.translate(offset: Offset(0, -(widget.actif ? 6.0 : 2.0) * Curves.easeInOut.transform(c.value)), child: ch),
+      child: widget.child);
+}
+
 Widget _face(int n, double h) {
   final c = (n - 1) % 3, r = (n - 1) ~/ 3;
   final x = 1228.0 + c * 100, y = 318.0 + r * 100;
@@ -509,8 +551,22 @@ class _PlateauEtat extends State<PagePlateau> {
       const SizedBox(height: 8),
       Wrap(spacing: 8, runSpacing: 4, children: [
         for (var i = 0; i < js.length; i++)
-          InputChip(onDeleted: enLigne ? null : () => setState(() => _locaux.removeAt(i)), avatar: CircleAvatar(backgroundColor: _couleurs[i % 5], child: Text(js[i].isEmpty ? '?' : js[i][0].toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 12))), label: Text(js[i])),
+          InputChip(onDeleted: enLigne ? null : () => setState(() => _locaux.removeAt(i)), avatar: avN(js[i], i, 26), label: Text(js[i])),
       ]),
+      Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('Personnage : homme ou femme', 'Character: man or woman'), style: const TextStyle(fontWeight: FontWeight.w700))),
+      for (var i = 0; i < js.length; i++)
+        Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Row(children: [
+              avN(js[i], i, 34),
+              const SizedBox(width: 8),
+              Expanded(child: Text(js[i], overflow: TextOverflow.ellipsis)),
+              SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  segments: const [ButtonSegment(value: 'h', label: Text('♂')), ButtonSegment(value: 'f', label: Text('♀'))],
+                  selected: {_sexeDe(js[i], i)},
+                  onSelectionChanged: (!enLigne || js[i] == moi) ? (v) => setState(() => _sexes[js[i]] = v.first) : null),
+            ])),
       if (!enLigne) ...[
         const SizedBox(height: 10),
         Row(children: [
@@ -551,6 +607,15 @@ class _PlateauEtat extends State<PagePlateau> {
     ]);
   }
 
+  final Map<String, String> _sexes = {};
+  String _sexeDe(String nom, int i) => _sexes[nom] ?? (i % 2 == 0 ? 'h' : 'f');
+  Widget avN(String nom, int i, double h) {
+    final f = _sexeDe(nom, i) == 'f';
+    final k = f ? const [1, 3][i % 2] : const [0, 2, 4][i % 3];
+    final r = _avatarsXY[k];
+    return _sp(r[0], 258, r[1], 455, h);
+  }
+
   Widget jeu(BuildContext context) {
     final ordre = List<int>.generate(noms.length, (i) => i)
       ..sort((a, b) {
@@ -564,10 +629,9 @@ class _PlateauEtat extends State<PagePlateau> {
           LayoutBuilder(builder: (ctx, c) {
             final side = min(c.maxWidth, 420.0);
             final cell = side / 7;
-            return SizedBox(
-                width: side,
-                height: side,
+            return Transform(alignment: Alignment.center, transform: Matrix4.identity()..setEntry(3, 2, 0.0009)..rotateX(0.3), child: SizedBox(width: side, height: side,
                 child: Stack(children: [
+                  Positioned.fill(child: _ile(mode)),
                   for (var i = 0; i < _n; i++)
                     Positioned(
                         left: _xy(i).dx * cell,
@@ -577,19 +641,28 @@ class _PlateauEtat extends State<PagePlateau> {
                         child: Padding(
                             padding: const EdgeInsets.all(1.5),
                             child: Container(
-                                decoration: BoxDecoration(color: _teinte[_typesCases[i]]!.withOpacity(0.85), borderRadius: BorderRadius.circular(9)),
+                                decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_teinte[_typesCases[i]]!.withOpacity(0.95), HSLColor.fromColor(_teinte[_typesCases[i]]!).withLightness(0.32).toColor()]), borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white.withOpacity(0.55), width: 1.2), boxShadow: [BoxShadow(color: HSLColor.fromColor(_teinte[_typesCases[i]]!).withLightness(0.18).toColor(), offset: Offset(0, cell * 0.07), blurRadius: 0), BoxShadow(color: _teinte[_typesCases[i]]!.withOpacity(0.55), blurRadius: 10)]),
                                 child: Stack(children: [
                                   Center(child: Text(_emoji[_typesCases[i]]!, style: TextStyle(fontSize: cell * 0.36))),
-                                  Positioned(
-                                      left: 2,
-                                      right: 2,
-                                      bottom: 2,
-                                      child: Wrap(alignment: WrapAlignment.center, spacing: 1, runSpacing: 1, children: [
-                                        for (var p = 0; p < noms.length; p++)
-                                          if (_gi('pos', p) == i)
-                                            _pion(p % 5, cell * 0.42),
-                                      ])),
+                                  
                                 ])))),
+                  for (var p = 0; p < noms.length; p++)
+                    AnimatedPositioned(
+                        duration: const Duration(milliseconds: 750),
+                        curve: Curves.easeInOutCubic,
+                        left: _xy(_gi('pos', p)).dx * cell + (((p % 3) - 1) * cell * 0.13),
+                        top: _xy(_gi('pos', p)).dy * cell + ((p ~/ 3) * cell * 0.16) - cell * 0.1,
+                        width: cell,
+                        height: cell,
+                        child: Center(
+                            child: AnimatedScale(
+                                scale: p == idx && phase != 'fin' ? 1.25 : 1.0,
+                                duration: const Duration(milliseconds: 300),
+                                child: _Bob(
+                                    actif: p == idx,
+                                    child: Container(
+                                        decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [BoxShadow(color: _couleurs[p % 5].withOpacity(0.9), blurRadius: 12, spreadRadius: 1)]),
+                                        child: avN('${noms[p]}', p, cell * 0.62)))))),
                   Positioned(
                       left: cell,
                       top: cell,
@@ -598,11 +671,11 @@ class _PlateauEtat extends State<PagePlateau> {
                       child: Center(
                           child: FittedBox(
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        Text(t('TOUR', 'ROUND'), style: const TextStyle(letterSpacing: 4, fontSize: 12)),
-                        Text('${min(tour, tours)} / $tours', style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800)),
-                        de > 0 ? _face(de, 64) : _sp(985, 318, 1200, 545, 64),
+                        Text(t('TOUR', 'ROUND'), style: const TextStyle(color: Colors.white, letterSpacing: 4, fontSize: 12, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
+                        Text('${min(tour, tours)} / $tours', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800, shadows: [Shadow(blurRadius: 8, color: Colors.black)])),
+                        AnimatedSwitcher(duration: const Duration(milliseconds: 500), transitionBuilder: (w, a) => RotationTransition(turns: Tween<double>(begin: 0.5, end: 1.0).animate(a), child: ScaleTransition(scale: a, child: w)), child: KeyedSubtree(key: ValueKey(de), child: de > 0 ? _face(de, 70) : _sp(985, 318, 1200, 545, 70))),
                       ])))),
-                ]));
+                ])));
           }),
           const SizedBox(height: 12),
           panneau(context),
@@ -616,7 +689,7 @@ class _PlateauEtat extends State<PagePlateau> {
                     borderRadius: BorderRadius.circular(14),
                     border: i == idx && phase != 'fin' ? Border.all(color: _couleurs[i % 5], width: 2) : null),
                 child: Row(children: [
-                  _avatar(i % 5, 36),
+                  avN('${noms[i]}', i, 38),
                   const SizedBox(width: 10),
                   Expanded(child: Text('${noms[i]}', style: const TextStyle(fontWeight: FontWeight.w700))),
                   Text('🔁 ${_gi('laps', i)}   ⭐ ${_gi('pts', i)}'),
