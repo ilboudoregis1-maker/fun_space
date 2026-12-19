@@ -132,7 +132,7 @@ class _BanniereEtat extends State<BanniereDuos> with SingleTickerProviderStateMi
                   Text(titre, style: _w(11, color: Colors.white70, espace: 3)),
                   const SizedBox(height: 4),
                   if (d != null) ...[
-                    Text('🏆 ${d.a} & ${d.b}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _w(20)),
+                    Text('${d.a} & ${d.b}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _w(20)),
                     Text(phrase, maxLines: 2, overflow: TextOverflow.ellipsis, style: _w(13, color: Colors.white, poids: FontWeight.w600)),
                     const SizedBox(height: 4),
                     Text(t('Défie-les et détrône-les : dépasse ${d.best} %', 'Challenge them: beat ${d.best}%'), style: _w(12, color: Colors.white70, poids: FontWeight.w700)),
@@ -319,7 +319,7 @@ class _PageDuoEtat extends State<PageDuoClassement> with SingleTickerProviderSta
 
   Widget ligne(int i, _Duo d) {
     final moi = d.contient(pseudo.value);
-    final medaille = i == 0 ? '🥇' : (i == 1 ? '🥈' : (i == 2 ? '🥉' : '${i + 1}'));
+    final medaille = '${i + 1}';
     final cols = _couleurs(widget.type);
     return Apparait(
         Container(
@@ -687,7 +687,7 @@ class _SynchroEtat extends State<PageSynchroDuo> with TickerProviderStateMixin {
           Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
               decoration: BoxDecoration(gradient: LinearGradient(colors: _couleurs(widget.type)), borderRadius: BorderRadius.circular(14)),
-              child: Text('⭐ $total', style: _w(14))),
+              child: Text('$total pts', style: _w(14))),
         ]),
         const SizedBox(height: 8),
         TweenAnimationBuilder<double>(
@@ -782,7 +782,7 @@ class _SynchroEtat extends State<PageSynchroDuo> with TickerProviderStateMixin {
           const SizedBox(height: 4),
           Text('${t('Choix', 'Pick')} : ${q.opt(r[0])}', style: _w(16, color: clair)),
           const SizedBox(height: 2),
-          Text('${juste ? '✅' : '❌'} ${t('Pensait que l’autre prendrait', 'Thought the other would pick')} : ${q.opt(r[1])}', style: TextStyle(color: doux, fontSize: 13)),
+          Text('${juste ? 'Bravo' : 'Raté'} · ${t('Pensait que l’autre prendrait', 'Thought the other would pick')} : ${q.opt(r[1])}', style: TextStyle(color: doux, fontSize: 13)),
         ]));
   }
 
@@ -791,8 +791,8 @@ class _SynchroEtat extends State<PageSynchroDuo> with TickerProviderStateMixin {
     final u = r[maCle]!, v = r[cleAutre]!;
     final p = pts(manche);
     final msg = p == 3
-        ? t('Synchro parfaite ! 🔥', 'Perfect sync! 🔥')
-        : (p == 0 ? t('Vous ne vous connaissez pas encore 😅', 'You do not know each other yet 😅') : t('Pas mal du tout !', 'Not bad at all!'));
+        ? t('Synchro parfaite !', 'Perfect sync!')
+        : (p == 0 ? t('Vous ne vous connaissez pas encore', 'You do not know each other yet') : t('Pas mal du tout !', 'Not bad at all!'));
     return Column(key: ValueKey('r$manche'), children: [
       carteQuestion(t('RÉSULTAT', 'RESULT'), q.q, p == 0 ? _rose : const Color(0xFF14B86A)),
       ligneReveil(moi, u, v, q),
@@ -821,7 +821,7 @@ class _SynchroEtat extends State<PageSynchroDuo> with TickerProviderStateMixin {
     if (!classementPret) {
       titre = t('Calcul du classement…', 'Computing the ranking…');
     } else if (premier) {
-      titre = couple ? t('🏆 Vous êtes le meilleur couple de FUN·SPACE !', '🏆 You are the best couple on FUN·SPACE!') : t('🏆 Vous êtes les meilleurs amis de FUN·SPACE !', '🏆 You are the best friends on FUN·SPACE!');
+      titre = couple ? t('Vous êtes le meilleur couple de FUN·SPACE !', 'You are the best couple on FUN·SPACE!') : t('Vous êtes les meilleurs amis de FUN·SPACE !', 'You are the best friends on FUN·SPACE!');
     } else if (rang != null && leader != null) {
       titre = t('Vous êtes n°$rang. Le n°1 : ${leader!.a} & ${leader!.b}. Dépassez-les !', 'You are #$rang. #1: ${leader!.a} & ${leader!.b}. Beat them!');
     } else {

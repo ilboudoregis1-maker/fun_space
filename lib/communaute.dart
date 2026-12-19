@@ -868,7 +868,7 @@ class _MbState extends State<_Membres> {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)])),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('🌍 Les membres', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold)),
+                Row(children: [const Icon(Icons.public_rounded, color: Colors.white, size: 30), const SizedBox(width: 10), Text('Les membres', style: TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.bold))]),
                 const SizedBox(height: 6),
                 Text('${_tous.length} personne(s) sur Fun Space', style: const TextStyle(color: Colors.white70, fontSize: 16)),
               ])),
@@ -880,13 +880,13 @@ class _MbState extends State<_Membres> {
               value: !_cache,
               onChanged: _bascule),
           if (_cache)
-            Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tu es invisible 🕶️\nRéactive l\'option ci-dessus pour voir les membres.', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 16))))
+            Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('Tu es invisible\nRéactive l\'option ci-dessus pour voir les membres.', textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 16))))
           else ...[
             TextField(
                 controller: _k,
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
-                    hintText: 'Rechercher un membre…',
+                    filled: true, fillColor: const Color(0xFF7B2FFF).withOpacity(0.08), border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none), hintText: 'Rechercher un membre…',
                     prefixIcon: const Icon(Icons.search_rounded),
                     suffixIcon: q.isEmpty
                         ? null
@@ -901,12 +901,12 @@ class _MbState extends State<_Membres> {
             for (final m in l)
               Apparait(Container(
                   margin: const EdgeInsets.only(bottom: 8),
-                  decoration: verre(accent),
+                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: const Color(0xFF7B2FFF).withOpacity(0.35), width: 1.5), boxShadow: [BoxShadow(color: const Color(0xFF7B2FFF).withOpacity(0.18), blurRadius: 14, offset: const Offset(0, 5))]),
                   child: ListTile(
                   leading: _photo('${m['pseudo']}'),
                   title: Text('${m['pseudo']}', style: const TextStyle(fontWeight: FontWeight.bold)),
                   subtitle: const Text('Toucher pour envoyer un message'),
-                  trailing: const Icon(Icons.chat_bubble_outline_rounded),
+                  trailing: Container(padding: const EdgeInsets.all(9), decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFE11D72)])), child: const Icon(Icons.chat_bubble_rounded, color: Colors.white, size: 18)),
                   onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => PageDM('${m['id']}', '${m['pseudo']}')))))),
           ],
         ]));
@@ -1002,7 +1002,7 @@ class _MState extends State<_Messages> {
             }
             if (conv.isEmpty) {
               return Center(
-                  child: Text('Aucune conversation. Appuie sur ✎ pour écrire.',
+                  child: Text('Aucune conversation. Appuie sur le bouton crayon pour écrire.',
                       style: _g));
             }
             return ListView(children: [
