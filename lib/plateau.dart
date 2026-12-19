@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'icones.dart';
 import 'dart:convert';
 import 'dart:math';
@@ -43,7 +44,7 @@ Widget _sp(double x0, double y0, double x1, double y1, double h) {
                   alignment: Alignment(ax, ay),
                   widthFactor: w,
                   heightFactor: hh,
-                  child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/elements.png', fit: BoxFit.fill))))));
+                  child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/elements.webp', fit: BoxFit.fill))))));
 }
 
 Widget _pion(int i, double h) {
@@ -70,7 +71,7 @@ Widget _ile(String mode) {
                     alignment: Alignment(ax, ay),
                     widthFactor: w,
                     heightFactor: hh,
-                    child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/plateau.png', fit: BoxFit.fill))))),
+                    child: SizedBox(width: _iw, height: _ih, child: Image.asset('assets/jeu/plateau.webp', fit: BoxFit.fill))))),
         DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withOpacity(0.12), Colors.black.withOpacity(0.5)]))),
       ]));
 }
@@ -239,6 +240,60 @@ class _PlateauEtat extends State<PagePlateau> {
   final recherche = TextEditingController();
   List<Map<String, dynamic>> amis = [];
   Map<String, dynamic> etat = {'v': 0, 'phase': 'salon', 'mode': 'amis', 'tours': 25};
+
+  Map<String, dynamic> _vu = {};
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    try {
+      _sonsJeu();
+    } catch (_) {}
+  }
+
+  void _sonsJeu() {
+    final e = etat;
+    final ph = '${e['phase']}';
+    final de = (e['de'] as num?)?.toInt() ?? 0;
+    final pos = '${e['pos']}';
+    final info = '${e['info'] ?? ''}';
+    final carte = e['carte'] as Map?;
+    var tp = 0;
+    if (e['pts'] is List) {
+      for (final x in e['pts'] as List) {
+        tp += (x as num).toInt();
+      }
+    }
+    final v = _vu;
+    _vu = {'ph': ph, 'de': de, 'pos': pos, 'tp': tp};
+    if (v.isEmpty || v['ph'] == 'salon' || ph == 'salon') return;
+    final bouge = pos != v['pos'] || (de > 0 && de != v['de']);
+    if (bouge) {
+      jouerSon('de');
+      Future.delayed(const Duration(milliseconds: 550), () => jouerSon('pas'));
+      Future.delayed(const Duration(milliseconds: 1150), () {
+        if (ph == 'fin') {
+          jouerSon('victoire');
+        } else if (carte != null && ph == 'carte') {
+          jouerSon(mode == 'couple' ? 'coeur' : (carte['k'] == 'defi' ? 'defi' : 'question'));
+        } else if (info.contains('💥')) {
+          jouerSon('piege');
+        } else if (info.contains('⭐') || info.contains('🏁')) {
+          jouerSon('bonus');
+        } else if (info.contains('🔁')) {
+          jouerSon('rejoue');
+        } else if (info.contains('⏭')) {
+          jouerSon('passe');
+        }
+      });
+    } else if (ph == 'fin' && v['ph'] != 'fin') {
+      jouerSon('victoire');
+    } else if (tp > (v['tp'] as int)) {
+      jouerSon('gagne');
+    } else if (tp < (v['tp'] as int)) {
+      jouerSon('piege');
+    }
+  }
 
   bool get enLigne => widget.code != null;
   String get moi => pseudo.value;
@@ -504,7 +559,7 @@ class _PlateauEtat extends State<PagePlateau> {
     ];
     final desc = modes.firstWhere((m) => m[0] == mode)[2];
     return ListView(padding: const EdgeInsets.all(16), children: [
-      ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.png', height: 150, width: double.infinity, fit: BoxFit.cover)),
+      ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.webp', height: 150, width: double.infinity, fit: BoxFit.cover)),
       const SizedBox(height: 10),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         if (couple) _sp(490, 495, 950, 985, 120),

@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -31,7 +32,7 @@ class _P extends State<Presse> {
       onTapUp: (_) => setState(() => bas = false),
       onTapCancel: () => setState(() => bas = false),
       onTap: () {
-        HapticFeedback.lightImpact();
+        { HapticFeedback.lightImpact(); jouerSon('clic'); }
         widget.onTap();
       },
       child: AnimatedScale(scale: bas ? 0.94 : 1, duration: const Duration(milliseconds: 120), child: widget.child));

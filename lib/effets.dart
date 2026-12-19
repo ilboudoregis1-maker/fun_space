@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'dart:math' as m;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -73,7 +74,7 @@ class _EtEtat extends State<Etincelles> with SingleTickerProviderStateMixin {
     if (_b.length > 6) _b.removeAt(0);
     if (!_tk.isActive) _tk.start();
     HapticFeedback.selectionClick();
-    if (sonActif.value) SystemSound.play(SystemSoundType.click);
+    jouerSon('clic');
   }
 
   @override

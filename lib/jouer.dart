@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'dart:async' as da;
 import 'dart:math' as mt;
 import 'package:flutter/services.dart' as sv;
@@ -216,7 +217,7 @@ class _Me extends State<JeuMemoire> {
 
   void toucher(int i) {
     if (bloque || visibles[i] || faites[i]) return;
-    sv.HapticFeedback.selectionClick();
+    { sv.HapticFeedback.selectionClick(); jouerSon('clic'); }
     setState(() => visibles[i] = true);
     if (premiere == null) {
       premiere = i;
@@ -227,7 +228,7 @@ class _Me extends State<JeuMemoire> {
     coups++;
     if (cartes[a] == cartes[i]) {
       sv.HapticFeedback.mediumImpact();
-      sv.SystemSound.play(sv.SystemSoundType.click);
+      jouerSon('gagne');
       setState(() {
         faites[a] = true;
         faites[i] = true;

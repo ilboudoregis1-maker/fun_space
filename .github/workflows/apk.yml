@@ -13,9 +13,9 @@ jobs:
           cache: true
       - run: flutter create . --project-name fun_space --platforms android
       - run: |
-          sed -i 's/^flutter:/flutter:\n  assets:\n    - assets\/jeu\//' pubspec.yaml
+          sed -i 's/^flutter:/flutter:\n  assets:\n    - assets\/jeu\/\n    - assets\/sons\//' pubspec.yaml
       - run: |
-          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging
+          flutter pub add supabase_flutter:^2.18.0 shared_preferences image_picker share_plus url_launcher flutter_local_notifications:^19.0.0 firebase_core firebase_messaging audioplayers
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' android/app/src/main/AndroidManifest.xml
       - run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -45,6 +45,9 @@ jobs:
         env:
           KS: ${{ secrets.KEYSTORE }}
       - run: flutter build apk --release --target-platform android-arm,android-arm64 --build-name=3.0.0 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
+      - run: |
+          ls -la build/app/outputs/flutter-apk/app-release.apk
+          test $(stat -c%s build/app/outputs/flutter-apk/app-release.apk) -lt 52428800
       - run: gh release create "v${{ github.run_number }}" --title "FUN-SPACE 3.0.0" build/app/outputs/flutter-apk/app-release.apk
         env:
           GH_TOKEN: ${{ github.token }}

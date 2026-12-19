@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -45,7 +46,7 @@ void ecouterMessages() {
           filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'receiver_id', value: moi),
           callback: (p) {
             HapticFeedback.heavyImpact();
-            SystemSound.play(SystemSoundType.alert);
+            jouerSon('piege');
             messager.currentState?.showSnackBar(SnackBar(content: Text('💬 Nouveau message de ${p.newRecord['sender_name'] ?? 'un ami'}')));
           })
       .subscribe();

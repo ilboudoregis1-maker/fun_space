@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'icones.dart';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
@@ -86,7 +87,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   void initState() {
     super.initState();
     a.addListener(() {
-      if (vise != dernier) HapticFeedback.selectionClick();
+      if (vise != dernier) { HapticFeedback.selectionClick(); jouerSon('tic'); }
       dernier = vise;
     });
   }
@@ -120,7 +121,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   }
 
   void resultat(String v) {
-    HapticFeedback.heavyImpact();
+    { HapticFeedback.heavyImpact(); jouerSon('gagne'); }
     gagner(2);
     setState(() {
       historique.insert(0, texte(v));

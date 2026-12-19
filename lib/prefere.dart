@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'package:flutter/services.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -63,7 +64,7 @@ class _W extends State<PagePrefere> {
     final question = serie[k];
     setState(() => pris = n);
     HapticFeedback.heavyImpact();
-    SystemSound.play(SystemSoundType.click);
+    jouerSon('gagne');
     gagner(1);
     try {
       final r = await base.rpc('ano_voter', params: {'p_cle': cle, 'p_choix': n});
@@ -74,7 +75,7 @@ class _W extends State<PagePrefere> {
   }
 
   void suivant() => setState(() {
-        HapticFeedback.selectionClick();
+        { HapticFeedback.selectionClick(); jouerSon('clic'); }
         k = serie.isEmpty ? 0 : (k + 1) % serie.length;
         effacer();
       });

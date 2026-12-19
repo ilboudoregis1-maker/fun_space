@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -55,7 +56,7 @@ class _Ve extends State<JeuVerite> {
   void _montrer(Map p) {
     if (!mounted) return;
     HapticFeedback.heavyImpact();
-    SystemSound.play(SystemSoundType.click);
+    jouerSon('gagne');
     setState(() {
       nom = '${p['nom']}';
       type = '${p['type']}';
