@@ -176,11 +176,11 @@ class _EntreeEtat extends State<PageEntreePlateau> with TickerProviderStateMixin
 
   Widget pastilles() => Apparait(
       Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
-        for (final p in [('🎉', t('Amis', 'Friends')), ('👨‍👩‍👧', t('Famille', 'Family')), ('💞', t('Couple', 'Couple')), ('👥', t('2 à 5 joueurs', '2 to 5 players'))])
+        for (final p in [(Icons.celebration_rounded, t('Amis', 'Friends')), (Icons.family_restroom_rounded, t('Famille', 'Family')), (Icons.favorite_rounded, t('Couple', 'Couple')), (Icons.groups_rounded, t('2 à 5 joueurs', '2 to 5 players'))])
           Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: _violet.withOpacity(0.2))),
-              child: Text('${p.$1} ${p.$2}', style: TextStyle(color: clair, fontWeight: FontWeight.w700, fontSize: 13))),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(p.$1, size: 16, color: _violet), const SizedBox(width: 6), Text(p.$2, style: TextStyle(color: clair, fontWeight: FontWeight.w700, fontSize: 13))])),
       ]),
       delai: 480);
 
