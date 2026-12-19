@@ -156,6 +156,9 @@ class _Mo extends State<JeuMorpion> {
       ]);
 }
 
+const _vIcons = [Icons.rocket_launch_rounded, Icons.bolt_rounded, Icons.favorite_rounded, Icons.star_rounded, Icons.diamond_rounded, Icons.music_note_rounded, Icons.pets_rounded, Icons.local_fire_department_rounded, Icons.cake_rounded, Icons.sports_soccer_rounded, Icons.emoji_events_rounded, Icons.ac_unit_rounded, Icons.wb_sunny_rounded, Icons.nightlight_round, Icons.public_rounded, Icons.auto_awesome_rounded];
+const _vCols = [Color(0xFF22D3EE), Color(0xFFFACC15), Color(0xFFFF4FA3), Color(0xFFFFB020), Color(0xFF38BDF8), Color(0xFF9D5CFF), Color(0xFF14B86A), Color(0xFFFF6B35), Color(0xFFF472B6), Color(0xFF4ADE80), Color(0xFFFACC15), Color(0xFF7DD3FC), Color(0xFFFFB020), Color(0xFFA78BFA), Color(0xFF34D399), Color(0xFFE879F9)];
+
 class JeuMemoire extends StatefulWidget {
   const JeuMemoire({super.key});
   @override
@@ -163,7 +166,7 @@ class JeuMemoire extends StatefulWidget {
 }
 
 class _Me extends State<JeuMemoire> {
-  static const _symb = ['🥭', '🍍', '🌽', '🍌', '🥜', '🍉', '🍠', '🥥', '🍋', '🐓', '🐐', '🦁', '🐘', '🦒', '🥁', '🌴'];
+  static const _symb = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15'];
   int niveau = 1, coups = 0, trouvees = 0;
   List<String> cartes = [];
   List<bool> visibles = [], faites = [];
@@ -218,6 +221,7 @@ class _Me extends State<JeuMemoire> {
   void toucher(int i) {
     if (bloque || visibles[i] || faites[i]) return;
     sv.HapticFeedback.selectionClick();
+    jouerSon('pas');
     setState(() => visibles[i] = true);
     if (premiere == null) {
       premiere = i;
@@ -301,24 +305,35 @@ class _Me extends State<JeuMemoire> {
   Widget carte(int i, double w, double h) {
     final vue = visibles[i] || faites[i];
     final fait = faites[i];
-    final taille = (w < h ? w : h) * 0.55;
+    final taille = (w < h ? w : h) * 0.5;
+    final k = int.tryParse(cartes[i]) ?? 0;
+    final coul = _vCols[k % 16];
+    Widget face(bool devant) => Container(
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(22),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: devant ? (fait ? const [Color(0xFF14B86A), Color(0xFF0B7A45)] : const [Color(0xFF111A44), Color(0xFF0A0F2C)]) : const [Color(0xFF7B2FFF), Color(0xFFE11D72)]),
+            border: Border.all(color: devant ? coul : Colors.white38, width: devant ? 3 : 2),
+            boxShadow: [BoxShadow(color: (devant ? coul : const Color(0xFF7B2FFF)).withOpacity(0.55), blurRadius: devant ? 22 : 12)]),
+        child: devant
+            ? Stack(alignment: Alignment.center, children: [
+                Icon(_vIcons[k % 16], size: taille, color: fait ? Colors.white : coul, shadows: [Shadow(color: coul, blurRadius: 24)]),
+                if (fait) const Positioned(top: 6, right: 6, child: Icon(Icons.check_circle_rounded, color: Colors.white, size: 22)),
+              ])
+            : Center(child: Icon(Icons.bolt_rounded, size: taille * 0.8, color: Colors.white70)));
     return GestureDetector(
         onTap: () => toucher(i),
-        child: AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(22),
-                gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: vue ? (fait ? [const Color(0xFF14B86A), const Color(0xFF0B7A45)] : [const Color(0xFF2A2F55), const Color(0xFF1A1E3D)]) : [const Color(0xFF7B2FFF), const Color(0xFFE11D72)]),
-                border: Border.all(color: Colors.white24, width: 2),
-                boxShadow: [BoxShadow(color: (vue ? Colors.white : const Color(0xFF7B2FFF)).withOpacity(0.2), blurRadius: 12)]),
-            child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
-                child: Text(vue ? cartes[i] : '?', key: ValueKey('$i$vue'), style: TextStyle(fontSize: taille, color: Colors.white, fontWeight: FontWeight.bold)))));
+        child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: vue ? 1.0 : 0.0),
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutBack,
+            builder: (_, v, __) {
+              final ang = v * mt.pi;
+              final devant = ang > mt.pi / 2;
+              return Transform(
+                  alignment: Alignment.center,
+                  transform: Matrix4.identity()..setEntry(3, 2, 0.0012)..rotateY(ang),
+                  child: devant ? Transform(alignment: Alignment.center, transform: Matrix4.rotationY(mt.pi), child: face(true)) : face(false));
+            }));
   }
 
   Widget corps(BuildContext context) {

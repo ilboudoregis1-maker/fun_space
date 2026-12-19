@@ -1,3 +1,4 @@
+import 'anim.dart';
 import 'sons.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -36,6 +37,7 @@ class JeuVerite extends StatefulWidget {
 class _Ve extends State<JeuVerite> {
   String section = 'Amis', texte = '', nom = '', type = '', code = '';
   RealtimeChannel? canal;
+  final Map<String, String> derniers = {};
 
   List<String> get joueurs => memoire.getStringList('joueurs') ?? [pseudo.value];
 
@@ -59,6 +61,7 @@ class _Ve extends State<JeuVerite> {
       nom = '${p['nom']}';
       type = '${p['type']}';
       texte = '${p['texte']}';
+      derniers[nom] = '$type · $texte';
     });
   }
 
@@ -99,6 +102,45 @@ class _Ve extends State<JeuVerite> {
         setState(() {});
       });
 
+  Widget _carteTour() {
+    final couleur = type == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF);
+    final vide = nom.isEmpty;
+    return AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        constraints: const BoxConstraints(minHeight: 320),
+        padding: const EdgeInsets.all(22),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [const Color(0xFF0B1030), couleur.withOpacity(0.6)]),
+            border: Border.all(color: couleur, width: 2.5),
+            boxShadow: [BoxShadow(color: couleur.withOpacity(0.6), blurRadius: 30, spreadRadius: 2)]),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          if (!vide) ...[
+            Pulse(
+                child: Container(
+                    width: 90,
+                    height: 90,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3), gradient: LinearGradient(colors: [Colors.white24, couleur]), boxShadow: [BoxShadow(color: couleur, blurRadius: 22)]),
+                    child: Text(nom[0].toUpperCase(), style: st(42)))),
+            const SizedBox(height: 10),
+            Text(nom.toUpperCase(), textAlign: TextAlign.center, style: st(34).copyWith(letterSpacing: 3, shadows: [Shadow(color: couleur, blurRadius: 18)])),
+            const SizedBox(height: 8),
+            Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(20)),
+                child: Text(type == 'Action' ? '⚡ ACTION : TU DOIS LE FAIRE' : '🔍 VÉRITÉ : RÉPONDS SINCÈREMENT', style: st(13))),
+          ] else
+            Pulse(child: Icon(Icons.bolt_rounded, size: 80, color: cyan, shadows: [Shadow(color: cyan, blurRadius: 24)])),
+          const SizedBox(height: 18),
+          AnimatedSwitcher(
+              duration: const Duration(milliseconds: 450),
+              transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: FadeTransition(opacity: a, child: c)),
+              child: Text(texte.isEmpty ? t('Vérité ou action ?', 'Truth or dare?') : texte, key: ValueKey(texte + nom), textAlign: TextAlign.center, style: st(texte.length > 50 ? 24 : 30))),
+        ]));
+  }
+
   @override
   Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
         Wrap(spacing: 8, children: [
@@ -118,22 +160,31 @@ class _Ve extends State<JeuVerite> {
           ActionChip(avatar: const Icon(Icons.person_add_rounded, size: 18), label: Text(t('Joueur', 'Player')), onPressed: ajouterJoueur),
         ]),
         const SizedBox(height: 12),
-        Container(
-            constraints: const BoxConstraints(minHeight: 240),
-            padding: const EdgeInsets.all(24),
-            alignment: Alignment.center,
-            decoration: neon(type == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF)),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              if (nom.isNotEmpty) Text('$nom · $type', textAlign: TextAlign.center, style: st(16, ambre)),
-              const SizedBox(height: 12),
-              AnimatedSwitcher(duration: const Duration(milliseconds: 400), transitionBuilder: (c, a) => ScaleTransition(scale: CurvedAnimation(parent: a, curve: Curves.elasticOut), child: FadeTransition(opacity: a, child: c)), child: Text(texte.isEmpty ? t('Vérité ou action ?', 'Truth or dare?') : texte, key: ValueKey(texte + nom), textAlign: TextAlign.center, style: st(texte.length > 50 ? 22 : 28))),
-            ])),
+        Apparait(_carteTour()),
         const SizedBox(height: 14),
         Row(children: [
           for (final ty in _types)
-            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: ty == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), padding: const EdgeInsets.symmetric(vertical: 18)), onPressed: () { jouerSon(ty == 'Action' ? 'defi' : 'question'); tirer(ty); }, child: Text(ty, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))))),
+            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: ty == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), padding: const EdgeInsets.symmetric(vertical: 28)), onPressed: () { jouerSon(ty == 'Action' ? 'defi' : 'question'); tirer(ty); }, child: Text(ty, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, letterSpacing: 1))))),
         ]),
         const SizedBox(height: 10),
+        if (derniers.isNotEmpty) ...[
+          Text(t('À FAIRE PAR CHAQUE JOUEUR', 'WHAT EACH PLAYER MUST DO'), style: st(12, cyan).copyWith(letterSpacing: 3)),
+          const SizedBox(height: 6),
+          for (final e in derniers.entries)
+            Apparait(Container(
+                margin: const EdgeInsets.symmetric(vertical: 3),
+                padding: const EdgeInsets.all(10),
+                decoration: verre(e.value.startsWith('Action') ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF)),
+                child: Row(children: [
+                  CircleAvatar(backgroundColor: e.value.startsWith('Action') ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), child: Text(e.key.isEmpty ? '?' : e.key[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold))),
+                  const SizedBox(width: 10),
+                  Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(e.key, style: TextStyle(color: clair, fontWeight: FontWeight.w800, fontSize: 16)),
+                    Text(e.value, style: TextStyle(color: clair, fontSize: 14)),
+                  ])),
+                ]))),
+          const SizedBox(height: 10),
+        ],
         OutlinedButton.icon(onPressed: enLigne, icon: const Icon(Icons.wifi_rounded), label: Text(canal == null ? t('Jouer en ligne', 'Play online') : '${t('En ligne', 'Online')} : $code')),
         const SizedBox(height: 10),
         for (final ty in _types) ...[
@@ -152,3 +203,23 @@ class _Ve extends State<JeuVerite> {
       ]);
 }
 
+
+
+class Pulse extends StatefulWidget {
+  final Widget child;
+  const Pulse({super.key, required this.child});
+  @override
+  State<Pulse> createState() => _PulseE();
+}
+
+class _PulseE extends State<Pulse> with SingleTickerProviderStateMixin {
+  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat(reverse: true);
+  @override
+  void dispose() {
+    c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(animation: c, child: widget.child, builder: (_, ch) => Transform.scale(scale: 1 + 0.09 * Curves.easeInOut.transform(c.value), child: ch));
+}

@@ -1,0 +1,421 @@
+import 'sons.dart';
+import 'dart:async' as da;
+import 'dart:math' as mt;
+import 'package:flutter/services.dart' as sv;
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'commun.dart';
+import 'gages.dart';
+import 'roue.dart';
+import 'prefere.dart';
+import 'salle.dart';
+import 'jeux_duo.dart';
+
+/// Onglet Jeux : la roue est affichée par défaut, les autres jeux sont à côté.
+class PageJeux extends StatefulWidget {
+  const PageJeux({super.key});
+  @override
+  State<PageJeux> createState() => _Jx();
+}
+
+class _Jx extends State<PageJeux> {
+  void ouvrir(int k, String nom) {
+    if (k == 4) {
+      aller(context, const PagePrefere());
+    } else if (k == 5) {
+      aller(context, const PageSalle());
+    } else {
+      const jeux = [PageRoue(), JeuVerite(), JeuMorpion(), JeuMemoire()];
+      aller(context, Scaffold(appBar: AppBar(title: Text(nom)), body: SafeArea(child: SizedBox.expand(child: jeux[k]))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
+    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
+    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF)];
+    return GridView.count(
+      crossAxisCount: 2,
+      padding: const EdgeInsets.all(16),
+      mainAxisSpacing: 14,
+      crossAxisSpacing: 14,
+      childAspectRatio: 0.95,
+      children: [
+        for (var k = 0; k < noms.length; k++)
+          Presse(
+              onTap: () => ouvrir(k, noms[k]),
+              child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teintes[k], Color.lerp(teintes[k], Colors.black, 0.3)!]),
+                      borderRadius: BorderRadius.circular(26),
+                      boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))]),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Icon(icones[k], color: Colors.white, size: 48),
+                    const Spacer(),
+                    Text(noms[k], maxLines: 2, style: st(17, Colors.white)),
+                  ]))),
+      ],
+    );
+  }
+}
+
+class JeuMorpion extends StatefulWidget {
+  const JeuMorpion({super.key});
+  @override
+  State<JeuMorpion> createState() => _Mo();
+}
+
+class _Mo extends State<JeuMorpion> {
+  static const lignes = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  List<String> c = List.filled(9, '');
+  String tour = 'X';
+  bool contreTel = true;
+  int scoreX = 0, scoreO = 0, partie = 0;
+
+  String get gagnant {
+    for (final l in lignes) {
+      if (c[l[0]] != '' && c[l[0]] == c[l[1]] && c[l[1]] == c[l[2]]) return c[l[0]];
+    }
+    return '';
+  }
+
+  bool get fini => gagnant != '' || !c.contains('');
+
+  void poser(int k, String signe) {
+    c[k] = signe;
+    tour = signe == 'X' ? 'O' : 'X';
+    final g = gagnant;
+    if (g == 'X') {
+      scoreX++;
+      gagner(5);
+    } else if (g == 'O') {
+      scoreO++;
+    }
+    if (g != '') { HapticFeedback.heavyImpact(); jouerSon('victoire'); }
+  }
+
+  void toucher(int k) {
+    if (c[k] != '' || fini || (contreTel && tour == 'O')) return;
+    setState(() => poser(k, tour));
+    if (contreTel && !fini) {
+      final manche = partie;
+      Timer(const Duration(milliseconds: 450), () {
+        if (mounted && manche == partie && !fini && tour == 'O') setState(() => poser(choixTel(), 'O'));
+      });
+    }
+  }
+
+  int choixTel() {
+    final libres = [for (var k = 0; k < 9; k++) if (c[k] == '') k];
+    for (final signe in ['O', 'X']) {
+      for (final l in lignes) {
+        final vides = l.where((k) => c[k] == '').toList();
+        if (vides.length == 1 && l.where((k) => c[k] == signe).length == 2) return vides.first;
+      }
+    }
+    if (c[4] == '' && Random().nextBool()) return 4;
+    return libres[Random().nextInt(libres.length)];
+  }
+
+  void rejouer() => setState(() {
+        c = List.filled(9, '');
+        tour = 'X';
+        partie++;
+      });
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        SegmentedButton<bool>(
+            segments: [ButtonSegment(value: true, label: Text(t('Contre le téléphone', 'Versus phone'))), ButtonSegment(value: false, label: Text(t('À deux', 'Two players')))],
+            selected: {contreTel},
+            onSelectionChanged: (s) {
+              contreTel = s.first;
+              scoreX = scoreO = 0;
+              rejouer();
+            }),
+        const SizedBox(height: 12),
+        Text('X  $scoreX   —   $scoreO  O', textAlign: TextAlign.center, style: st(24, clair)),
+        const SizedBox(height: 6),
+        Text(gagnant != '' ? '${t('Victoire de', 'Winner:')} $gagnant 🎉' : fini ? t('Match nul', 'Draw') : '${t('Au tour de', 'Turn of')} $tour', textAlign: TextAlign.center, style: st(16, accent)),
+        const SizedBox(height: 12),
+        GridView.count(crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 10, crossAxisSpacing: 10, children: [
+          for (var k = 0; k < 9; k++)
+            Presse(
+                onTap: () => toucher(k),
+                child: Container(
+                    alignment: Alignment.center,
+                    decoration: verre(c[k] == 'X' ? cyan : c[k] == 'O' ? rose : null),
+                    child: Text(c[k], style: st(54, c[k] == 'X' ? cyan : rose)))),
+        ]),
+        const SizedBox(height: 14),
+        FilledButton.icon(onPressed: rejouer, icon: const Icon(Icons.replay_rounded), label: Text(t('Nouvelle manche', 'New round'))),
+      ]);
+}
+
+class JeuMemoire extends StatefulWidget {
+  const JeuMemoire({super.key});
+  @override
+  State<JeuMemoire> createState() => _Me();
+}
+
+class _Me extends State<JeuMemoire> {
+  static const _symb = ['🥭', '🍍', '🌽', '🍌', '🥜', '🍉', '🍠', '🥥', '🍋', '🐓', '🐐', '🦁', '🐘', '🦒', '🥁', '🌴'];
+  int niveau = 1, coups = 0, trouvees = 0;
+  List<String> cartes = [];
+  List<bool> visibles = [], faites = [];
+  int? premiere;
+  bool bloque = true;
+  bool montre = true;
+  da.Timer? _timer;
+
+  int get paires => mt.min(10, 2 + (niveau - 1) ~/ 4);
+  int get duree => mt.max(1500 + paires * 250, 1500 + paires * 500 - niveau * 8);
+  int get sauve => int.tryParse((memoire.getStringList('mem_max') ?? ['1']).first) ?? 1;
+
+  @override
+  void initState() {
+    super.initState();
+    niveau = sauve.clamp(1, 100);
+    demarrer();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void demarrer() {
+    _timer?.cancel();
+    final p = paires;
+    final s = [..._symb]..shuffle(mt.Random());
+    cartes = [...s.take(p), ...s.take(p)]..shuffle(mt.Random());
+    faites = List.filled(cartes.length, false);
+    visibles = List.filled(cartes.length, true);
+    premiere = null;
+    coups = 0;
+    trouvees = 0;
+    montre = true;
+    bloque = true;
+    setState(() {});
+    _timer = da.Timer(Duration(milliseconds: duree), cacher);
+  }
+
+  void cacher() {
+    _timer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      visibles = List.filled(cartes.length, false);
+      montre = false;
+      bloque = false;
+    });
+  }
+
+  void toucher(int i) {
+    if (bloque || visibles[i] || faites[i]) return;
+    sv.HapticFeedback.selectionClick();
+    setState(() => visibles[i] = true);
+    if (premiere == null) {
+      premiere = i;
+      return;
+    }
+    final a = premiere!;
+    premiere = null;
+    coups++;
+    if (cartes[a] == cartes[i]) {
+      sv.HapticFeedback.mediumImpact();
+      jouerSon('gagne');
+      setState(() {
+        faites[a] = true;
+        faites[i] = true;
+        trouvees++;
+      });
+      if (trouvees == paires) gagne();
+    } else {
+      bloque = true;
+      da.Timer(const Duration(milliseconds: 700), () {
+        if (!mounted) return;
+        setState(() {
+          visibles[a] = false;
+          visibles[i] = false;
+          bloque = false;
+        });
+      });
+    }
+  }
+
+  void gagne() {
+    jouerSon('victoire');
+    final et = coups <= paires + paires ~/ 2 ? 3 : (coups <= paires * 2 ? 2 : 1);
+    if (niveau >= sauve && niveau < 100) memoire.setStringList('mem_max', ['${niveau + 1}']);
+    showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (d) => AlertDialog(
+              title: Text(niveau == 100 ? '🏆 100 niveaux terminés !' : 'Bravo ! ${'⭐' * et}'),
+              content: Text('Niveau $niveau terminé en $coups coups.'),
+              actions: [
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(d);
+                      demarrer();
+                    },
+                    child: const Text('Rejouer')),
+                if (niveau < 100)
+                  FilledButton(
+                      onPressed: () {
+                        Navigator.pop(d);
+                        niveau++;
+                        demarrer();
+                      },
+                      child: const Text('Niveau suivant')),
+              ],
+            ));
+  }
+
+  void choisirNiveau() => showModalBottomSheet(
+      context: context,
+      builder: (c) => GridView.count(
+          padding: const EdgeInsets.all(16),
+          crossAxisCount: 5,
+          mainAxisSpacing: 8,
+          crossAxisSpacing: 8,
+          children: [
+            for (var n = 1; n <= 100; n++)
+              FilledButton(
+                  style: FilledButton.styleFrom(padding: EdgeInsets.zero),
+                  onPressed: n > sauve
+                      ? null
+                      : () {
+                          Navigator.pop(c);
+                          niveau = n;
+                          demarrer();
+                        },
+                  child: Text('$n')),
+          ]));
+
+  Widget carte(int i, double w, double h) {
+    final vue = visibles[i] || faites[i];
+    final fait = faites[i];
+    final taille = (w < h ? w : h) * 0.55;
+    return GestureDetector(
+        onTap: () => toucher(i),
+        child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(22),
+                gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: vue ? (fait ? [const Color(0xFF14B86A), const Color(0xFF0B7A45)] : [const Color(0xFF2A2F55), const Color(0xFF1A1E3D)]) : [const Color(0xFF7B2FFF), const Color(0xFFE11D72)]),
+                border: Border.all(color: Colors.white24, width: 2),
+                boxShadow: [BoxShadow(color: (vue ? Colors.white : const Color(0xFF7B2FFF)).withOpacity(0.2), blurRadius: 12)]),
+            child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                child: Text(vue ? cartes[i] : '?', key: ValueKey('$i$vue'), style: TextStyle(fontSize: taille, color: Colors.white, fontWeight: FontWeight.bold)))));
+  }
+
+  Widget corps(BuildContext context) {
+    final n = cartes.length;
+    final col = n <= 4 ? 2 : (n <= 12 ? 3 : 4);
+    final c0 = Theme.of(context).colorScheme.onSurface;
+    return Column(children: [
+      Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 4, 0),
+          child: Row(children: [
+            Expanded(child: Text('Niveau $niveau / 100', style: TextStyle(color: c0, fontSize: 20, fontWeight: FontWeight.bold))),
+            Text('Coups : $coups', style: TextStyle(color: c0)),
+            IconButton(icon: Icon(Icons.grid_view_rounded, color: c0), onPressed: choisirNiveau),
+            IconButton(icon: Icon(Icons.refresh_rounded, color: c0), onPressed: demarrer),
+          ])),
+      if (montre)
+        Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(children: [
+              Text('Mémorise toutes les cartes !', style: TextStyle(color: c0, fontSize: 16)),
+              const SizedBox(height: 6),
+              TweenAnimationBuilder<double>(
+                  key: ValueKey('$niveau$coups${cartes.hashCode}'),
+                  tween: Tween(begin: 1, end: 0),
+                  duration: Duration(milliseconds: duree),
+                  builder: (_, v, __) => LinearProgressIndicator(value: v, minHeight: 8, borderRadius: BorderRadius.circular(8))),
+              TextButton(onPressed: cacher, child: const Text('Je suis prêt')),
+            ]))
+      else
+        Padding(padding: const EdgeInsets.only(top: 6), child: Text('Retrouve les paires', style: TextStyle(color: c0, fontSize: 16))),
+      Expanded(
+          child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: LayoutBuilder(builder: (c, b) {
+                const gap = 10.0;
+                final rows = (n / col).ceil();
+                final w = (b.maxWidth - gap * (col - 1)) / col;
+                final h = ((b.maxHeight - gap * (rows - 1)) / rows).clamp(70.0, 400.0);
+                return GridView.builder(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: col, mainAxisSpacing: gap, crossAxisSpacing: gap, childAspectRatio: w / h),
+                    itemCount: n,
+                    itemBuilder: (_, i) => carte(i, w, h));
+              }))),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (c, b) => SizedBox(height: b.maxHeight.isFinite ? b.maxHeight : MediaQuery.of(context).size.height - 160, child: corps(context)));
+}
+
+class JeuMains extends StatefulWidget {
+  const JeuMains({super.key});
+  @override
+  State<JeuMains> createState() => _Ma();
+}
+
+class _Ma extends State<JeuMains> {
+  static const mains = ['✊', '✋', '✌️'];
+  int? moi, tel;
+  int gagnes = 0, perdus = 0;
+
+  void jouer(int k) {
+    final autre = Random().nextInt(3);
+    HapticFeedback.mediumImpact();
+    setState(() {
+      moi = k;
+      tel = autre;
+      if ((k - autre + 3) % 3 == 1) {
+        gagnes++;
+        jouerSon('gagne');
+        gagner(2);
+      } else if (k != autre) {
+        perdus++;
+        jouerSon('piege');
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
+        Text('${t('Toi', 'You')} $gagnes   —   $perdus ${t('Téléphone', 'Phone')}', textAlign: TextAlign.center, style: st(20, clair)),
+        const SizedBox(height: 16),
+        Container(
+            height: 210,
+            decoration: neon(const Color(0xFF0E9FB5)),
+            alignment: Alignment.center,
+            child: moi == null
+                ? Text(t('Choisis ta main', 'Pick your hand'), style: st(22))
+                : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text('${mains[moi!]}  VS  ${mains[tel!]}', style: st(52)),
+                    const SizedBox(height: 8),
+                    Text(moi == tel ? t('Égalité', 'Tie') : (moi! - tel! + 3) % 3 == 1 ? t('Gagné !', 'You win!') : t('Perdu', 'You lose'), style: st(22)),
+                  ])),
+        const SizedBox(height: 18),
+        Row(children: [
+          for (var k = 0; k < 3; k++)
+            Expanded(child: Presse(onTap: () => jouer(k), child: Container(height: 100, margin: const EdgeInsets.symmetric(horizontal: 5), alignment: Alignment.center, decoration: verre(), child: Text(mains[k], style: const TextStyle(fontSize: 50))))),
+        ]),
+      ]);
+}
