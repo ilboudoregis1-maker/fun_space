@@ -1,3 +1,4 @@
+import 'duo_classement.dart';
 import 'communaute.dart' show PageMembres;
 import 'dart:math' as mth;
 import 'distant.dart';
@@ -17,18 +18,12 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [const BanniereDuos(), const SizedBox(height: 14),
         banniere(),
         Apparait(salut()),
         const SizedBox(height: 14),
         Apparait(delai: 80, jouer(context)),
-        section(t('Jeux', 'Games')),
-        Row(children: [
-          Expanded(child: tuile(vert, Icons.casino_rounded, t('La roue', 'The wheel'), t('Jusqu’à 100 cases', 'Up to 100 slices'), () => versOnglet(1))),
-          const SizedBox(width: 12),
-          Expanded(child: tuile(const Color(0xFFFF8A1F), Icons.compare_arrows_rounded, t('Tu préfères ?', 'Would you rather?'), t('Choisis ton camp', 'Pick a side'), () => aller(context, const PagePrefere()))),
-        ]),
-        const SizedBox(height: 12),
+        const SectionsDuos(), const SizedBox(height: 14),
         section(t('Pour toi', 'For you')),
         rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
         rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),
