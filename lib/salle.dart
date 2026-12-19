@@ -564,6 +564,7 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
     final enAttente = enLigne && (!connecte || complet);
     return Scaffold(
         appBar: AppBar(
+            title: Text(enLigne ? '${t('Salle', 'Room')} ${widget.code}' : t('Partie locale', 'Local game')),
             actions: [
               if (enLigne) ...[
                 IconButton(
@@ -575,9 +576,6 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
                     icon: const Icon(Icons.stop_circle_rounded),
                     onPressed: finirJeu),
               ],
-            ],
-            title: Text(enLigne ? '${t('Salle', 'Room')} ${widget.code}' : t('Partie locale', 'Local game')),
-            actions: [
               if (enLigne)
                 IconButton(
                     tooltip: t('Copier le code', 'Copy code'),
