@@ -90,36 +90,45 @@ class _W extends State<PagePrefere> {
     final choisi = pris == n;
     return Expanded(
         flex: pris == null ? 10 : (choisi ? 12 : 9),
-        child: Presse(
-            onTap: () => voter(n),
-            child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 300),
-                opacity: pris == null || choisi ? 1 : 0.65,
-                child: Container(
-                    width: double.infinity,
-                    margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                    clipBehavior: Clip.antiAlias,
-                    decoration: neon(c).copyWith(borderRadius: BorderRadius.circular(32), border: Border.all(color: choisi ? Colors.white : Colors.white24, width: choisi ? 4 : 1)),
-                    child: Stack(children: [
-                      Positioned(right: -18, bottom: -18, child: Icon(ic, size: 130, color: Colors.white12)),
-                      Center(
-                          child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(18),
-                              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                Text(l(p[n]), textAlign: TextAlign.center, style: st(l(p[n]).length > 40 ? 21 : 27)),
-                                if (monde != null)
-                                  TweenAnimationBuilder<double>(
-                                      tween: Tween(begin: 0, end: part),
-                                      duration: const Duration(milliseconds: 900),
-                                      curve: Curves.easeOutCubic,
-                                      builder: (_, v, __) => Column(children: [
-                                            const SizedBox(height: 10),
-                                            Text('${(v * 100).round()} %', style: st(38)),
-                                            SizedBox(width: 180, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: LinearProgressIndicator(value: v, minHeight: 8, color: Colors.white, backgroundColor: Colors.white24))),
-                                          ])),
-                                if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX ✓', 'YOUR PICK ✓'), style: st(12))),
-                              ]))),
-                    ])))));
+        child: TweenAnimationBuilder<double>(
+            key: ValueKey('m$k$n${serie.isEmpty ? 0 : serie[k].hashCode}'),
+            tween: Tween(begin: 0, end: 1),
+            duration: Duration(milliseconds: 550 + 180 * n),
+            curve: Curves.easeOutCubic,
+            builder: (_, v, w) => Transform.translate(offset: Offset((n == 0 ? -1 : 1) * 70 * (1 - v), 0), child: Opacity(opacity: v.clamp(0.0, 1.0), child: w)),
+            child: Presse(
+                onTap: () => voter(n),
+                child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 300),
+                    opacity: pris == null || choisi ? 1 : 0.6,
+                    child: Container(
+                        width: double.infinity,
+                        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c, Color.lerp(c, Colors.black, 0.45)!]),
+                            borderRadius: BorderRadius.circular(32),
+                            border: Border.all(color: choisi ? Colors.white : Colors.white30, width: choisi ? 3 : 1.5),
+                            boxShadow: [BoxShadow(color: c.withOpacity(choisi ? 0.7 : 0.35), blurRadius: choisi ? 28 : 16, offset: const Offset(0, 6))]),
+                        child: Stack(children: [
+                          Positioned(right: -18, bottom: -18, child: Icon(ic, size: 130, color: Colors.white12)),
+                          Positioned(left: 16, top: 14, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)), child: Text(n == 0 ? 'A' : 'B', style: st(14)))),
+                          Center(
+                              child: SingleChildScrollView(
+                                  padding: const EdgeInsets.fromLTRB(18, 34, 18, 18),
+                                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                    Text(l(p[n]), textAlign: TextAlign.center, style: st(l(p[n]).length > 40 ? 21 : 27)),
+                                    if (monde != null) ...[
+                                      const SizedBox(height: 12),
+                                      ClipRRect(
+                                          borderRadius: BorderRadius.circular(8),
+                                          child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: part), duration: const Duration(milliseconds: 700), curve: Curves.easeOutCubic, builder: (_, w, __) => LinearProgressIndicator(value: w, minHeight: 10, backgroundColor: Colors.white24, color: Colors.white))),
+                                      const SizedBox(height: 6),
+                                      Text('${(part * 100).round()} %', style: st(22)),
+                                    ],
+                                    if (choisi) Padding(padding: const EdgeInsets.only(top: 8), child: Text(t('TON CHOIX ✓', 'YOUR PICK ✓'), style: st(12))),
+                                  ]))),
+                        ]))))));
   }
 
   void ajouterJoueur() => saisir(context, t('Nom du joueur', 'Player name'), (s) {
