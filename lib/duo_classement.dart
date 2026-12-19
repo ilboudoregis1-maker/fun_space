@@ -180,7 +180,7 @@ class SectionsDuos extends StatelessWidget {
                         borderRadius: BorderRadius.circular(26),
                         boxShadow: [BoxShadow(color: cols[0].withOpacity(0.32), blurRadius: 16, offset: const Offset(0, 8))]),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
-                      Flotte(Text(couple ? '💞' : '🤝', style: const TextStyle(fontSize: 30))),
+                      Flotte(Container(padding: const EdgeInsets.all(8), decoration: const BoxDecoration(color: Colors.white24, shape: BoxShape.circle), child: Icon(couple ? Icons.favorite_rounded : Icons.handshake_rounded, color: Colors.white, size: 30))),
                       const SizedBox(height: 6),
                       Text(couple ? t('Meilleurs couples', 'Best couples') : t('Meilleurs amis', 'Best friends'), textAlign: TextAlign.center, style: _w(15)),
                       const SizedBox(height: 2),
