@@ -1,3 +1,4 @@
+import 'entree_plateau.dart';
 import 'sons.dart';
 import 'dart:async' as da;
 import 'dart:math' as mt;
@@ -96,9 +97,9 @@ class _Jx extends State<PageJeux> {
 
   @override
   Widget build(BuildContext context) {
-    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer')];
-    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded];
-    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF)];
+    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer'), t('Tour de défis', 'Challenge tour')];
+    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded, Icons.emoji_events_rounded];
+    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF), Color(0xFFEC4899)];
     return Stack(children: [
       Positioned.fill(child: FondFrais(palettes: _palettesJeux)),
       GridView.count(
@@ -110,7 +111,7 @@ class _Jx extends State<PageJeux> {
       children: [
         for (var k = 0; k < noms.length; k++)
           Apparait(delai: 70 * k, Presse(
-              onTap: () => ouvrir(k, noms[k]),
+              onTap: () => k == 6 ? aller(context, const PageEntreePlateau()) : ouvrir(k, noms[k]),
               child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
@@ -126,102 +127,6 @@ class _Jx extends State<PageJeux> {
     )]);
   }
 }
-
-class JeuMorpion extends StatefulWidget {
-  const JeuMorpion({super.key});
-  @override
-  State<JeuMorpion> createState() => _Mo();
-}
-
-class _Mo extends State<JeuMorpion> {
-  static const lignes = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  List<String> c = List.filled(9, '');
-  String tour = 'X';
-  bool contreTel = true;
-  int scoreX = 0, scoreO = 0, partie = 0;
-
-  String get gagnant {
-    for (final l in lignes) {
-      if (c[l[0]] != '' && c[l[0]] == c[l[1]] && c[l[1]] == c[l[2]]) return c[l[0]];
-    }
-    return '';
-  }
-
-  bool get fini => gagnant != '' || !c.contains('');
-
-  void poser(int k, String signe) {
-    c[k] = signe;
-    tour = signe == 'X' ? 'O' : 'X';
-    final g = gagnant;
-    if (g == 'X') {
-      scoreX++;
-      gagner(5);
-    } else if (g == 'O') {
-      scoreO++;
-    }
-    if (g != '') { HapticFeedback.heavyImpact(); jouerSon('victoire'); }
-  }
-
-  void toucher(int k) {
-    if (c[k] != '' || fini || (contreTel && tour == 'O')) return;
-    setState(() => poser(k, tour));
-    if (contreTel && !fini) {
-      final manche = partie;
-      Timer(const Duration(milliseconds: 450), () {
-        if (mounted && manche == partie && !fini && tour == 'O') setState(() => poser(choixTel(), 'O'));
-      });
-    }
-  }
-
-  int choixTel() {
-    final libres = [for (var k = 0; k < 9; k++) if (c[k] == '') k];
-    for (final signe in ['O', 'X']) {
-      for (final l in lignes) {
-        final vides = l.where((k) => c[k] == '').toList();
-        if (vides.length == 1 && l.where((k) => c[k] == signe).length == 2) return vides.first;
-      }
-    }
-    if (c[4] == '' && Random().nextBool()) return 4;
-    return libres[Random().nextInt(libres.length)];
-  }
-
-  void rejouer() => setState(() {
-        c = List.filled(9, '');
-        tour = 'X';
-        partie++;
-      });
-
-  @override
-  Widget build(BuildContext context) => ListView(padding: const EdgeInsets.all(16), children: [
-        SegmentedButton<bool>(
-            segments: [ButtonSegment(value: true, label: Text(t('Contre le téléphone', 'Versus phone'))), ButtonSegment(value: false, label: Text(t('À deux', 'Two players')))],
-            selected: {contreTel},
-            onSelectionChanged: (s) {
-              contreTel = s.first;
-              scoreX = scoreO = 0;
-              rejouer();
-            }),
-        const SizedBox(height: 12),
-        Text('X  $scoreX   —   $scoreO  O', textAlign: TextAlign.center, style: st(24, clair)),
-        const SizedBox(height: 6),
-        Text(gagnant != '' ? '${t('Victoire de', 'Winner:')} $gagnant 🎉' : fini ? t('Match nul', 'Draw') : '${t('Au tour de', 'Turn of')} $tour', textAlign: TextAlign.center, style: st(16, accent)),
-        const SizedBox(height: 12),
-        GridView.count(crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 10, crossAxisSpacing: 10, children: [
-          for (var k = 0; k < 9; k++)
-            Presse(
-                onTap: () => toucher(k),
-                child: Container(
-                    alignment: Alignment.center,
-                    decoration: verre(c[k] == 'X' ? cyan : c[k] == 'O' ? rose : null),
-                    child: Text(c[k], style: st(54, c[k] == 'X' ? cyan : rose)))),
-        ]),
-        const SizedBox(height: 14),
-        FilledButton.icon(onPressed: rejouer, icon: const Icon(Icons.replay_rounded), label: Text(t('Nouvelle manche', 'New round'))),
-      ]);
-}
-
-const _vIcons = [Icons.rocket_launch_rounded, Icons.bolt_rounded, Icons.favorite_rounded, Icons.star_rounded, Icons.diamond_rounded, Icons.music_note_rounded, Icons.pets_rounded, Icons.local_fire_department_rounded, Icons.cake_rounded, Icons.sports_soccer_rounded, Icons.emoji_events_rounded, Icons.ac_unit_rounded, Icons.wb_sunny_rounded, Icons.nightlight_round, Icons.public_rounded, Icons.auto_awesome_rounded];
-const _vCols = [Color(0xFF22D3EE), Color(0xFFFACC15), Color(0xFFFF4FA3), Color(0xFFFFB020), Color(0xFF38BDF8), Color(0xFF9D5CFF), Color(0xFF14B86A), Color(0xFFFF6B35), Color(0xFFF472B6), Color(0xFF4ADE80), Color(0xFFFACC15), Color(0xFF7DD3FC), Color(0xFFFFB020), Color(0xFFA78BFA), Color(0xFF34D399), Color(0xFFE879F9)];
 
 class JeuMemoire extends StatefulWidget {
   const JeuMemoire({super.key});
