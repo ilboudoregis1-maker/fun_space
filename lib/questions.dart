@@ -1,3 +1,4 @@
+import 'carte_partage.dart';
 import 'sons.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -74,7 +75,7 @@ class _Q extends State<PageQuestions> {
       return;
     }
     await essayer(() async {
-      await SharePlus.instance.share(ShareParams(text: '$texte\n\n${t('Réponds-moi anonymement', 'Answer me anonymously')} 🤫\n${adresseDe(code)}'));
+      await ouvrirCarte(context, texte: texte, lien: adresseDe(code));
     });
   }
 
@@ -171,10 +172,10 @@ class _Q extends State<PageQuestions> {
             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
               TextButton.icon(
                   onPressed: () => essayer(() async {
-                        await SharePlus.instance.share(ShareParams(text: '${q['texte']}\n→ ${r['texte']}\n\nFUN-SPACE'));
+                        await ouvrirCarte(context, texte: '${q['texte']}', reponse: '${r['texte']}');
                       }),
                   icon: const Icon(Icons.ios_share_rounded, size: 18),
-                  label: Text(t('Partager', 'Share'))),
+                  label: Text(t('Carte photo', 'Photo card'))),
               TextButton.icon(
                   onPressed: () {
                     publier('${q['texte']} → ${r['texte']}');
