@@ -1,3 +1,4 @@
+import 'sons.dart';
 import 'effets.dart';
 import 'alertes.dart';
 import 'push.dart';
@@ -76,6 +77,7 @@ class _S extends State<Racine> {
     super.initState();
     recharger();
     ecouterMessages();
+    activerClicGlobal();
   }
 
   void changer(int n) {

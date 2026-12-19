@@ -75,7 +75,7 @@ class _W extends State<PagePrefere> {
   }
 
   void suivant() => setState(() {
-        { HapticFeedback.selectionClick(); jouerSon('clic'); }
+        HapticFeedback.selectionClick();
         k = serie.isEmpty ? 0 : (k + 1) % serie.length;
         effacer();
       });

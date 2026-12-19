@@ -74,7 +74,7 @@ class _EtEtat extends State<Etincelles> with SingleTickerProviderStateMixin {
     if (_b.length > 6) _b.removeAt(0);
     if (!_tk.isActive) _tk.start();
     HapticFeedback.selectionClick();
-    jouerSon('clic');
+    
   }
 
   @override

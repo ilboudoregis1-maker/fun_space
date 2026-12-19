@@ -121,7 +121,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
   }
 
   void resultat(String v) {
-    { HapticFeedback.heavyImpact(); jouerSon('gagne'); }
+    { HapticFeedback.heavyImpact(); jouerSon('victoire'); }
     gagner(2);
     setState(() {
       historique.insert(0, texte(v));
@@ -378,7 +378,7 @@ class _R extends State<PageRoue> with SingleTickerProviderStateMixin {
                           ])),
                       SizedBox(height: 52, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Center(child: Text(texte(lot[vise]), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: st(18))))),
                       const Icon(Icons.arrow_drop_down_rounded, color: rose, size: 44),
-                      Presse(onTap: lancer, child: roue()),
+                      Presse(onTap: () { jouerSon('rejoue'); lancer(); }, child: roue()),
                     ]))),
         const SizedBox(height: 12),
         Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [

@@ -133,7 +133,7 @@ class _Ve extends State<JeuVerite> {
         const SizedBox(height: 14),
         Row(children: [
           for (final ty in _types)
-            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: ty == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), padding: const EdgeInsets.symmetric(vertical: 18)), onPressed: () => tirer(ty), child: Text(ty, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))))),
+            Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: FilledButton(style: FilledButton.styleFrom(backgroundColor: ty == 'Action' ? const Color(0xFFE11D72) : const Color(0xFF7B2FFF), padding: const EdgeInsets.symmetric(vertical: 18)), onPressed: () { jouerSon(ty == 'Action' ? 'defi' : 'question'); tirer(ty); }, child: Text(ty, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold))))),
         ]),
         const SizedBox(height: 10),
         OutlinedButton.icon(onPressed: enLigne, icon: const Icon(Icons.wifi_rounded), label: Text(canal == null ? t('Jouer en ligne', 'Play online') : '${t('En ligne', 'Online')} : $code')),

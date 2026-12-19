@@ -95,7 +95,7 @@ class _Mo extends State<JeuMorpion> {
     } else if (g == 'O') {
       scoreO++;
     }
-    if (g != '') HapticFeedback.heavyImpact();
+    if (g != '') { HapticFeedback.heavyImpact(); jouerSon('victoire'); }
   }
 
   void toucher(int k) {
@@ -217,7 +217,7 @@ class _Me extends State<JeuMemoire> {
 
   void toucher(int i) {
     if (bloque || visibles[i] || faites[i]) return;
-    { sv.HapticFeedback.selectionClick(); jouerSon('clic'); }
+    sv.HapticFeedback.selectionClick();
     setState(() => visibles[i] = true);
     if (premiere == null) {
       premiere = i;
