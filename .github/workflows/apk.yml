@@ -39,8 +39,11 @@ jobs:
           RES=android/app/src/main/res
           mkdir -p $RES/mipmap-anydpi-v26 $RES/drawable ~/.android
           cp icon/ic_launcher.xml $RES/mipmap-anydpi-v26/
-          cp icon/ic_bg.xml icon/ic_fg.xml $RES/drawable/
+          cp icon/ic_bg.xml icon/ic_fg.xml icon/ic_notif.xml $RES/drawable/
           sed -i 's/android:label="fun_space"/android:label="FUN-SPACE"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's|<activity|<meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_notif"/>\n        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notif_color"/>\n        <activity|' android/app/src/main/AndroidManifest.xml
+          mkdir -p $RES/values
+          echo '<resources><color name="notif_color">#7B2FFF</color></resources>' > $RES/values/notif_colors.xml
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}

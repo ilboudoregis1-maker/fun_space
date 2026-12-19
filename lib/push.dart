@@ -11,7 +11,7 @@ Future<void> demarrerPush() async {
     await m.requestPermission();
     await m.subscribeToTopic('tous');
     final pl = FlutterLocalNotificationsPlugin();
-    await pl.initialize(const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')), onDidReceiveNotificationResponse: surClicNotif);
+    await pl.initialize(const InitializationSettings(android: AndroidInitializationSettings('@drawable/ic_notif')), onDidReceiveNotificationResponse: surClicNotif);
     await pl.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()?.createNotificationChannel(const AndroidNotificationChannel('funspace', 'Fun Space', importance: Importance.high));
     FirebaseMessaging.onMessage.listen((msg) {
       final n = msg.notification;
@@ -19,7 +19,7 @@ Future<void> demarrerPush() async {
       if (de.contains('/topics/u_') || de.contains('/topics/q_')) return;
       if (n == null) return;
       pl.show(msg.hashCode, '✨ 𝓕𝓾𝓷 𝓢𝓹𝓪𝓬𝓮', (n.body ?? '').isEmpty ? n.title : n.body,
-          const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', importance: Importance.high, priority: Priority.high, color: Color(0xFF7B2FFF))));
+          const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', icon: 'ic_notif', importance: Importance.high, priority: Priority.high, color: Color(0xFF7B2FFF))));
     });
   } catch (_) {}
 }

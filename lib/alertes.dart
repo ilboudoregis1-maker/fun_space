@@ -101,7 +101,7 @@ Future<void> _verifier(SharedPreferences p, String cle, Future<List<List<String>
         i[0].hashCode,
         _titre,
         i[2].isEmpty ? i[1] : '${i[1]} : ${i[2]}',
-        const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', importance: Importance.high, priority: Priority.high)),
+        const NotificationDetails(android: AndroidNotificationDetails('funspace', 'Fun Space', icon: 'ic_notif', importance: Importance.high, priority: Priority.high)),
         payload: i.length > 3 ? i[3] : null,
       );
     }
