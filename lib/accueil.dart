@@ -61,9 +61,6 @@ class PageAccueil extends StatelessWidget {
     final mom = h < 12 ? 'matin' : h < 18 ? 'apres-midi' : 'soir';
     final dist = [...?distantes['accueil ' + mom], ...?distantes['accueil tous']];
     final m = dist.isEmpty ? m0 : dist[mth.Random().nextInt(dist.length)];
-    final pts = (points.value as num).toInt();
-    final niveau = pts ~/ 100 + 1;
-    final reste = (pts % 100) / 100;
     final nom = pseudo.value;
     return Container(
         width: double.infinity,
@@ -87,23 +84,13 @@ class PageAccueil extends StatelessWidget {
           ]),
           const SizedBox(height: 14),
           Row(children: [
-            Text('${t('Niveau', 'Level')} $niveau', style: st(15)),
             const Spacer(),
-            Text('$pts pts', style: st(15, cyan)),
             ValueListenableBuilder<bool>(
                 valueListenable: sonActif,
                 builder: (_, on, __) => GestureDetector(
                     onTap: basculerSon,
                     child: Padding(padding: const EdgeInsets.only(left: 10), child: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Colors.white70, size: 20)))),
           ]),
-          const SizedBox(height: 8),
-          TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: reste),
-              duration: const Duration(milliseconds: 900),
-              curve: Curves.easeOutCubic,
-              builder: (_, v, __) => ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(value: v, minHeight: 10, backgroundColor: Colors.white24, valueColor: const AlwaysStoppedAnimation(cyan)))),
           const SizedBox(height: 12),
           Text('$m ✨', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70, fontSize: 14)),
         ]));
