@@ -15,7 +15,7 @@ const palettes = <List<Color>>[
 ];
 const nomsFr = ['Néon', 'Glace', 'Plasma'];
 const nomsEn = ['Neon', 'Ice', 'Plasma'];
-const _ecran = Color(0xFF060A1C);
+const _ecran = Color(0xFFEFF3FF);
 
 /// Couleurs de la roue : palette choisie, sinon selon le thème (-1).
 List<Color> tonsDe(String cat, int palette) {
@@ -576,7 +576,7 @@ class Disque extends CustomPainter {
       final arc = 2 * pi * r * 0.66 / noms.length;
       final taille = (arc * 0.72).clamp(4.6, 12.0).toDouble();
       final p = TextPainter(
-          text: TextSpan(text: noms[k], style: TextStyle(color: Colors.white, fontSize: taille, fontWeight: FontWeight.w700, height: 1.05)),
+          text: TextSpan(text: noms[k], style: TextStyle(color: const Color(0xFF0B1437), fontSize: taille, fontWeight: FontWeight.w700, height: 1.05)),
           textDirection: TextDirection.ltr,
           maxLines: arc > taille * 2.3 ? 2 : 1,
           ellipsis: '…')
