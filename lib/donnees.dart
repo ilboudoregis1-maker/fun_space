@@ -43,7 +43,7 @@ Future<void> _rechargerBrut() => essayer(() async {
     });
 
 Future<void> publier(String s) => essayer(() async {
-      await base.from('posts').insert({'auteur': identifiant(pseudo.value), 'texte': couper(s, 500)});
+      await base.from('posts').insert({'auteur': identifiant(pseudo.value), 'texte': couper(s, 3000)});
       await recharger();
     });
 
