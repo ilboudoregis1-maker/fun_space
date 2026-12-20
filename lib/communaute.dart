@@ -1047,6 +1047,12 @@ class PageDM extends StatefulWidget {
 }
 
 class _DMState extends State<PageDM> {
+  final _c = TextEditingController();
+  late final Stream<List<_M>> _s = _sb
+      .from('fs_messages')
+      .stream(primaryKey: ['id'])
+      .order('created_at', ascending: false);
+
   Future<void> _sanction(BuildContext ctx) async {
     try {
       final deja = await _sb.from('fs_sanctions').select('target_id').eq('from_id', _uid!).eq('target_id', widget.peerId);
@@ -1075,12 +1081,6 @@ class _DMState extends State<PageDM> {
     }
   }
 
-  final _c = TextEditingController();
-  late final Stream<List<_M>> _s = _sb
-      .from('fs_messages')
-      .stream(primaryKey: ['id'])
-      .order('created_at', ascending: false);
-
   Future<void> _envoyer() async {
     final t = _c.text.trim();
     if (t.isEmpty) return;
@@ -1105,18 +1105,62 @@ class _DMState extends State<PageDM> {
     }
   }
 
+  void _menuMessage(BuildContext ctx, _M m, bool moi) {
+    showModalBottomSheet(
+        context: ctx,
+        backgroundColor: _card,
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+        builder: (d) => SafeArea(
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+              const SizedBox(height: 8),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+              ListTile(
+                  leading: Icon(Icons.copy_rounded, color: _violet),
+                  title: Text('Copier le message', style: _b),
+                  onTap: () {
+                    Navigator.pop(d);
+                    Clipboard.setData(ClipboardData(text: '${m['content']}'));
+                    _msg(ctx, 'Message copié');
+                  }),
+              ListTile(
+                  leading: Icon(moi ? Icons.delete_outline_rounded : Icons.visibility_off_rounded, color: _violet),
+                  title: Text(moi ? 'Supprimer le message' : 'Masquer le message', style: _b),
+                  onTap: () {
+                    Navigator.pop(d);
+                    if (moi) {
+                      _supprimer(ctx, 'fs_messages', m['id']);
+                    } else {
+                      masquer(ctx, 'fs_messages:${m['id']}');
+                    }
+                  }),
+              const SizedBox(height: 8),
+            ])));
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: _bg,
         appBar: AppBar(
           backgroundColor: _bg,
+          elevation: 0,
           foregroundColor: clair,
+          titleSpacing: 0,
           title: Row(children: [
-            _avatar(widget.peerName, r: 16),
+            Container(
+                padding: const EdgeInsets.all(2),
+                decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)])),
+                child: _avatar(widget.peerName, r: 16)),
             const SizedBox(width: 10),
-            Text(widget.peerName),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(widget.peerName, style: _b.copyWith(fontWeight: FontWeight.w800, fontSize: 16), overflow: TextOverflow.ellipsis),
+              Text('Discussion privée', style: _g.copyWith(fontSize: 11)),
+            ])),
           ]),
-          actions: [IconButton(tooltip: 'Sanctionner', icon: const Icon(Icons.gavel_rounded), onPressed: () => _sanction(context)), IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {})))],
+          actions: [
+            IconButton(tooltip: 'Sanctionner', icon: const Icon(Icons.gavel_rounded), onPressed: () => _sanction(context)),
+            IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {}))),
+          ],
         ),
         body: Column(children: [
           Expanded(
@@ -1124,39 +1168,59 @@ class _DMState extends State<PageDM> {
               stream: _s,
               builder: (ctx, s) {
                 final l = (s.data ?? []).where((m) =>
-                    (m['sender_id'] == _uid &&
-                        m['receiver_id'] == widget.peerId) ||
-                    (m['sender_id'] == widget.peerId &&
-                        m['receiver_id'] == _uid)).toList();
+                    (m['sender_id'] == _uid && m['receiver_id'] == widget.peerId) ||
+                    (m['sender_id'] == widget.peerId && m['receiver_id'] == _uid)).toList();
+                if (l.isEmpty) {
+                  return Center(
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Icon(Icons.waving_hand_rounded, size: 46, color: _violet),
+                    const SizedBox(height: 10),
+                    Text('Dis bonjour à ${widget.peerName}', style: _g),
+                  ]));
+                }
                 return ListView.builder(
                   reverse: true,
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
                   itemCount: l.length,
                   itemBuilder: (_, i) {
                     final m = l[i];
                     final moi = m['sender_id'] == _uid;
-                    return Masquable('fs_messages:${m['id']}', Align(
-                      alignment:
-                          moi ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        constraints: const BoxConstraints(maxWidth: 280),
-                        margin: const EdgeInsets.symmetric(vertical: 3),
-                        padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                        decoration: BoxDecoration(
-                          color: moi ? _violet : _card,
-                          borderRadius: BorderRadius.circular(18),
-                        ),
-                        child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              GestureDetector(behavior: HitTestBehavior.opaque, onLongPress: () => moi ? _supprimer(context, 'fs_messages', m['id']) : masquer(context, 'fs_messages:${m['id']}'), child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white) : _b)),
-                              const SizedBox(height: 2),
-                              Text(_heure(m['created_at']),
-                                  style: TextStyle(
-                                      color: moi ? Colors.white70 : clair.withOpacity(0.6), fontSize: 10)),
-                            ]),
-                      ),
-                    ));
+                    return Masquable(
+                        'fs_messages:${m['id']}',
+                        TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 280),
+                            curve: Curves.easeOutCubic,
+                            builder: (_, v, child) => Opacity(
+                                opacity: v,
+                                child: Transform.translate(offset: Offset(moi ? (1 - v) * 24 : -(1 - v) * 24, 0), child: child)),
+                            child: Align(
+                              alignment: moi ? Alignment.centerRight : Alignment.centerLeft,
+                              child: Container(
+                                constraints: const BoxConstraints(maxWidth: 280),
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                                decoration: BoxDecoration(
+                                    gradient: moi ? const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
+                                    color: moi ? null : _card,
+                                    borderRadius: BorderRadius.only(
+                                        topLeft: const Radius.circular(18),
+                                        topRight: const Radius.circular(18),
+                                        bottomLeft: Radius.circular(moi ? 18 : 4),
+                                        bottomRight: Radius.circular(moi ? 4 : 18)),
+                                    boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 3))]),
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                                  GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onLongPress: () => _menuMessage(context, m, moi),
+                                      child: Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white, fontSize: 15, height: 1.35) : _b.copyWith(fontSize: 15, height: 1.35)))),
+                                  const SizedBox(height: 3),
+                                  Text(_heure(m['created_at']), style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
+                                ]),
+                              ),
+                            )));
                   },
                 );
               },
