@@ -331,7 +331,7 @@ class _PostTuile extends StatelessWidget {
                 ])),
               ]),
               const SizedBox(height: 12),
-              Text('${p['content']}', style: TextStyle(color: clair, fontSize: 15, height: 1.4)),
+              Text('${p['content']}', style: TextStyle(color: sombre.value ? Colors.white : const Color(0xFF1F1B3A), fontSize: 15, height: 1.4)),
               const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,

@@ -35,7 +35,7 @@ Future<void> saisirPublication(BuildContext context, void Function(String) ok) a
                     Wrap(spacing: 6, children: [
                       for (var i = 0; i < _noms.length; i++) ChoiceChip(label: Text(_noms[i]), selected: k == i, onSelected: (_) => maj(() => k = i)),
                     ]),
-                    if (s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(styliser(s, k))),
+                    if (s.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 10), child: Text(styliser(s, k), style: TextStyle(fontSize: 16, color: Theme.of(d).colorScheme.onSurface))),
                   ])),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Annuler', 'Cancel'))),
