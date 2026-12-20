@@ -56,6 +56,10 @@ class _In extends State<Intro> with SingleTickerProviderStateMixin {
                                   child: Transform.translate(
                                       offset: Offset(0, (1 - texte) * 10),
                                       child: const Text('FUN-SPACE', style: TextStyle(color: Colors.white, fontSize: 22, letterSpacing: 6, fontWeight: FontWeight.w300, decoration: TextDecoration.none)))),
+                              const SizedBox(height: 14),
+                              Opacity(
+                                  opacity: Curves.easeOut.transform(_p(0.8, 0.2)),
+                                  child: const Text('By CNS.corp', style: TextStyle(color: Color(0xFFB8E8DE), fontSize: 13, letterSpacing: 2.5, fontWeight: FontWeight.w600, decoration: TextDecoration.none))),
                             ]);
                           })))));
 }
