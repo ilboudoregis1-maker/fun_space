@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'compte.dart';
 
 const adresse = 'https://ryxgvllnstcgcmqtyjev.supabase.co';
 const cle = 'sb_publishable_c40YYKEoAdZY9njIWNbdOg_ON9qRkLr';
@@ -42,7 +43,7 @@ Future<void> _rechargerBrut() => essayer(() async {
     });
 
 Future<void> publier(String s) => essayer(() async {
-      await base.from('posts').insert({'auteur': couper(pseudo.value, 30), 'texte': couper(s, 500)});
+      await base.from('posts').insert({'auteur': identifiant(pseudo.value), 'texte': couper(s, 500)});
       await recharger();
     });
 
