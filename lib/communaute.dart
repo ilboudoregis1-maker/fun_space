@@ -1,3 +1,4 @@
+import 'chat_wow.dart';
 import 'wow.dart';
 import 'dart:async';
 import 'compte.dart' show identifiant;
@@ -1106,6 +1107,18 @@ class PageDM extends StatefulWidget {
 
 class _DMState extends State<PageDM> {
   final _c = TextEditingController();
+  final _suivi = CwSuivi();
+  final _scroll = ScrollController();
+  final _fondKey = GlobalKey<CwFondEtat>();
+  final _nonLus = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _nonLus.dispose();
+    super.dispose();
+  }
+
   late final Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
@@ -1332,6 +1345,65 @@ class _DMState extends State<PageDM> {
         child: Icon(vu ? Icons.done_all_rounded : Icons.done_rounded, size: 14, color: vu ? const Color(0xFF67E8F9) : Colors.white70));
   }
 
+  void _apresNouveaux(List<_M> nouveaux) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || nouveaux.isEmpty) return;
+      _fondKey.currentState?.pulse();
+      var entrants = 0;
+      for (final m in nouveaux) {
+        if (m['sender_id'] != _uid) entrants++;
+      }
+      if (entrants > 0) {
+        CW.haptic(1);
+        if (_scroll.hasClients && _scroll.offset > 140) _nonLus.value += entrants;
+      }
+      if (DateTime.now().difference(_suivi.ouvert).inMilliseconds > 2500) {
+        for (final m in nouveaux) {
+          final f = CwFx.detecter('${m['content']}');
+          if (f != null) {
+            CwFx.jouer(context, f);
+            break;
+          }
+        }
+      }
+    });
+  }
+
+  Widget _bulleNormale(_M m, bool moi, String texte) => Container(
+        constraints: const BoxConstraints(maxWidth: 280),
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+        decoration: BoxDecoration(
+            gradient: moi ? const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
+            color: moi ? null : _card,
+            borderRadius: BorderRadius.only(
+                topLeft: const Radius.circular(18),
+                topRight: const Radius.circular(18),
+                bottomLeft: Radius.circular(moi ? 18 : 4),
+                bottomRight: Radius.circular(moi ? 4 : 18)),
+            boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 3))]),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onLongPress: () => _menuMessage(context, m, moi),
+              child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(texte, style: moi ? const TextStyle(color: Colors.white, fontSize: 15, height: 1.35) : _b.copyWith(fontSize: 15, height: 1.35)))),
+          const SizedBox(height: 3),
+          Text(_heure(m['created_at']), style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
+        ]),
+      );
+
+  Widget _bulleGrande(_M m, bool moi, String texte) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onLongPress: () => _menuMessage(context, m, moi),
+      child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: moi ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [
+            Text(texte, style: const TextStyle(fontSize: 48, height: 1.15)),
+            Text(_heure(m['created_at']), style: TextStyle(color: clair.withOpacity(0.55), fontSize: 10)),
+          ])));
+
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: _bg,
@@ -1349,233 +1421,88 @@ class _DMState extends State<PageDM> {
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(widget.peerName, style: _b.copyWith(fontWeight: FontWeight.w800, fontSize: 16), overflow: TextOverflow.ellipsis),
-              AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, 0.4), end: Offset.zero).animate(a), child: w)),
-                  child: Text(_ecrit ? 'écrit…' : 'Discussion privée',
-                      key: ValueKey(_ecrit), style: _g.copyWith(fontSize: 11, color: _ecrit ? const Color(0xFF34D399) : null, fontWeight: _ecrit ? FontWeight.w700 : null))),
+              Text('Discussion privée', style: _g.copyWith(fontSize: 11)),
             ])),
           ]),
           actions: [
             IconButton(tooltip: 'Sanctionner', icon: const Icon(Icons.gavel_rounded), onPressed: () => _sanction(context)),
             IconButton(tooltip: 'Fond', icon: const Icon(Icons.palette_outlined), onPressed: () => _choisirFond(context, () => setState(() {}))),
+            PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert_rounded),
+                color: _card,
+                onSelected: (v) {
+                  if (v == 'anim') {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const CwReglages()));
+                  } else if (v == 'jeu') {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => CwJeu(onPartage: (t) {
+                                  _c.text = t;
+                                  _c.selection = TextSelection.collapsed(offset: t.length);
+                                })));
+                  }
+                },
+                itemBuilder: (_) => [
+                      PopupMenuItem(value: 'anim', child: Text('✨ Animations et effets', style: _b)),
+                      PopupMenuItem(value: 'jeu', child: Text('🎮 Jeu : éclater les bulles', style: _b)),
+                    ]),
           ],
         ),
-        body: Container(
-          decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_bg, Color.lerp(_bg, _violet, 0.12)!, _bg])),
-          child: Column(children: [
-          Expanded(
-            child: StreamBuilder<List<_M>>(
-              stream: _s,
-              builder: (ctx, s) {
-                final l = (s.data ?? []).where((m) =>
-                    (m['sender_id'] == _uid && m['receiver_id'] == widget.peerId) ||
-                    (m['sender_id'] == widget.peerId && m['receiver_id'] == _uid)).toList();
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (mounted) _marquerLus(l);
-                });
-                if (l.isEmpty) {
-                  return Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Flotte(Icon(Icons.waving_hand_rounded, size: 52, color: _violet)),
-                    const SizedBox(height: 12),
-                    Text('Dis bonjour à ${widget.peerName}', style: _g),
-                  ]));
-                }
-                final deca = _ecrit ? 1 : 0;
-                return ListView.builder(
-                  reverse: true,
-                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                  itemCount: l.length + deca,
-                  itemBuilder: (_, i) {
-                    if (_ecrit && i == 0) {
-                      return Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                              margin: const EdgeInsets.only(top: 8),
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                              decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(20), border: Border.all(color: _violet.withOpacity(0.18))),
-                              child: const _Points()));
+        body: Stack(children: [
+          Positioned.fill(child: CwFond(key: _fondKey)),
+          Column(children: [
+            Expanded(
+              child: Stack(children: [
+                StreamBuilder<List<_M>>(
+                  stream: _s,
+                  builder: (ctx, s) {
+                    final l = (s.data ?? []).where((m) =>
+                        (m['sender_id'] == _uid && m['receiver_id'] == widget.peerId) ||
+                        (m['sender_id'] == widget.peerId && m['receiver_id'] == _uid)).toList();
+                    final nouveaux = _suivi.sync(l, s.hasData);
+                    if (nouveaux.isNotEmpty) _apresNouveaux(nouveaux);
+                    if (l.isEmpty) {
+                      return Center(
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.waving_hand_rounded, size: 46, color: _violet),
+                        const SizedBox(height: 10),
+                        Text('Dis bonjour à ${widget.peerName}', style: _g),
+                      ]));
                     }
-                    final k = i - deca;
-                    final m = l[k];
-                    final moi = m['sender_id'] == _uid;
-                    final avant = k + 1 < l.length ? l[k + 1] : null;
-                    final apres = k > 0 ? l[k - 1] : null;
-                    final memeAvant = avant != null && avant['sender_id'] == m['sender_id'] && _memeJour(avant['created_at'], m['created_at']);
-                    final memeApres = apres != null && apres['sender_id'] == m['sender_id'] && _memeJour(apres['created_at'], m['created_at']);
-                    final nouveauJour = avant == null || !_memeJour(avant['created_at'], m['created_at']);
-                    final texte = '${m['content']}'.trim();
-                    final gros = _soloEmoji(texte);
-                    final large = MediaQuery.of(context).size.width * 0.78;
-                    final cite = m['reply_text'] != null && '${m['reply_text']}'.isNotEmpty;
-                    return Masquable(
-                        'fs_messages:${m['id']}',
-                        Column(key: ValueKey('dm${m['id']}'), children: [
-                          if (nouveauJour)
-                            Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                    decoration: BoxDecoration(color: _card.withOpacity(0.8), borderRadius: BorderRadius.circular(12)),
-                                    child: Text(_jour(m['created_at']), style: _g.copyWith(fontSize: 11, fontWeight: FontWeight.w700)))),
-                          TweenAnimationBuilder<double>(
-                              tween: Tween(begin: 0, end: 1),
-                              duration: const Duration(milliseconds: 420),
-                              curve: Curves.easeOutBack,
-                              builder: (_, v, child) => Opacity(
-                                  opacity: v.clamp(0.0, 1.0),
-                                  child: Transform.translate(
-                                      offset: Offset(moi ? (1 - v) * 40 : -(1 - v) * 40, (1 - v) * 14),
-                                      child: Transform.scale(scale: 0.8 + 0.2 * v, alignment: moi ? Alignment.bottomRight : Alignment.bottomLeft, child: child))),
-                              child: _Glisse(
-                                  onReply: () => _repondre(m, moi),
-                                  child: Align(
+                    return ListView.builder(
+                      controller: _scroll,
+                      reverse: true,
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+                      itemCount: l.length,
+                      itemBuilder: (_, i) {
+                        final m = l[i];
+                        final moi = m['sender_id'] == _uid;
+                        final id = '${m['id']}';
+                        final texte = '${m['content']}';
+                        final grand = CW.on && CW.b('cw_big') && cwSoloEmojis(texte);
+                        return KeyedSubtree(
+                            key: ValueKey('cw$id'),
+                            child: Masquable(
+                                'fs_messages:$id',
+                                Align(
                                     alignment: moi ? Alignment.centerRight : Alignment.centerLeft,
-                                    child: GestureDetector(
-                                        behavior: HitTestBehavior.opaque,
-                                        onDoubleTap: () {
-                                          HapticFeedback.lightImpact();
-                                          _reagir(m, '❤️');
-                                        },
-                                        onLongPress: () {
-                                          HapticFeedback.mediumImpact();
-                                          _menuMessage(context, m, moi);
-                                        },
-                                        child: Container(
-                                          constraints: BoxConstraints(maxWidth: large),
-                                          margin: EdgeInsets.only(top: memeAvant ? 2 : 8, bottom: 1),
-                                          padding: gros && !cite ? const EdgeInsets.symmetric(horizontal: 4) : const EdgeInsets.fromLTRB(14, 9, 14, 6),
-                                          decoration: gros && !cite
-                                              ? null
-                                              : BoxDecoration(
-                                                  gradient: moi ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
-                                                  color: moi ? null : _card,
-                                                  border: moi ? null : Border.all(color: _violet.withOpacity(0.18)),
-                                                  borderRadius: BorderRadius.only(
-                                                      topLeft: const Radius.circular(22),
-                                                      topRight: const Radius.circular(22),
-                                                      bottomLeft: Radius.circular(moi || memeApres ? 22 : 5),
-                                                      bottomRight: Radius.circular(!moi || memeApres ? 22 : 5)),
-                                                  boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.28), blurRadius: 14, offset: const Offset(0, 5))]),
-                                          child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                                            if (cite) _citation(m, moi),
-                                            Align(
-                                                alignment: Alignment.centerLeft,
-                                                widthFactor: 1,
-                                                child: Text(texte,
-                                                    style: gros
-                                                        ? const TextStyle(fontSize: 44, height: 1.2)
-                                                        : moi
-                                                            ? const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.35)
-                                                            : _b.copyWith(fontSize: 15.5, height: 1.35))),
-                                            if (!memeApres) ...[
-                                              const SizedBox(height: 3),
-                                              Row(mainAxisSize: MainAxisSize.min, children: [
-                                                Text(_heure(m['created_at']).split(' ').last, style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
-                                                if (moi) _coches(m),
-                                              ]),
-                                            ],
-                                          ]),
-                                        )),
-                                  ))),
-                          _reactions(m, moi),
-                        ]));
+                                    child: CwEntree(
+                                        moi: moi,
+                                        spec: _suivi.spec(id),
+                                        grand: grand,
+                                        child: grand ? _bulleGrande(m, moi, texte) : _bulleNormale(m, moi, texte)))));
+                      },
+                    );
                   },
-                );
-              },
+                ),
+                Positioned(right: 14, bottom: 10, child: CwDown(_scroll, _nonLus)),
+              ]),
             ),
-          ),
-          AnimatedSize(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              child: _rep == null
-                  ? const SizedBox(width: double.infinity)
-                  : Container(
-                      margin: const EdgeInsets.fromLTRB(12, 0, 12, 2),
-                      padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-                      decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(16), border: Border.all(color: _violet.withOpacity(0.35))),
-                      child: Row(children: [
-                        Icon(Icons.reply_rounded, color: _violet, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('Réponse à ${_rep!['nom']}', style: TextStyle(color: _violet, fontSize: 12, fontWeight: FontWeight.w800)),
-                          Text('${_rep!['texte']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _g.copyWith(fontSize: 13)),
-                        ])),
-                        IconButton(icon: const Icon(Icons.close_rounded, size: 20), onPressed: () => setState(() => _rep = null)),
-                      ]))),
-          _ComposerDM(_c, _envoyer),
-        ])),
+            _ComposerDM(_c, _envoyer),
+          ]),
+        ]),
       );
-}
-
-class _Glisse extends StatefulWidget {
-  final Widget child;
-  final VoidCallback onReply;
-  const _Glisse({required this.child, required this.onReply});
-  @override
-  State<_Glisse> createState() => _GlisseState();
-}
-
-class _GlisseState extends State<_Glisse> {
-  double dx = 0;
-  bool declenche = false;
-
-  void _fin() => setState(() {
-        dx = 0;
-        declenche = false;
-      });
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onHorizontalDragUpdate: (d) {
-        setState(() => dx = (dx + d.delta.dx).clamp(0.0, 70.0).toDouble());
-        if (dx >= 56 && !declenche) {
-          declenche = true;
-          HapticFeedback.mediumImpact();
-          widget.onReply();
-        }
-      },
-      onHorizontalDragEnd: (_) => _fin(),
-      onHorizontalDragCancel: _fin,
-      child: Stack(alignment: Alignment.centerLeft, children: [
-        Positioned(left: 6, child: Opacity(opacity: (dx / 56).clamp(0.0, 1.0), child: Icon(Icons.reply_rounded, color: _violet))),
-        AnimatedContainer(duration: Duration(milliseconds: dx == 0 ? 200 : 0), curve: Curves.easeOutCubic, transform: Matrix4.translationValues(dx, 0, 0), child: widget.child),
-      ]));
-}
-
-class _Points extends StatefulWidget {
-  const _Points();
-  @override
-  State<_Points> createState() => _PointsState();
-}
-
-class _PointsState extends State<_Points> with SingleTickerProviderStateMixin {
-  late final AnimationController c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
-  @override
-  void dispose() {
-    c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedBuilder(
-      animation: c,
-      builder: (_, __) => Row(mainAxisSize: MainAxisSize.min, children: [
-            for (var i = 0; i < 3; i++)
-              Builder(builder: (_) {
-                final v = sin(c.value * 2 * pi - i * 0.9);
-                return Transform.translate(
-                    offset: Offset(0, -3 * v),
-                    child: Container(
-                        width: 8,
-                        height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                        decoration: BoxDecoration(shape: BoxShape.circle, color: _violet.withOpacity(0.45 + 0.4 * (v + 1) / 2))));
-              }),
-          ]));
 }
 
 class _ComposerDM extends StatefulWidget {
@@ -1661,25 +1588,7 @@ class _ComposerDMState extends State<_ComposerDM> {
               ),
             ),
             const SizedBox(width: 8),
-            AnimatedScale(
-              scale: plein ? 1 : 0.85,
-              duration: const Duration(milliseconds: 180),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(colors: plein ? [_violet, const Color(0xFFEC4899)] : [_card, _card]),
-                  boxShadow: plein ? [BoxShadow(color: _violet.withOpacity(0.5), blurRadius: 16)] : [],
-                ),
-                child: IconButton(
-                  icon: Icon(Icons.send_rounded, size: 22, color: plein ? Colors.white : clair.withOpacity(0.4)),
-                  onPressed: plein ? widget.envoyer : null,
-                ),
-              ),
-            ),
-          ]),
+            CwEnvoi(plein: plein, onTap: widget.envoyer),
           ]),
         ),
       );
