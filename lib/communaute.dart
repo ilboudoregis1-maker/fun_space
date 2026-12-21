@@ -1,3 +1,4 @@
+import 'wow.dart';
 import 'dart:async';
 import 'compte.dart' show identifiant;
 import 'masques.dart';
@@ -15,6 +16,7 @@ const _palettesOnglets = <List<Color>>[
   [Color(0xFF14B86A), Color(0xFF22D3EE), Color(0xFF3B82F6)],
   [Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFF0309A)],
   [Color(0xFFFF8A1F), Color(0xFFF0309A), Color(0xFFFACC15)],
+  [Color(0xFFF0309A), Color(0xFF7B2FFF), Color(0xFFFF8A1F)],
 ];
 const _teintes = <Color?>[null, Color(0xFFF0309A), Color(0xFFE11D48), Color(0xFFFF5A36), Color(0xFFFF8A1F), Color(0xFFFACC15), Color(0xFF84CC16), Color(0xFF14B86A), Color(0xFF14B8A6), Color(0xFF22D3EE), Color(0xFF38BDF8), Color(0xFF3B82F6), Color(0xFF6366F1), Color(0xFF7B2FFF), Color(0xFF9D5CFF), Color(0xFFD946EF), Color(0xFFFF7AB6), Color(0xFFA16207), Color(0xFF64748B), Color(0xFF111827)];
 
@@ -149,7 +151,7 @@ class PageCommunaute extends StatefulWidget {
 
 class _PCState extends State<PageCommunaute>
     with SingleTickerProviderStateMixin {
-  late final TabController _t = TabController(length: 4, vsync: this);
+  late final TabController _t = TabController(length: 5, vsync: this);
 
   @override
   void initState() {
@@ -187,8 +189,9 @@ class _PCState extends State<PageCommunaute>
           (Icons.diversity_3_rounded, t('Communautés', 'Communities'), const Color(0xFF14B86A)),
           (Icons.chat_bubble_rounded, 'Messages', const Color(0xFF3B82F6)),
           (Icons.groups_rounded, t('Membres', 'Members'), const Color(0xFFFF8A1F)),
+          (Icons.auto_awesome_rounded, 'Wow', const Color(0xFFF0309A)),
         ]),
-        Expanded(child: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres()])),
+        Expanded(child: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres(), const PageWow()])),
       ]),
     ]);
   }
