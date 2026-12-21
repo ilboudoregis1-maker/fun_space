@@ -1,3 +1,4 @@
+import 'sondages.dart';
 import 'package:flutter/material.dart';
 import 'commun.dart';
 import 'compte.dart';
@@ -72,6 +73,7 @@ class PageProfil extends StatelessWidget {
         ligne(Icons.article_rounded, bleu, t('Mes publications', 'My posts'), () => ouvrir(context, () => t('Mes publications', 'My posts'), (c) => fil(c, posts.value.where((p) => p.auteur.toLowerCase() == pseudo.value.toLowerCase())))),
         ligne(Icons.favorite_rounded, rose, t('Mes j’aime', 'My likes'), () => ouvrir(context, () => t('Mes j’aime', 'My likes'), (c) => fil(c, posts.value.where((p) => p.aime)))),
         ligne(Icons.forum_rounded, cyan, t('Mes questions et réponses', 'My questions and replies'), () => aller(context, const PageQuestions())),
+        ligne(Icons.mark_chat_unread_rounded, rose, t('Messages de l’équipe', 'Team messages'), () => aller(context, const PageSondages())),
         ligne(Icons.menu_book_rounded, violet, t('Mon journal intime', 'My private diary'), () => aller(context, const PageJournal())),
       ]),
       ...groupe(t('Préférences', 'Preferences'), [

@@ -1,3 +1,4 @@
+import 'sondages.dart';
 import 'sons.dart';
 import 'effets.dart';
 import 'alertes.dart';
@@ -78,6 +79,7 @@ class _S extends State<Racine> {
     recharger();
     ecouterMessages();
     activerClicGlobal();
+    verifierSondages();
   }
 
   void changer(int n) {
