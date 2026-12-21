@@ -1,4 +1,5 @@
 import 'chat_wow.dart';
+import 'stickers.dart';
 import 'wow.dart';
 import 'dart:async';
 import 'compte.dart' show identifiant;
@@ -1076,7 +1077,7 @@ class _MState extends State<_Messages> {
                                 title: Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: _b.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
                                 subtitle: Padding(
                                     padding: const EdgeInsets.only(top: 3),
-                                    child: Text('${moi ? 'Toi : ' : ''}${m['content']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _g.copyWith(fontSize: 13))),
+                                    child: Text('${moi ? 'Toi : ' : ''}${apercu('${m['content']}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _g.copyWith(fontSize: 13))),
                                 trailing: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                                   Text(_heure(m['created_at']).split(' ').last, style: _g.copyWith(fontSize: 11, color: n > 0 ? _violet : null)),
                                   if (n > 0)
@@ -1186,7 +1187,7 @@ class _DMState extends State<PageDM> {
 
   void _repondre(_M m, bool moi) {
     HapticFeedback.selectionClick();
-    setState(() => _rep = {'id': '${m['id']}', 'nom': moi ? 'Toi' : widget.peerName, 'texte': '${m['content']}'});
+    setState(() => _rep = {'id': '${m['id']}', 'nom': moi ? 'Toi' : widget.peerName, 'texte': apercu('${m['content']}')});
   }
 
   Future<void> _sanction(BuildContext ctx) async {
@@ -1279,6 +1280,14 @@ class _DMState extends State<PageDM> {
                     Navigator.pop(d);
                     _repondre(m, moi);
                   }),
+              if (moi && stickerDe('${m['content']}') == null)
+                ListTile(
+                    leading: Icon(Icons.edit_rounded, color: _violet),
+                    title: Text('Modifier le message', style: _b),
+                    onTap: () {
+                      Navigator.pop(d);
+                      _modifier(m);
+                    }),
               ListTile(
                   leading: Icon(Icons.copy_rounded, color: _violet),
                   title: Text('Copier le message', style: _b),
@@ -1300,6 +1309,28 @@ class _DMState extends State<PageDM> {
                   }),
               const SizedBox(height: 8),
             ])));
+  }
+
+  Future<void> _modifier(_M m) async {
+    final saisie = TextEditingController(text: '${m['content']}');
+    final t = await showDialog<String>(
+        context: context,
+        builder: (d) => AlertDialog(
+              backgroundColor: _card,
+              title: Text('Modifier le message', style: _b),
+              content: TextField(controller: saisie, autofocus: true, minLines: 1, maxLines: 5, style: _b),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(d), child: const Text('Annuler')),
+                TextButton(onPressed: () => Navigator.pop(d, saisie.text.trim()), child: const Text('Enregistrer')),
+              ],
+            ));
+    if (t == null || t.isEmpty || t == '${m['content']}') return;
+    try {
+      final r = await _sb.from('fs_messages').update({'content': t}).eq('id', m['id']).select();
+      if ((r as List).isEmpty && mounted) _msg(context, 'Modification refusée : ajoute le SQL dans Supabase');
+    } catch (e) {
+      if (mounted) _msg(context, 'Erreur : $e');
+    }
   }
 
   Widget _citation(_M m, bool moi) => Container(
@@ -1377,7 +1408,8 @@ class _DMState extends State<PageDM> {
                 bottomLeft: Radius.circular(moi ? 18 : 4),
                 bottomRight: Radius.circular(moi ? 4 : 18)),
             boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 3))]),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+          if (m['reply_text'] != null) _citation(m, moi),
           GestureDetector(
               behavior: HitTestBehavior.opaque,
               onLongPress: () => _menuMessage(context, m, moi),
@@ -1385,7 +1417,10 @@ class _DMState extends State<PageDM> {
                   alignment: Alignment.centerLeft,
                   child: Text(texte, style: moi ? const TextStyle(color: Colors.white, fontSize: 15, height: 1.35) : _b.copyWith(fontSize: 15, height: 1.35)))),
           const SizedBox(height: 3),
-          Text(_heure(m['created_at']), style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
+          Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(_heure(m['created_at']), style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
+            if (moi) _coches(m),
+          ]),
         ]),
       );
 
@@ -1439,8 +1474,8 @@ class _DMState extends State<PageDM> {
                   }
                 },
                 itemBuilder: (_) => [
-                      PopupMenuItem(value: 'anim', child: Text('✨ Animations et effets', style: _b)),
-                      PopupMenuItem(value: 'jeu', child: Text('🎮 Jeu : éclater les bulles', style: _b)),
+                      PopupMenuItem(value: 'anim', child: Row(children: [Icon(Icons.auto_awesome_rounded, color: _violet), const SizedBox(width: 10), Text('Animations et effets', style: _b)])),
+                      PopupMenuItem(value: 'jeu', child: Row(children: [Icon(Icons.sports_esports_rounded, color: _violet), const SizedBox(width: 10), Text('Jeu : éclater les bulles', style: _b)])),
                     ]),
           ],
         ),
@@ -1476,6 +1511,17 @@ class _DMState extends State<PageDM> {
                         final id = '${m['id']}';
                         final texte = '${m['content']}';
                         final grand = CW.on && CW.b('cw_big') && cwSoloEmojis(texte);
+                        final stk = stickerDe(texte);
+                        final bulle = stk != null
+                            ? GestureDetector(
+                                onLongPress: () => _menuMessage(context, m, moi),
+                                child: Column(crossAxisAlignment: moi ? CrossAxisAlignment.end : CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                                  MascotteSticker(stk),
+                                  Text(_heure(m['created_at']), style: TextStyle(color: clair.withOpacity(0.55), fontSize: 10)),
+                                ]))
+                            : grand
+                                ? _bulleGrande(m, moi, texte)
+                                : _bulleNormale(m, moi, texte);
                         return KeyedSubtree(
                             key: ValueKey('cw$id'),
                             child: Masquable(
@@ -1486,7 +1532,10 @@ class _DMState extends State<PageDM> {
                                         moi: moi,
                                         spec: _suivi.spec(id),
                                         grand: grand,
-                                        child: grand ? _bulleGrande(m, moi, texte) : _bulleNormale(m, moi, texte)))));
+                                        child: Balayage(
+                                            droite: () => _repondre(m, moi),
+                                            gauche: () => _menuMessage(context, m, moi),
+                                            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: moi ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [bulle, _reactions(m, moi)]))))));
                       },
                     );
                   },
@@ -1494,6 +1543,15 @@ class _DMState extends State<PageDM> {
                 Positioned(right: 14, bottom: 10, child: CwDown(_scroll, _nonLus)),
               ]),
             ),
+            if (_rep != null)
+              Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Row(children: [
+                    Icon(Icons.reply_rounded, color: _violet),
+                    const SizedBox(width: 8),
+                    Expanded(child: Text('${_rep!['nom']} : ${_rep!['texte']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _g)),
+                    IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => setState(() => _rep = null)),
+                  ])),
             _ComposerDM(_c, _envoyer),
           ]),
         ]),
@@ -1530,26 +1588,12 @@ class _ComposerDMState extends State<_ComposerDM> {
 
   Widget _rapides() => AnimatedSize(
       duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
       child: plein
           ? const SizedBox(width: double.infinity)
-          : SizedBox(
-              height: 46,
-              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(bottom: 6), children: [
-                for (final e in ['❤️', '😂', '👍', '🔥', '🙏', '😍', '🎉', '😮'])
-                  Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Presse(
-                          onTap: () {
-                            widget.c.text = e;
-                            widget.envoyer();
-                          },
-                          child: Container(
-                              width: 42,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: _card, shape: BoxShape.circle, border: Border.all(color: _violet.withOpacity(0.25))),
-                              child: Text(e, style: const TextStyle(fontSize: 21))))),
-              ])));
+          : BarreStickers((code) {
+              widget.c.text = code;
+              widget.envoyer();
+            }));
 
   @override
   Widget build(BuildContext context) => SafeArea(
