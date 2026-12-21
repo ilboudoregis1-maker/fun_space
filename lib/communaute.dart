@@ -1112,13 +1112,6 @@ class _DMState extends State<PageDM> {
   final _fondKey = GlobalKey<CwFondEtat>();
   final _nonLus = ValueNotifier<int>(0);
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    _nonLus.dispose();
-    super.dispose();
-  }
-
   late final Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
@@ -1155,6 +1148,8 @@ class _DMState extends State<PageDM> {
     _c.removeListener(_surEcriture);
     final c = _canal;
     if (c != null) _sb.removeChannel(c);
+    _scroll.dispose();
+    _nonLus.dispose();
     _c.dispose();
     super.dispose();
   }
@@ -1589,6 +1584,7 @@ class _ComposerDMState extends State<_ComposerDM> {
             ),
             const SizedBox(width: 8),
             CwEnvoi(plein: plein, onTap: widget.envoyer),
+          ]),
           ]),
         ),
       );
