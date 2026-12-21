@@ -941,6 +941,7 @@ class _MState extends State<_Messages> {
     }
   }
 
+  String _q = ''; // conv_v2
   Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
@@ -1007,31 +1008,69 @@ class _MState extends State<_Messages> {
             }
             if (conv.isEmpty) {
               return Center(
-                  child: Text('Aucune conversation. Appuie sur le bouton crayon pour écrire.',
-                      style: _g));
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Flotte(Icon(Icons.forum_rounded, size: 64, color: _violet)),
+                const SizedBox(height: 14),
+                Text('Aucune conversation', style: _b.copyWith(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text('Appuie sur le crayon pour écrire à quelqu’un', style: _g.copyWith(fontSize: 13)),
+              ]));
             }
-            return ListView(children: [
-              for (final e in conv.entries)
+            final liste = conv.entries.where((e) {
+              final m = e.value;
+              final moi = m['sender_id'] == _uid;
+              final nom = '${moi ? m['receiver_name'] : m['sender_name']}';
+              return nom.toLowerCase().contains(_q.toLowerCase());
+            }).toList();
+            return ListView(padding: const EdgeInsets.only(bottom: 90), children: [
+              Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+                  child: Container(
+                      decoration: verre(_violet),
+                      child: TextField(
+                          onChanged: (v) => setState(() => _q = v),
+                          style: _b,
+                          decoration: InputDecoration(
+                              hintText: 'Rechercher une conversation',
+                              hintStyle: _g.copyWith(fontSize: 14),
+                              prefixIcon: Icon(Icons.search_rounded, color: _violet),
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                              contentPadding: const EdgeInsets.symmetric(vertical: 14))))),
+              if (liste.isEmpty)
+                Padding(padding: const EdgeInsets.only(top: 60), child: Center(child: Text('Aucun résultat', style: _g))),
+              for (var i = 0; i < liste.length; i++)
                 Builder(builder: (_) {
+                  final e = liste[i];
                   final m = e.value;
                   final moi = m['sender_id'] == _uid;
                   final nom = '${moi ? m['receiver_name'] : m['sender_name']}';
-                  return Apparait(Container(
-                    margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                    decoration: verre(accent),
-                    child: ListTile(
-                    leading: _avatar(nom),
-                    title: Text(nom,
-                        style: _b.copyWith(fontWeight: FontWeight.bold)),
-                    subtitle: Text('${moi ? 'Toi : ' : ''}${m['content']}',
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: _g),
-                    trailing: Text(_heure(m['created_at']), style: _g),
-                    onTap: () => Navigator.push(
-                        ctx,
-                        MaterialPageRoute(
-                            builder: (_) => PageDM(e.key, nom))).then((_) { if (mounted) _rafraichir(); }),
-                    onLongPress: () => _supprimerConv(ctx, e.key, nom),
-                  )));
+                  return Apparait(
+                      delai: min(i, 6) * 70,
+                      Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                          decoration: verre(_violet),
+                          child: Material(
+                              color: Colors.transparent,
+                              borderRadius: BorderRadius.circular(24),
+                              clipBehavior: Clip.antiAlias,
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                                leading: Container(
+                                    padding: const EdgeInsets.all(2.5),
+                                    decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A), Color(0xFFFF8A1F)])),
+                                    child: _avatar(nom, r: 22)),
+                                title: Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: _b.copyWith(fontWeight: FontWeight.w800, fontSize: 16)),
+                                subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 3),
+                                    child: Text('${moi ? 'Toi : ' : ''}${m['content']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: _g.copyWith(fontSize: 13))),
+                                trailing: Text(_heure(m['created_at']).split(' ').last, style: _g.copyWith(fontSize: 11)),
+                                onTap: () => Navigator.push(ctx, MaterialPageRoute(builder: (_) => PageDM(e.key, nom))).then((_) {
+                                  if (mounted) _rafraichir();
+                                }),
+                                onLongPress: () => _supprimerConv(ctx, e.key, nom),
+                              ))));
                 }),
             ]);
           },
@@ -1185,42 +1224,75 @@ class _DMState extends State<PageDM> {
                   itemBuilder: (_, i) {
                     final m = l[i];
                     final moi = m['sender_id'] == _uid;
+                    final avant = i + 1 < l.length ? l[i + 1] : null;
+                    final apres = i > 0 ? l[i - 1] : null;
+                    final memeAvant = avant != null && avant['sender_id'] == m['sender_id'] && _memeJour(avant['created_at'], m['created_at']);
+                    final memeApres = apres != null && apres['sender_id'] == m['sender_id'] && _memeJour(apres['created_at'], m['created_at']);
+                    final nouveauJour = avant == null || !_memeJour(avant['created_at'], m['created_at']);
+                    final texte = '${m['content']}'.trim();
+                    final gros = _soloEmoji(texte);
+                    final large = MediaQuery.of(context).size.width * 0.78;
                     return Masquable(
                         'fs_messages:${m['id']}',
-                        TweenAnimationBuilder<double>(
-                            tween: Tween(begin: 0, end: 1),
-                            duration: const Duration(milliseconds: 280),
-                            curve: Curves.easeOutCubic,
-                            builder: (_, v, child) => Opacity(
-                                opacity: v,
-                                child: Transform.translate(offset: Offset(moi ? (1 - v) * 24 : -(1 - v) * 24, 0), child: child)),
-                            child: Align(
-                              alignment: moi ? Alignment.centerRight : Alignment.centerLeft,
-                              child: Container(
-                                constraints: const BoxConstraints(maxWidth: 280),
-                                margin: const EdgeInsets.symmetric(vertical: 4),
-                                padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
-                                decoration: BoxDecoration(
-                                    gradient: moi ? const LinearGradient(colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
-                                    color: moi ? null : _card,
-                                    borderRadius: BorderRadius.only(
-                                        topLeft: const Radius.circular(18),
-                                        topRight: const Radius.circular(18),
-                                        bottomLeft: Radius.circular(moi ? 18 : 4),
-                                        bottomRight: Radius.circular(moi ? 4 : 18)),
-                                    boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.18), blurRadius: 8, offset: const Offset(0, 3))]),
-                                child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                                  GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onLongPress: () => _menuMessage(context, m, moi),
-                                      child: Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Text('${m['content']}', style: moi ? const TextStyle(color: Colors.white, fontSize: 15, height: 1.35) : _b.copyWith(fontSize: 15, height: 1.35)))),
-                                  const SizedBox(height: 3),
-                                  Text(_heure(m['created_at']), style: TextStyle(color: moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
-                                ]),
-                              ),
-                            )));
+                        Column(key: ValueKey('dm${m['id']}'), children: [
+                          if (nouveauJour)
+                            Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                    decoration: BoxDecoration(color: _card.withOpacity(0.8), borderRadius: BorderRadius.circular(12)),
+                                    child: Text(_jour(m['created_at']), style: _g.copyWith(fontSize: 11, fontWeight: FontWeight.w700)))),
+                          TweenAnimationBuilder<double>(
+                              tween: Tween(begin: 0, end: 1),
+                              duration: const Duration(milliseconds: 340),
+                              curve: Curves.easeOutCubic,
+                              builder: (_, v, child) => Opacity(
+                                  opacity: v,
+                                  child: Transform.translate(
+                                      offset: Offset(moi ? (1 - v) * 30 : -(1 - v) * 30, (1 - v) * 10),
+                                      child: Transform.scale(scale: 0.86 + 0.14 * v, alignment: moi ? Alignment.bottomRight : Alignment.bottomLeft, child: child))),
+                              child: Align(
+                                alignment: moi ? Alignment.centerRight : Alignment.centerLeft,
+                                child: GestureDetector(
+                                    behavior: HitTestBehavior.opaque,
+                                    onLongPress: () {
+                                      HapticFeedback.mediumImpact();
+                                      _menuMessage(context, m, moi);
+                                    },
+                                    child: Container(
+                                      constraints: BoxConstraints(maxWidth: large),
+                                      margin: EdgeInsets.only(top: memeAvant ? 2 : 8, bottom: 1),
+                                      padding: gros ? const EdgeInsets.symmetric(horizontal: 4, vertical: 0) : const EdgeInsets.fromLTRB(14, 9, 14, 6),
+                                      decoration: gros
+                                          ? null
+                                          : BoxDecoration(
+                                              gradient: moi ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF7B2FFF), Color(0xFFF0309A)]) : null,
+                                              color: moi ? null : _card,
+                                              border: moi ? null : Border.all(color: _violet.withOpacity(0.18)),
+                                              borderRadius: BorderRadius.only(
+                                                  topLeft: const Radius.circular(20),
+                                                  topRight: const Radius.circular(20),
+                                                  bottomLeft: Radius.circular(moi || memeApres ? 20 : 5),
+                                                  bottomRight: Radius.circular(!moi || memeApres ? 20 : 5)),
+                                              boxShadow: [BoxShadow(color: (moi ? const Color(0xFF7B2FFF) : Colors.black).withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 4))]),
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
+                                        Align(
+                                            alignment: Alignment.centerLeft,
+                                            widthFactor: 1,
+                                            child: Text(texte,
+                                                style: gros
+                                                    ? const TextStyle(fontSize: 44, height: 1.2)
+                                                    : moi
+                                                        ? const TextStyle(color: Colors.white, fontSize: 15.5, height: 1.35)
+                                                        : _b.copyWith(fontSize: 15.5, height: 1.35))),
+                                        if (!memeApres) ...[
+                                          const SizedBox(height: 3),
+                                          Text(_heure(m['created_at']).split(' ').last, style: TextStyle(color: gros ? clair.withOpacity(0.5) : moi ? Colors.white70 : clair.withOpacity(0.55), fontSize: 10)),
+                                        ],
+                                      ]),
+                                    )),
+                              ))
+                        ]));
                   },
                 );
               },
@@ -1259,12 +1331,37 @@ class _ComposerDMState extends State<_ComposerDM> {
     if (p != plein && mounted) setState(() => plein = p);
   }
 
+  Widget _rapides() => AnimatedSize(
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      child: plein
+          ? const SizedBox(width: double.infinity)
+          : SizedBox(
+              height: 46,
+              child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(bottom: 6), children: [
+                for (final e in ['❤️', '😂', '👍', '🔥', '🙏', '😍', '🎉', '😮'])
+                  Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Presse(
+                          onTap: () {
+                            widget.c.text = e;
+                            widget.envoyer();
+                          },
+                          child: Container(
+                              width: 42,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: _card, shape: BoxShape.circle, border: Border.all(color: _violet.withOpacity(0.25))),
+                              child: Text(e, style: const TextStyle(fontSize: 21))))),
+              ])));
+
   @override
   Widget build(BuildContext context) => SafeArea(
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            _rapides(),
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
@@ -1308,6 +1405,31 @@ class _ComposerDMState extends State<_ComposerDM> {
               ),
             ),
           ]),
+          ]),
         ),
       );
+}
+
+bool _memeJour(dynamic a, dynamic b) {
+  final x = DateTime.tryParse('$a')?.toLocal(), y = DateTime.tryParse('$b')?.toLocal();
+  return x != null && y != null && x.year == y.year && x.month == y.month && x.day == y.day;
+}
+
+String _jour(dynamic iso) {
+  final d = DateTime.tryParse('$iso')?.toLocal();
+  if (d == null) return '';
+  final n = DateTime.now();
+  final j = DateTime(d.year, d.month, d.day);
+  final delta = DateTime(n.year, n.month, n.day).difference(j).inDays;
+  if (delta == 0) return 'Aujourd’hui';
+  if (delta == 1) return 'Hier';
+  String z(int v) => v.toString().padLeft(2, '0');
+  return '${z(d.day)}/${z(d.month)}/${d.year}';
+}
+
+/// Message fait seulement d'émojis (jusqu'à 6) : affiché en grand, sans bulle.
+bool _soloEmoji(String s) {
+  final r = s.runes.toList();
+  if (r.isEmpty || r.length > 12) return false;
+  return r.every((c) => c > 0x2000 || c == 0x20) && r.where((c) => c > 0x1F000).length <= 6;
 }
