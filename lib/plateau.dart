@@ -696,10 +696,16 @@ class _PlateauEtat extends State<PagePlateau> {
     }
     if (!immersif) {
       return Scaffold(
+          backgroundColor: fond,
           appBar: AppBar(
-              title: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis'),
+              backgroundColor: Colors.transparent,
+              scrolledUnderElevation: 0,
+              centerTitle: true,
+              title: Text(enLigne ? 'Tour de Défis · ${widget.code}' : 'Tour de Défis', style: const TextStyle(fontWeight: FontWeight.w900)),
               actions: [IconButton(tooltip: t('Règles', 'Rules'), icon: const Icon(Icons.menu_book_rounded), onPressed: () => regles(context))]),
-          body: SafeArea(child: salon(context)));
+          body: DecoratedBox(
+              decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [fond, Color.lerp(fond, _degrades[mode]![0], sombre.value ? 0.22 : 0.10)!])),
+              child: SafeArea(child: salon(context))));
     }
     _ecouter();
     final jet = (etat['jet'] as num?)?.toInt() ?? 0;
@@ -733,122 +739,311 @@ class _PlateauEtat extends State<PagePlateau> {
       ['couple', 'Couple', 'À deux obligatoirement : un seul pion, des choix à faire ensemble.'],
     ];
     final desc = modes.firstWhere((m) => m[0] == mode)[2];
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Apparait(ClipRRect(borderRadius: BorderRadius.circular(18), child: Image.asset('assets/jeu/plateau.webp', height: 150, width: double.infinity, fit: BoxFit.cover))),
-      const SizedBox(height: 10),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-        if (couple) Flotte(_sp(490, 495, 950, 985, 120)),
-        Flotte(enLigne ? _sp(975, 590, 1260, 985, 120) : _sp(1265, 575, 1520, 985, 120)),
-      ]),
-      const SizedBox(height: 10),
-      if (enLigne)
-        Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFEC4899), Color(0xFF7B2FFF)]),
-                borderRadius: BorderRadius.circular(24)),
-            child: Row(children: [
-              Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('CODE DE LA SALLE', 'ROOM CODE'), style: const TextStyle(color: Colors.white70, letterSpacing: 2, fontSize: 12)),
-                Text('${widget.code}', style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: 8)),
-                Text(connecte ? t('Connecté', 'Connected') : t('Connexion…', 'Connecting…'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
-              ])),
-              IconButton(
-                  tooltip: t('Copier le code', 'Copy code'),
-                  icon: const Icon(Icons.copy_rounded, color: Colors.white),
-                  onPressed: () {
-                    Clipboard.setData(ClipboardData(text: widget.code!));
-                    message(t('Code copié', 'Code copied'));
-                  }),
-            ])),
-      const SizedBox(height: 16),
-      Text(t('Mode de jeu', 'Game mode'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-      const SizedBox(height: 8),
-      Wrap(spacing: 10, runSpacing: 10, children: [
-        for (final m in modes)
-          GestureDetector(
-              onTap: chef ? () => reglage('mode', m[0]) : null,
+    final deg = _degrades[mode]!;
+    final w = MediaQuery.of(context).size.width;
+    final col3 = (w - 32 - 20) / 3;
+    final etiquettes = <int, String>{
+      10: t('Express', 'Express'),
+      15: t('Rapide', 'Quick'),
+      25: t('Classique', 'Classic'),
+      50: t('Long', 'Long'),
+      75: t('Marathon', 'Marathon'),
+      100: t('Épique', 'Epic'),
+    };
+
+    Widget titreSection(IconData ic, String s, {Widget? droite}) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 24, 2, 12),
+        child: Row(children: [
+          Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(11), gradient: LinearGradient(colors: deg)),
+              child: Icon(ic, color: Colors.white, size: 19)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(s, style: TextStyle(color: clair, fontSize: 18, fontWeight: FontWeight.w900))),
+          if (droite != null) droite,
+        ]));
+
+    final hero = Apparait(Container(
+        height: 190,
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: deg[0].withOpacity(0.35), blurRadius: 22, offset: const Offset(0, 10))]),
+        child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/jeu/plateau.webp', fit: BoxFit.cover),
+              DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.black.withOpacity(0.05), deg[0].withOpacity(0.88)]))),
+              Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Expanded(
+                        child: Column(mainAxisAlignment: MainAxisAlignment.end, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white.withOpacity(0.22), borderRadius: BorderRadius.circular(20)),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Icon(enLigne ? Icons.wifi_rounded : Icons.phone_android_rounded, color: Colors.white, size: 14),
+                            const SizedBox(width: 6),
+                            Text(enLigne ? t('En ligne', 'Online') : t('Local', 'Local'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
+                          ])),
+                      const SizedBox(height: 8),
+                      const Text('Tour de Défis', style: TextStyle(color: Colors.white, fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 0.5, shadows: [Shadow(color: Colors.black54, blurRadius: 10)])),
+                      Text(t('Choisis ton style, ta durée et tes joueurs', 'Pick your style, length and players'), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 13, shadows: [Shadow(color: Colors.black54, blurRadius: 6)])),
+                    ])),
+                    if (couple) Flotte(_sp(490, 495, 950, 985, 100)),
+                    Flotte(enLigne ? _sp(975, 590, 1260, 985, 110) : _sp(1265, 575, 1520, 985, 110)),
+                  ])),
+            ]))));
+
+    final codeCarte = Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: deg), borderRadius: BorderRadius.circular(24), boxShadow: [BoxShadow(color: deg[0].withOpacity(0.3), blurRadius: 16, offset: const Offset(0, 8))]),
+        child: Row(children: [
+          Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('CODE DE LA SALLE', 'ROOM CODE'), style: const TextStyle(color: Colors.white70, letterSpacing: 2, fontSize: 12)),
+            Text('${widget.code}', style: const TextStyle(color: Colors.white, fontSize: 36, fontWeight: FontWeight.w800, letterSpacing: 8)),
+            Text(connecte ? t('Connecté', 'Connected') : t('Connexion…', 'Connecting…'), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+          ])),
+          IconButton(
+              tooltip: t('Copier le code', 'Copy code'),
+              icon: const Icon(Icons.copy_rounded, color: Colors.white),
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: widget.code!));
+                message(t('Code copié', 'Code copied'));
+              }),
+        ]));
+
+    Widget carteMode(List<String> m) {
+      final sel = mode == m[0];
+      final d = _degrades[m[0]]!;
+      return Expanded(
+          child: GestureDetector(
+              onTap: chef
+                  ? () {
+                      HapticFeedback.selectionClick();
+                      reglage('mode', m[0]);
+                    }
+                  : null,
               child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  width: (MediaQuery.of(context).size.width - 32 - 20) / 3,
-                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                  duration: const Duration(milliseconds: 260),
+                  curve: Curves.easeOutCubic,
+                  transform: Matrix4.identity()..scale(sel ? 1.0 : 0.96),
+                  transformAlignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                      gradient: mode == m[0] ? LinearGradient(colors: _degrades[m[0]]!, begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
-                      color: mode == m[0] ? null : Colors.white,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: mode == m[0] ? [BoxShadow(color: _degrades[m[0]]![0].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))] : [],
-                      border: Border.all(color: mode == m[0] ? Colors.white : _degrades[m[0]]![0].withOpacity(0.4), width: 2)),
+                      gradient: sel ? LinearGradient(colors: d, begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+                      color: sel ? null : surface,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: sel ? Colors.white : d[0].withOpacity(0.25), width: 2),
+                      boxShadow: [BoxShadow(color: d[0].withOpacity(sel ? 0.4 : 0.06), blurRadius: sel ? 18 : 6, offset: const Offset(0, 6))]),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(_icones[m[0]], size: 34, color: mode == m[0] ? Colors.white : _degrades[m[0]]![0]),
-                    const SizedBox(height: 6),
-                    FittedBox(fit: BoxFit.scaleDown, child: Text(m[1], maxLines: 1, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: mode == m[0] ? Colors.white : const Color(0xFF1F1B3A)))),
-                  ]))),
-      ]),
-      const SizedBox(height: 8),
-      Text(desc, style: const TextStyle(fontSize: 13)),
-      const SizedBox(height: 16),
-      Text(t('Durée', 'Length'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-      const SizedBox(height: 8),
-      Wrap(spacing: 8, children: [
-        for (final n in _choixTours) ChoiceChip(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), labelStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800), label: Text('$n ${t('tours', 'rounds')}'), selected: tours == n, onSelected: chef ? (_) => reglage('tours', n) : null),
-      ]),
-      const SizedBox(height: 16),
-      Text('${t('Joueurs', 'Players')} (${js.length}/5)', style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-      const SizedBox(height: 8),
-      Wrap(spacing: 8, runSpacing: 4, children: [
-        for (var i = 0; i < js.length; i++)
-          InputChip(onDeleted: enLigne ? null : () => setState(() => _locaux.removeAt(i)), avatar: avN(js[i], i, 26), label: Text(js[i])),
-      ]),
-      Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('Personnage : homme ou femme', 'Character: man or woman'), style: const TextStyle(fontWeight: FontWeight.w700))),
-      for (var i = 0; i < js.length; i++)
-        Padding(
-            padding: const EdgeInsets.only(top: 6),
+                    AnimatedScale(scale: sel ? 1.15 : 1.0, duration: const Duration(milliseconds: 260), curve: Curves.easeOutBack, child: Icon(_icones[m[0]], size: 34, color: sel ? Colors.white : d[0])),
+                    const SizedBox(height: 8),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(m[1], maxLines: 1, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15, color: sel ? Colors.white : clair))),
+                  ]))));
+    }
+
+    final descCarte = AnimatedSwitcher(
+        duration: const Duration(milliseconds: 300),
+        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween<Offset>(begin: const Offset(0, 0.15), end: Offset.zero).animate(a), child: c)),
+        child: Container(
+            key: ValueKey(mode),
+            width: double.infinity,
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: deg[0].withOpacity(0.10), borderRadius: BorderRadius.circular(18), border: Border.all(color: deg[0].withOpacity(0.25))),
             child: Row(children: [
-              avN(js[i], i, 34),
-              const SizedBox(width: 8),
-              Expanded(child: Text(js[i], overflow: TextOverflow.ellipsis)),
-              SegmentedButton<String>(
-                  showSelectedIcon: false,
-                  segments: const [ButtonSegment(value: 'h', icon: Icon(Icons.male_rounded), label: Text('')), ButtonSegment(value: 'f', icon: Icon(Icons.female_rounded), label: Text(''))],
-                  selected: {_sexeDe(js[i], i)},
-                  onSelectionChanged: (!enLigne || chef) ? (v) => setState(() => _sexes[js[i]] = v.first) : null),
+              Icon(_icones[mode], color: deg[0], size: 22),
+              const SizedBox(width: 10),
+              Expanded(child: Text(desc, style: TextStyle(color: clair, fontSize: 13.5, height: 1.35))),
+            ])));
+
+    Widget carteTours(int n) {
+      final sel = tours == n;
+      return GestureDetector(
+          onTap: chef
+              ? () {
+                  HapticFeedback.selectionClick();
+                  reglage('tours', n);
+                }
+              : null,
+          child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              width: col3,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(
+                  gradient: sel ? LinearGradient(colors: deg, begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+                  color: sel ? null : surface,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: sel ? Colors.white : deg[0].withOpacity(0.22), width: 2),
+                  boxShadow: sel ? [BoxShadow(color: deg[0].withOpacity(0.38), blurRadius: 14, offset: const Offset(0, 6))] : []),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Text('$n', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w900, color: sel ? Colors.white : clair, height: 1.05)),
+                Text(t('tours', 'rounds'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: sel ? Colors.white70 : doux)),
+                const SizedBox(height: 4),
+                Text(etiquettes[n] ?? '', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: sel ? Colors.white : deg[0])),
+              ])));
+    }
+
+    final places = Row(mainAxisSize: MainAxisSize.min, children: [
+      for (var i = 0; i < 5; i++)
+        AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            margin: const EdgeInsets.only(left: 5),
+            width: i < js.length ? 14 : 10,
+            height: 10,
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), color: i < js.length ? deg[0] : deg[0].withOpacity(0.18))),
+    ]);
+
+    Widget ligneJoueur(int i) {
+      final sx = _sexeDe(js[i], i);
+      final peutSexe = !enLigne || chef;
+      final cc = _couleurs[i % 5];
+      Widget bouton(String v, IconData ic, Color c) {
+        final on = sx == v;
+        return GestureDetector(
+            onTap: peutSexe
+                ? () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _sexes[js[i]] = v);
+                  }
+                : null,
+            child: AnimatedContainer(
+                duration: const Duration(milliseconds: 220),
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: on ? c : c.withOpacity(0.10)),
+                child: Icon(ic, size: 22, color: on ? Colors.white : c)));
+      }
+
+      return Apparait(Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+          decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: cc.withOpacity(0.35), width: 1.5), boxShadow: [BoxShadow(color: cc.withOpacity(0.10), blurRadius: 10, offset: const Offset(0, 4))]),
+          child: Row(children: [
+            avN(js[i], i, 44),
+            const SizedBox(width: 10),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(js[i], overflow: TextOverflow.ellipsis, style: TextStyle(color: clair, fontWeight: FontWeight.w800, fontSize: 15.5)),
+              Text(enLigne && i == 0 ? t('Chef de salle', 'Host') : '${t('Joueur', 'Player')} ${i + 1}', style: TextStyle(color: doux, fontSize: 12)),
             ])),
-      if (!enLigne) ...[
-        const SizedBox(height: 10),
-        Row(children: [
+            bouton('h', Icons.male_rounded, const Color(0xFF3B82F6)),
+            const SizedBox(width: 6),
+            bouton('f', Icons.female_rounded, const Color(0xFFF0309A)),
+            if (!enLigne) IconButton(visualDensity: VisualDensity.compact, icon: Icon(Icons.close_rounded, color: doux), onPressed: () => setState(() => _locaux.removeAt(i))),
+          ])));
+    }
+
+    final vide = Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: deg[0].withOpacity(0.3), width: 1.5), color: deg[0].withOpacity(0.05)),
+        child: Column(children: [
+          Flotte(Icon(Icons.group_add_rounded, size: 40, color: deg[0])),
+          const SizedBox(height: 8),
+          Text(t('Ajoute au moins 2 joueurs pour commencer', 'Add at least 2 players to start'), textAlign: TextAlign.center, style: TextStyle(color: doux, fontSize: 13.5)),
+        ]));
+
+    final ajout = Container(
+        margin: const EdgeInsets.only(top: 6),
+        padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+        decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(32), border: Border.all(color: deg[0].withOpacity(0.3), width: 1.5)),
+        child: Row(children: [
           Expanded(
               child: TextField(
                   controller: nomLocal,
                   textCapitalization: TextCapitalization.words,
                   onSubmitted: (_) => ajouterLocal(),
-                  decoration: InputDecoration(hintText: t('Écris le nom du joueur…', 'Type the player name…'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(18))))),
-          const SizedBox(width: 8),
-          FilledButton(onPressed: ajouterLocal, child: const Icon(Icons.add_rounded)),
-        ]),
-      ],
-      if (couple) Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('Le mode Couple se joue à deux exactement.', 'Couple mode needs exactly 2 players.'), style: const TextStyle(fontSize: 13))),
-      const SizedBox(height: 16),
-      if (chef)
-        FilledButton.icon(style: FilledButton.styleFrom(padding: const EdgeInsets.all(20), textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)), onPressed: pret ? lancerPartie : null, icon: const Icon(Icons.play_arrow_rounded), label: Text(t('Lancer la partie', 'Start the game')))
-      else
-        Center(child: Text(t('En attente du chef de salle…', 'Waiting for the host…'), style: const TextStyle(fontStyle: FontStyle.italic))),
+                  style: TextStyle(color: clair, fontSize: 15.5),
+                  decoration: InputDecoration(border: InputBorder.none, hintText: t('Écris le nom du joueur…', 'Type the player name…'), hintStyle: TextStyle(color: doux)))),
+          GestureDetector(
+              onTap: ajouterLocal,
+              child: Container(width: 46, height: 46, decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: deg)), child: const Icon(Icons.add_rounded, color: Colors.white, size: 28))),
+        ]));
+
+    final lancer = chef
+        ? AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                gradient: pret ? LinearGradient(colors: deg, begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+                color: pret ? null : doux.withOpacity(0.22),
+                boxShadow: pret ? [BoxShadow(color: deg[0].withOpacity(0.45), blurRadius: 20, offset: const Offset(0, 8))] : []),
+            child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                    borderRadius: BorderRadius.circular(28),
+                    onTap: pret
+                        ? () {
+                            HapticFeedback.mediumImpact();
+                            lancerPartie();
+                          }
+                        : null,
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                          Icon(Icons.play_arrow_rounded, color: pret ? Colors.white : doux, size: 30),
+                          const SizedBox(width: 8),
+                          Text(t('Lancer la partie', 'Start the game'), style: TextStyle(color: pret ? Colors.white : doux, fontSize: 19, fontWeight: FontWeight.w900)),
+                        ])))))
+        : Center(child: Text(t('En attente du chef de salle…', 'Waiting for the host…'), style: TextStyle(color: doux, fontStyle: FontStyle.italic)));
+
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 4, 16, 32), children: [
+      hero,
+      if (enLigne) ...[const SizedBox(height: 14), codeCarte],
+      titreSection(Icons.celebration_rounded, t('Mode de jeu', 'Game mode')),
+      Row(children: [
+        for (var i = 0; i < modes.length; i++) ...[
+          if (i > 0) const SizedBox(width: 10),
+          carteMode(modes[i]),
+        ],
+      ]),
+      descCarte,
+      titreSection(Icons.timer_rounded, t('Durée', 'Length')),
+      Wrap(spacing: 10, runSpacing: 10, children: [for (final n in _choixTours) carteTours(n)]),
+      titreSection(Icons.groups_rounded, '${t('Joueurs', 'Players')} (${js.length}/5)', droite: places),
+      if (js.isEmpty) vide,
+      for (var i = 0; i < js.length; i++) ligneJoueur(i),
+      if (js.isNotEmpty)
+        Padding(
+            padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
+            child: Text(t('Touche ♂ ou ♀ pour choisir le personnage de chaque joueur.', 'Tap ♂ or ♀ to pick each player’s character.'), style: TextStyle(color: doux, fontSize: 12))),
+      if (!enLigne) ajout,
+      if (couple)
+        Container(
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: deg[0].withOpacity(0.10), borderRadius: BorderRadius.circular(16)),
+            child: Row(children: [
+              Icon(Icons.favorite_rounded, color: deg[0], size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(t('Le mode Couple se joue à deux exactement.', 'Couple mode needs exactly 2 players.'), style: TextStyle(color: clair, fontSize: 13))),
+            ])),
+      const SizedBox(height: 24),
+      lancer,
+      if (chef && !pret)
+        Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Center(child: Text(couple ? t('Il faut exactement 2 joueurs', 'Exactly 2 players needed') : t('Il faut au moins 2 joueurs', 'At least 2 players needed'), style: TextStyle(color: doux, fontSize: 12.5)))),
       if (enLigne) ...[
-        const SizedBox(height: 24),
-        Text(t('Inviter un ami', 'Invite a friend'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-        const SizedBox(height: 8),
-        TextField(
-            controller: recherche,
-            onChanged: chercher,
-            decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded), hintText: t('Rechercher un nom…', 'Search a name…'), border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)))),
+        titreSection(Icons.person_add_alt_1_rounded, t('Inviter un ami', 'Invite a friend')),
+        Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: deg[0].withOpacity(0.3), width: 1.5)),
+            child: TextField(
+                controller: recherche,
+                onChanged: chercher,
+                style: TextStyle(color: clair),
+                decoration: InputDecoration(border: InputBorder.none, icon: Icon(Icons.search_rounded, color: doux), hintText: t('Rechercher un nom…', 'Search a name…'), hintStyle: TextStyle(color: doux)))),
         const SizedBox(height: 6),
         for (final a in amis)
           ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(child: Text('${a['pseudo']}'.isEmpty ? '?' : '${a['pseudo']}'[0].toUpperCase())),
-              title: Text('${a['pseudo']}'),
+              leading: CircleAvatar(backgroundColor: deg[0], child: Text('${a['pseudo']}'.isEmpty ? '?' : '${a['pseudo']}'[0].toUpperCase(), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800))),
+              title: Text('${a['pseudo']}', style: TextStyle(color: clair, fontWeight: FontWeight.w700)),
               trailing: FilledButton.tonal(onPressed: () => inviter(a), child: Text(t('Inviter', 'Invite')))),
       ],
     ]);
