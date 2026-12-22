@@ -809,6 +809,23 @@ class _CwDownEtat extends State<CwDown> {
 
 // ───────────────────────── PAGE DE RÉGLAGES ─────────────────────────
 
+const _icones = <String, IconData>{
+  'envol': Icons.rocket_launch_rounded,
+  'ressort': Icons.waves_rounded,
+  'glisse': Icons.swipe_rounded,
+  'zoom': Icons.zoom_in_rounded,
+  'rebond': Icons.sports_basketball_rounded,
+  'bascule': Icons.flip_rounded,
+  'fondu': Icons.blur_on_rounded,
+  'surprise': Icons.casino_rounded,
+  'aucun': Icons.block_rounded,
+  'bulles': Icons.bubble_chart_rounded,
+  'aurore': Icons.gradient_rounded,
+  'etoiles': Icons.star_rounded,
+  'lucioles': Icons.flare_rounded,
+  'neige': Icons.ac_unit_rounded,
+};
+
 class CwReglages extends StatelessWidget {
   const CwReglages({super.key});
 
@@ -836,6 +853,7 @@ class CwReglages extends StatelessWidget {
   Widget _puces(List<CwOpt> l, String actuel, void Function(String) f) => Wrap(spacing: 8, runSpacing: 4, children: [
         for (final o in l)
           ChoiceChip(
+              avatar: o.id == actuel ? null : Icon(_icones[o.id] ?? Icons.auto_awesome_rounded, size: 18, color: _violet),
               label: Text(o.nom),
               selected: o.id == actuel,
               showCheckmark: true,
