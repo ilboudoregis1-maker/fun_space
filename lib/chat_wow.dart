@@ -830,23 +830,25 @@ class CwReglages extends StatelessWidget {
   ];
 
   Widget _titre(String s) => Padding(
-      padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
-      child: Text(s.toUpperCase(), style: TextStyle(color: doux, fontSize: 12.5, fontWeight: FontWeight.w800, letterSpacing: 0.8)));
+      padding: const EdgeInsets.fromLTRB(2, 20, 2, 8),
+      child: Text(s, style: TextStyle(color: clair, fontSize: 15, fontWeight: FontWeight.w800)));
 
-  Widget _grille(List<CwOpt> l, String actuel, void Function(String) f) => GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.35,
-      children: [
+  Widget _puces(List<CwOpt> l, String actuel, void Function(String) f) => Wrap(spacing: 8, runSpacing: 4, children: [
         for (final o in l)
-          _Carte(o, o.id == actuel, () {
-            CW.haptic(1);
-            if (!CW.on) CW.setB('cw_anim', true);
-            f(o.id);
-          })
+          ChoiceChip(
+              label: Text(o.nom),
+              selected: o.id == actuel,
+              showCheckmark: true,
+              checkmarkColor: Colors.white,
+              selectedColor: _violet,
+              backgroundColor: surface,
+              shape: const StadiumBorder(),
+              labelStyle: TextStyle(color: o.id == actuel ? Colors.white : clair, fontWeight: FontWeight.w700),
+              onSelected: (_) {
+                CW.haptic(1);
+                if (!CW.on) CW.setB('cw_anim', true);
+                f(o.id);
+              })
       ]);
 
   @override
@@ -859,12 +861,14 @@ class CwReglages extends StatelessWidget {
                 foregroundColor: clair,
                 elevation: 0,
                 title: const Text('Animations des discussions', style: TextStyle(fontWeight: FontWeight.w800))),
-            body: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 40), children: [
-              const _Apercu(),
-              _titre('Style d’entrée'),
-              _grille(CW.styles, CW.style, (id) => CW.setS('cw_style', id)),
-              _titre('Fond animé'),
-              _grille(CW.fonds, CW.fondType, (id) => CW.setS('cw_fond', id)),
+            body: Column(children: [
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 14), child: _Apercu()),
+              Expanded(
+                  child: ListView(padding: const EdgeInsets.fromLTRB(14, 4, 14, 40), children: [
+              _titre('Arrivée des messages'),
+              _puces(CW.styles, CW.style, (id) => CW.setS('cw_style', id)),
+              _titre('Fond de l’accueil et des discussions'),
+              _puces(CW.fonds, CW.fondType, (id) => CW.setS('cw_fond', id)),
               _titre('Intensité'),
               Container(
                   padding: const EdgeInsets.all(4),
@@ -900,34 +904,6 @@ class CwReglages extends StatelessWidget {
                             CW.setB(o[0], v);
                           })
                   ])),
-              _titre('Essayer un effet plein écran'),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final e in _essais)
-                  ActionChip(
-                      backgroundColor: surface,
-                      label: Text('${e[0]} ${e[1]}', style: TextStyle(color: clair, fontWeight: FontWeight.w600)),
-                      onPressed: () {
-                        CW.haptic(1);
-                        CwFx.jouer(context, e[2], force: true);
-                      })
-              ]),
-              _titre('Jeu'),
-              Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: const LinearGradient(colors: [Color(0xFF1B3A8A), Color(0xFF7A4DFF)])),
-                  child: Row(children: [
-                    const Text('🫧', style: TextStyle(fontSize: 34)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Éclater les bulles', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
-                      Text('Record : ${CW.i('cw_best', 0)} · 30 secondes', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-                    ])),
-                    FilledButton(
-                        style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: const Color(0xFF4A2FD0)),
-                        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CwJeu())),
-                        child: const Text('Jouer', style: TextStyle(fontWeight: FontWeight.w800))),
-                  ])),
               const SizedBox(height: 22),
               OutlinedButton(
                   style: OutlinedButton.styleFrom(foregroundColor: const Color(0xFFD62846), side: const BorderSide(color: Color(0x73D62846)), padding: const EdgeInsets.symmetric(vertical: 13)),
@@ -939,42 +915,9 @@ class CwReglages extends StatelessWidget {
                     CW.rev.value++;
                   },
                   child: const Text('Rétablir les réglages par défaut')),
+            ])),
             ]),
           ));
-}
-
-class _Carte extends StatelessWidget {
-  final CwOpt o;
-  final bool sel;
-  final VoidCallback onTap;
-  const _Carte(this.o, this.sel, this.onTap);
-
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-              color: sel ? _violet.withOpacity(0.14) : surface,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: sel ? _violet : Colors.transparent, width: 2)),
-          child: Stack(children: [
-            Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(o.ico, style: const TextStyle(fontSize: 24)),
-              const SizedBox(height: 4),
-              Text(o.nom, style: TextStyle(color: clair, fontWeight: FontWeight.w800, fontSize: 15)),
-              Text(o.desc, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: doux, fontSize: 11.5, height: 1.25)),
-            ]),
-            Positioned(
-                top: 0,
-                right: 0,
-                child: AnimatedScale(
-                    scale: sel ? 1 : 0,
-                    duration: const Duration(milliseconds: 260),
-                    curve: Curves.easeOutBack,
-                    child: const CircleAvatar(radius: 10, backgroundColor: _violet, child: Icon(Icons.check, size: 14, color: Colors.white)))),
-          ])));
 }
 
 /// Aperçu en direct : mini-discussion avec le fond et le style choisis.
