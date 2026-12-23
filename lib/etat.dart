@@ -24,20 +24,14 @@ Future<bool> chargerEtat() async {
 
 bool get majDisponible => versionInstallee > 0 && ((etatApp.value['version'] as num?) ?? 0) > versionInstallee;
 
-Future<void> ouvrirMaj() async {
-  final u = Uri.tryParse('${etatApp.value['lien'] ?? ''}');
-  if (u == null || u.scheme != 'https') {
-    message(t('Lien de mise à jour indisponible', 'Update link unavailable'));
-    return;
-  }
-  await installerMaj(u.toString());
-}
+/// Affiche l'écran de mise à jour (même si on avait demandé un rappel).
+void ouvrirMaj() => montrerMaj();
 
 Future<void> verifierMaj() async {
   if (!await chargerEtat()) {
     message(t('Vérification impossible', 'Cannot check'));
   } else if (majDisponible) {
-    await ouvrirMaj();
+    ouvrirMaj();
   } else {
     message(t('Tu as la dernière version', 'You are up to date'));
   }
@@ -86,6 +80,7 @@ class _V extends State<Verrou> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    reprendreRappel();
     chargerEtat();
   }
 
@@ -116,9 +111,10 @@ class _V extends State<Verrou> with WidgetsBindingObserver {
                   ])))));
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<Map<String, dynamic>>(
-      valueListenable: etatApp,
-      builder: (_, e, __) {
+  Widget build(BuildContext context) => AnimatedBuilder(
+      animation: Listenable.merge([etatApp, rappelMaj, langue]),
+      builder: (_, __) {
+        final e = etatApp.value;
         if (e['banni'] == true) {
           return page(Icons.block_rounded, t('Compte suspendu', 'Account suspended'), t('Ce compte a été suspendu par la modération.', 'This account was suspended by moderators.'), t('Se déconnecter', 'Log out'), () {
             etatApp.value = {};
@@ -128,9 +124,12 @@ class _V extends State<Verrou> with WidgetsBindingObserver {
         if (e['maintenance'] == true) {
           return page(Icons.build_circle_rounded, t('Maintenance', 'Maintenance'), '${e['annonce'] ?? ''}'.isEmpty ? t('FUN-SPACE revient très vite.', 'FUN-SPACE will be back soon.') : '${e['annonce']}', t('Réessayer', 'Retry'), chargerEtat);
         }
-        if (majDisponible && e['obligatoire'] == true) {
-          return page(Icons.system_update_rounded, t('Mise à jour nécessaire', 'Update required'), '${e['notes'] ?? ''}', t('Installer', 'Install'), ouvrirMaj);
-        }
-        return widget.child;
+        final obligatoire = e['obligatoire'] == true;
+        final ecran = majDisponible && (obligatoire || !majRepoussee)
+            ? PageMaj(version: (e['version'] as num).toInt(), notes: '${e['notes'] ?? ''}', lien: '${e['lien'] ?? ''}', obligatoire: obligatoire)
+            : null;
+        if (ecran != null && obligatoire) return ecran;
+        // La page reste en place dessous : rien n'est perdu quand on repousse.
+        return Stack(children: [widget.child, if (ecran != null) Positioned.fill(child: ecran)]);
       });
 }
