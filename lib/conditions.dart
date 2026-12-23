@@ -9,7 +9,7 @@ class Conditions extends StatefulWidget {
 }
 
 class _ConditionsState extends State<Conditions> {
-  static const _cle = 'conditions_2026_12';
+  static const _cle = 'conditions_15j';
   bool? accepte;
   bool coche = false;
 
@@ -74,7 +74,7 @@ Les textes, images, sons et jeux ne peuvent pas être revendus sans autorisation
 
 const nomApp = r'''Fun Space''';
 const age = r'''J’ai au moins 13 ans (avec l’accord d’un parent si je suis mineur).''';
-const resume = r'''Fun Space enregistre votre pseudo et ce que vous publiez ou envoyez. Pseudo, photo, publications et commentaires sont publics. Aucun numéro ni e-mail n’est demandé.''';
+const resume = r'''Fun Space enregistre votre pseudo et ce que vous publiez ou envoyez. Pseudo, photo, publications et commentaires sont publics. Les messages privés sont supprimés du serveur après 15 jours, mais restent sur les téléphones qui les ont reçus. Aucun numéro ni e-mail n’est demandé.''';
 const prive = r'''Données : pseudo, mot de passe, photo de profil, publications, commentaires, messages privés, communautés, contacts, invitations, blocages, jeux, scores, votes, questions anonymes et identifiant de notification.
 
 Visibilité : pseudo, photo, publications et commentaires sont publics. Les réponses anonymes sont lues par l’auteur de la question et, pour la modération, par les administrateurs. Les messages ne sont pas chiffrés de bout en bout. Le journal intime reste sur votre téléphone.

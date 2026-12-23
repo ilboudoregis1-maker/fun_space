@@ -1,3 +1,4 @@
+import 'messages_locaux.dart' show preparerMessages;
 import 'conditions.dart' show Conditions;
 import 'chat_wow.dart' show CwFond;
 import 'sondages.dart';
@@ -43,6 +44,7 @@ ThemeData theme(bool noir) {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ouvrirStock();
+  await preparerMessages();
   await Supabase.initialize(url: adresse, publishableKey: cle);
   synchroniser();
   demarrerPush();

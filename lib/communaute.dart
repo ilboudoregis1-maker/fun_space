@@ -1,3 +1,4 @@
+import 'messages_locaux.dart';
 import 'chat_wow.dart';
 import 'stickers.dart';
 import 'wow.dart';
@@ -287,6 +288,7 @@ Future<void> _supprimer(BuildContext context, String table, dynamic id) async {
             ],
           ));
   if (ok != true) return;
+  if (table == 'fs_messages') await oublierMessage(id);
   try {
     if (table == 'fs_posts') {
       try {
@@ -941,6 +943,7 @@ class _MState extends State<_Messages> {
     if (ok != true) return;
     try {
       await _sb.from('fs_messages').delete().or('and(sender_id.eq.$_uid,receiver_id.eq.$peer),and(sender_id.eq.$peer,receiver_id.eq.$_uid)');
+      await oublierConversation(peer);
       if (mounted) _rafraichir();
     } catch (e) {
       if (mounted) _msg(context, 'Erreur : $e');
@@ -951,10 +954,10 @@ class _MState extends State<_Messages> {
   Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
-      .order('created_at', ascending: false);
+      .order('created_at', ascending: false).map(garderMessages);
 
   void _rafraichir() => setState(() {
-        _s = _sb.from('fs_messages').stream(primaryKey: ['id']).order('created_at', ascending: false);
+        _s = _sb.from('fs_messages').stream(primaryKey: ['id']).order('created_at', ascending: false).map(garderMessages);
       });
 
   Future<void> _nouveau() async {
@@ -1116,7 +1119,7 @@ class _DMState extends State<PageDM> {
   late final Stream<List<_M>> _s = _sb
       .from('fs_messages')
       .stream(primaryKey: ['id'])
-      .order('created_at', ascending: false);
+      .order('created_at', ascending: false).map(garderMessages);
   RealtimeChannel? _canal;
   Timer? _finEcrit;
   bool _ecrit = false, _luEnCours = false, _luDesactive = false;
