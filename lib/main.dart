@@ -1,3 +1,4 @@
+import 'conditions.dart' show Conditions;
 import 'chat_wow.dart' show CwFond;
 import 'sondages.dart';
 import 'sons.dart';
@@ -54,7 +55,7 @@ void main() async {
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
           theme: theme(noir),
-          home: const Intro(Porte()))));
+          home: const Conditions(Intro(Porte())))));
 }
 
 /// Sans compte connecté, l'application reste fermée.
