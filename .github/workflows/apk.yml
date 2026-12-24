@@ -47,6 +47,7 @@ jobs:
           echo "$KS" | base64 -d > ~/.android/debug.keystore
         env:
           KS: ${{ secrets.KEYSTORE }}
+      - run: pip install pillow && python3 "$GITHUB_WORKSPACE/noel_icone.py"
       - run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --target-platform android-arm,android-arm64 --build-name=3.0.0 --build-number=${{ github.run_number }} --dart-define=BUILD=${{ github.run_number }} --dart-define=LIEN=https://${{ github.repository_owner }}.github.io/funspace-reponse/
       - run: |
           ls -la build/app/outputs/flutter-apk/app-release.apk
