@@ -1,3 +1,4 @@
+import 'noel.dart';
 import 'messages_locaux.dart' show preparerMessages;
 import 'conditions.dart' show Conditions;
 import 'chat_wow.dart' show CwFond;
@@ -50,14 +51,14 @@ void main() async {
   demarrerPush();
   demarrerAlertes();
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
-  runApp(ValueListenableBuilder<bool>(
+  runApp(Noel(child: ValueListenableBuilder<bool>(
       valueListenable: sombre,
       builder: (_, noir, __) => MaterialApp(builder: (ctx, enfant) => Etincelles(child: enfant ?? const SizedBox()), navigatorKey: cleNav, 
           scaffoldMessengerKey: messager,
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),
           theme: theme(noir),
-          home: const Conditions(Intro(Porte())))));
+          home: const Conditions(Intro(Porte()))))));
 }
 
 /// Sans compte connecté, l'application reste fermée.
