@@ -1,3 +1,4 @@
+import 'wow_notif.dart';
 import 'noel.dart';
 import 'messages_locaux.dart' show preparerMessages;
 import 'conditions.dart' show Conditions;
@@ -49,6 +50,7 @@ void main() async {
   await Supabase.initialize(url: adresse, publishableKey: cle);
   synchroniser();
   demarrerPush();
+  surveillerWow();
   demarrerAlertes();
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
   runApp(Noel(child: ValueListenableBuilder<bool>(
