@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'ouverture_gif.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 
@@ -43,18 +45,10 @@ class _NoelState extends State<Noel> with TickerProviderStateMixin {
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _ouvert ? setState(() => _ferme = false) : _ouvrir(),
-              child: DecoratedBox(
-                decoration: const BoxDecoration(gradient: RadialGradient(radius: 1.1, colors: [Color(0xFF7A0C20), Color(0xFF0B1F17), Color(0xFF050B12)])),
-                child: AnimatedBuilder(
-                  animation: _magie,
-                  builder: (_, __) => Stack(children: [
-                    Positioned.fill(child: CustomPaint(painter: _Surprise(_magie.value, _ouvert))),
-                    Positioned(left: 20, right: 20, top: 90, child: _texte(_ouvert ? 'Joyeux Noël' : 'Une surprise vous attend', _ouvert ? 44 : 28, _or)),
-                    Positioned(left: 20, right: 20, bottom: 80, child: _texte(_ouvert ? 'FUN-SPACE vous souhaite une nuit magique.\nTouchez pour entrer' : 'Touchez le cadeau', 17, _blanc)),
-                  ]),
-                ),
-              ),
+              onTap: () => setState(() => _ferme = false),
+              child: _Ouverture(() {
+                if (mounted && _ferme) setState(() => _ferme = false);
+              }),
             ),
           ),
         if (_fete)
@@ -160,4 +154,42 @@ class _Neige extends CustomPainter {
 
   @override
   bool shouldRepaint(_Neige o) => false;
+}
+
+class _Ouverture extends StatefulWidget {
+  const _Ouverture(this.fini);
+  final VoidCallback fini;
+  @override
+  State<_Ouverture> createState() => _OuvertureState();
+}
+
+class _OuvertureState extends State<_Ouverture> {
+  final _image = base64Decode(gifOuverture);
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 3500), () => widget.fini());
+  }
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0.25, 0.75],
+                colors: [Color(0xFF01054F), Color(0xFF0424AB)])),
+        child: Center(
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (r) => const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.12, 0.88, 1],
+                colors: [Color(0x00000000), Color(0xFF000000), Color(0xFF000000), Color(0x00000000)]).createShader(r),
+            child: Image.memory(_image, width: double.infinity, fit: BoxFit.fitWidth, gaplessPlayback: true),
+          ),
+        ),
+      );
 }
