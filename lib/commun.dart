@@ -94,8 +94,8 @@ Future<void> saisir(BuildContext context, String label, void Function(String) ok
                 TextButton(onPressed: () => Navigator.pop(d), child: Text(t('Annuler', 'Cancel'))),
                 FilledButton(
                     onPressed: () {
-                      if (s.trim().isNotEmpty) ok(s.trim());
                       Navigator.pop(d);
+                      if (s.trim().isNotEmpty) ok(s.trim());
                     },
                     child: const Text('OK'))
               ]));
