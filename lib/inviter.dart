@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'commun.dart';
-import 'etat.dart';
+
+const lien = 'https://github.com/ilboudoregis1-maker/funspace-download/raw/main/FunSpace.apk';
 
 class InviterAmis extends StatelessWidget {
   const InviterAmis({super.key});
@@ -11,11 +12,6 @@ class InviterAmis extends StatelessWidget {
   void _dire(BuildContext c, String x) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(x)));
 
   Future<void> _envoyer(BuildContext context, String canal) async {
-    final lien = '${etatApp.value['lien'] ?? ''}'.trim();
-    if (!lien.startsWith('https://')) {
-      _dire(context, t('Lien de téléchargement pas encore disponible', 'Download link not available yet'));
-      return;
-    }
     final texte = '${t('Rejoins-moi sur FUN-SPACE ! Télécharge ici :', 'Join me on FUN-SPACE! Download here:')} $lien';
     final m = Uri.encodeComponent(texte);
     final adresse = canal == 'whatsapp'
@@ -33,37 +29,27 @@ class InviterAmis extends StatelessWidget {
     }
   }
 
-  Widget _bouton(BuildContext context, String canal, String nom, IconData ic, Color c) => Expanded(
-      child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
+  Widget _bouton(BuildContext context, String canal, String nom, IconData ic, Color c) => Padding(
+      padding: const EdgeInsets.only(left: 8),
+      child: Tooltip(
+          message: nom,
           child: Material(
-              color: c,
-              borderRadius: BorderRadius.circular(18),
+              color: c.withOpacity(0.14),
+              shape: const CircleBorder(),
               child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  customBorder: const CircleBorder(),
                   onTap: () => _envoyer(context, canal),
-                  child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Column(children: [
-                        Icon(ic, color: Colors.white, size: 28),
-                        const SizedBox(height: 4),
-                        FittedBox(child: Text(nom, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700))),
-                      ]))))));
+                  child: Padding(padding: const EdgeInsets.all(10), child: Icon(ic, color: c, size: 22))))));
 
   @override
   Widget build(BuildContext context) => Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A0B5E), Color(0xFF8B2C9E), Color(0xFFFF5FA2)])),
-      child: Column(children: [
-        Text(t('Invite tes amis', 'Invite your friends'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 12),
-        Row(children: [
-          _bouton(context, 'whatsapp', 'WhatsApp', Icons.chat_rounded, const Color(0xFF1FAF54)),
-          _bouton(context, 'sms', t('Message', 'Text'), Icons.sms_rounded, const Color(0xFF2F6BFF)),
-          _bouton(context, 'messenger', 'Messenger', Icons.send_rounded, const Color(0xFF9B3CFF)),
-        ]),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.fromLTRB(14, 8, 10, 8),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(40), border: Border.all(color: accent.withOpacity(0.25)), color: accent.withOpacity(0.05)),
+      child: Row(children: [
+        Expanded(child: Text(t('Inviter des amis', 'Invite friends'), maxLines: 1, overflow: TextOverflow.ellipsis, style: st(15, clair))),
+        _bouton(context, 'whatsapp', 'WhatsApp', Icons.chat_rounded, const Color(0xFF1FAF54)),
+        _bouton(context, 'sms', t('Message', 'Text'), Icons.sms_rounded, const Color(0xFF2F6BFF)),
+        _bouton(context, 'messenger', 'Messenger', Icons.send_rounded, const Color(0xFF9B3CFF)),
       ]));
 }
