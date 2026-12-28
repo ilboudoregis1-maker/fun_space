@@ -1,3 +1,5 @@
+import 'social_maquette.dart';
+import 'an_deco.dart';
 import 'masques.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -149,7 +151,7 @@ class _C extends State<PageCommu> {
     return RefreshIndicator(
         onRefresh: recharger,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-          Container(
+          if (estAn) CarteAn(pubs: posts.value.length, membres: membres.length, photo: avatar(pseudo.value, 18), fr: t('fr', 'en') == 'fr', onTap: () => saisir(context, t('Nouvelle publication', 'New post'), publier)) else Container(
               padding: const EdgeInsets.all(18),
               decoration: neon(violet),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -183,7 +185,7 @@ class _C extends State<PageCommu> {
                 ])),
           ],
           const SizedBox(height: 12),
-          SegmentedButton<int>(
+          if (estAn) OngletsAn(noms: noms, choisi: onglet, changer: (v) => setState(() => onglet = v)) else SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [for (var k = 0; k < 3; k++) ButtonSegment(value: k, label: Text(noms[k]))],
               selected: {onglet},
