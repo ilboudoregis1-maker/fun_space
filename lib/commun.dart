@@ -9,7 +9,7 @@ export 'donnees.dart';
 export 'stock.dart';
 
 final sombre = ValueNotifier<bool>(false);
-Color get fond => sombre.value ? const Color(0xFF070B1F) : const Color(0xFFF2F5FF);
+Color get fond => sombre.value ? const Color(0xFF070B1F) : const Color(0xFFF5F8FF);
 Color get surface => sombre.value ? const Color(0xFF121A3A) : Colors.white;
 Color get clair => sombre.value ? const Color(0xFFF1F5FF) : const Color(0xFF0A1440);
 Color get doux => sombre.value ? const Color(0xFF93A0C8) : const Color(0xFF5B668F);
@@ -25,20 +25,17 @@ const orange = Color(0xFFFF8A1F);
 const marque = [Color(0xFF7B2FFF), Color(0xFFF0309A), orange];
 
 BoxDecoration neon(Color c) => BoxDecoration(
-        gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color.lerp(c, Colors.white, 0.08)!, c, Color.lerp(c, const Color(0xFF070B1F), sombre.value ? 0.45 : 0.12)!]),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.white.withOpacity(0.2)),
-        boxShadow: [BoxShadow(color: c.withOpacity(0.32), blurRadius: 24, offset: const Offset(0, 12))]);
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [c, Color.lerp(c, const Color(0xFF8B3DFF), 0.55)!]),
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: const Color(0xFF7DF3FF).withOpacity(0.8), width: 1.5),
+        boxShadow: [BoxShadow(color: c.withOpacity(0.38), blurRadius: 28, offset: const Offset(0, 12))]);
 BoxDecoration verre([Color? teinte]) {
   final c = teinte ?? accent;
   return BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(surface, c, 0.09)!, surface]),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: c.withOpacity(0.2)),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(sombre.value ? 0.22 : 0.06), blurRadius: 18, offset: const Offset(0, 8))]);
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [surface, Color.lerp(surface, c, 0.08)!]),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: c.withOpacity(0.38), width: 1.4),
+        boxShadow: [BoxShadow(color: c.withOpacity(sombre.value ? 0.2 : 0.16), blurRadius: 22, offset: const Offset(0, 8))]);
 }
 Widget boite(Widget w, [Color? c]) => Apparait(Container(
     width: double.infinity,

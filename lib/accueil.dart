@@ -12,6 +12,7 @@ import 'etat.dart';
 import 'effets.dart';
 import 'salle.dart';
 import 'commu.dart';
+import 'magie.dart';
 
 class PageAccueil extends StatelessWidget {
   final ValueChanged<int> versOnglet;
@@ -44,17 +45,7 @@ class PageAccueil extends StatelessWidget {
   Widget fete() {
     final d = DateTime.now();
     if (!((d.month == 12 && d.day >= 28) || (d.month == 1 && d.day <= 15))) return const SizedBox.shrink();
-    const or = Color(0xFFFFD45A);
-    return Container(
-        padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
-        decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF0B1470), Color(0xFF6A2FE0)])),
-        child: Column(children: [
-          const Text('🎆  👑  🎆', style: TextStyle(fontSize: 28)),
-          const Text('2027', style: TextStyle(color: or, fontSize: 64, fontWeight: FontWeight.w900, height: 1.1, letterSpacing: 4)),
-          Text(t('Bonne année !', 'Happy New Year!'), style: const TextStyle(color: Colors.white, fontSize: 22, fontStyle: FontStyle.italic, fontWeight: FontWeight.w700)),
-        ]));
+    return Heros2027(t('Bonne année, la magie commence !', 'Happy New Year, let the magic begin!'));
   }
 
   Widget bienvenue() {
