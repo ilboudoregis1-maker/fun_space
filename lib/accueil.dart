@@ -22,7 +22,7 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FondAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [if (estAn) MaquetteAn(nom: pseudo.value, fr: t('fr', 'en') == 'fr', duos: const BanniereDuos(), salut: salut(), jouer: jouer(context), membres: () => aller(context, const PageMembres())) else ...[BanniereAn(child: ArtDuos(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos()))), const SizedBox(height: 14),
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FondAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [if (estAn) MaquetteAn(nom: pseudo.value, fr: t('fr', 'en') == 'fr', duos: const BanniereDuos(), salut: message(), jouer: jouer(context), membres: () => aller(context, const PageMembres())) else ...[BanniereAn(child: ArtDuos(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos()))), const SizedBox(height: 14),
         banniere(),
         Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: ArtSalut(child: salut()))),
         const SizedBox(height: 14),
@@ -52,6 +52,14 @@ class PageAccueil extends StatelessWidget {
                     Expanded(child: Text(t('Hors ligne : tu vois tes dernières publications. Les jeux en local marchent toujours.', 'Offline: showing your latest posts. Local games still work.'), style: TextStyle(color: clair, fontSize: 13))),
                     GestureDetector(onTap: recharger, child: Icon(Icons.refresh_rounded, color: accent)),
                   ]))));
+
+  String message() {
+    final h = DateTime.now().hour;
+    final mom = h < 12 ? 'matin' : h < 18 ? 'apres-midi' : 'soir';
+    final dist = [...?distantes['accueil ' + mom], ...?distantes['accueil tous']];
+    if (dist.isNotEmpty) return '${dist[mth.Random().nextInt(dist.length)]}';
+    return h < 12 ? t('Débute bien la matinée', 'Have a great morning') : h < 18 ? t('Passe un bel après-midi', 'Have a lovely afternoon') : t('Passe une douce soirée', 'Have a sweet evening');
+  }
 
   Widget salut() {
     final h = DateTime.now().hour;
