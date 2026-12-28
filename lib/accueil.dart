@@ -15,6 +15,7 @@ import 'effets.dart';
 import 'salle.dart';
 import 'commu.dart';
 import 'magie.dart';
+import 'inviter.dart';
 import 'design2027.dart';
 
 class PageAccueil extends StatelessWidget {
@@ -50,6 +51,7 @@ class PageAccueil extends StatelessWidget {
           ])),
           section(t('Les meilleurs duos', 'Top duos')),
           const Reflet(BanniereDuos()),
+          const InviterAmis(),
           section(t('La communauté', 'Community'), t('Tout voir', 'See all'), () => versOnglet(3)),
           if (posts.value.isEmpty)
             boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
