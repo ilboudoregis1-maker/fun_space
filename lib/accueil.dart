@@ -1,3 +1,4 @@
+import 'an_deco.dart';
 import 'noel_deco.dart';
 import 'duo_classement.dart';
 import 'communaute.dart' show PageMembres;
@@ -19,9 +20,9 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [DecoCarte(neige: true, sapin: true, child: const BanniereDuos()), const SizedBox(height: 14),
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FeuxAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [BanniereAn(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos())), const SizedBox(height: 14),
         banniere(),
-        Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: salut())),
+        Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: Couronne(child: salut()))),
         const SizedBox(height: 14),
         Apparait(delai: 80, DecoCarte(bonnet: const Offset(12, -2), child: jouer(context))),
         section(t('Pour toi', 'For you')),

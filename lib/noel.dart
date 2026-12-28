@@ -1,3 +1,4 @@
+import 'an_deco.dart';
 import 'dart:convert';
 import 'ouverture_gif.dart';
 import 'dart:math';
@@ -16,7 +17,7 @@ class _NoelState extends State<Noel> with TickerProviderStateMixin {
   late final _neige = AnimationController(vsync: this, duration: const Duration(seconds: 14))..repeat();
   late final _magie = AnimationController(vsync: this, duration: const Duration(seconds: 5));
   bool _ferme = true, _ouvert = false;
-  final _fete = DateTime.now().month == 12 || (DateTime.now().month == 1 && DateTime.now().day <= 6);
+  final _fete = (DateTime.now().month == 12 && DateTime.now().day <= 30) || false;
 
   void _ouvrir() {
     if (_ouvert) return;
@@ -51,6 +52,7 @@ class _NoelState extends State<Noel> with TickerProviderStateMixin {
               }),
             ),
           ),
+        const Positioned.fill(child: OuvertureAn()),
         if (_fete)
           Positioned.fill(child: IgnorePointer(child: RepaintBoundary(child: CustomPaint(painter: _Neige(_neige))))),
       ]),
