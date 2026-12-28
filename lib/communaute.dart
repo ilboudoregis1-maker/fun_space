@@ -1,3 +1,4 @@
+import 'social_an.dart';
 import 'messages_locaux.dart';
 import 'chat_wow.dart';
 import 'stickers.dart';
@@ -186,7 +187,7 @@ class _PCState extends State<PageCommunaute>
     if (_uid == null) return const PageCommu();
     return Stack(children: [
       Positioned.fill(child: FondFrais(palettes: _palettesOnglets, page: _t.animation)),
-      Column(children: [
+      Column(children: [ const BanniereSociale(),
         OngletsFrais(controller: _t, items: [
           (Icons.public_rounded, t('Public', 'Public'), const Color(0xFF7B2FFF)),
           (Icons.diversity_3_rounded, t('Communautés', 'Communities'), const Color(0xFF14B86A)),
