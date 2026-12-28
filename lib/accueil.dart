@@ -1,3 +1,4 @@
+import 'art_an.dart';
 import 'an_deco.dart';
 import 'noel_deco.dart';
 import 'duo_classement.dart';
@@ -20,11 +21,11 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FeuxAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [BanniereAn(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos())), const SizedBox(height: 14),
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FondAn()), const Positioned.fill(child: FeuxAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [BanniereAn(child: ArtDuos(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos()))), const SizedBox(height: 14),
         banniere(),
-        Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: Couronne(child: salut()))),
+        Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: ArtSalut(child: salut()))),
         const SizedBox(height: 14),
-        Apparait(delai: 80, DecoCarte(bonnet: const Offset(12, -2), child: jouer(context))),
+        Apparait(delai: 80, DecoCarte(bonnet: const Offset(12, -2), child: ArtJouer(child: jouer(context)))),
         section(t('Pour toi', 'For you')),
         rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
         rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),

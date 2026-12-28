@@ -1,3 +1,4 @@
+import 'art_an.dart';
 import 'noel_deco.dart';
 import 'wow_notif.dart';
 import 'noel.dart';
@@ -108,7 +109,7 @@ class _S extends State<Racine> {
                 if (i == 0) const Positioned.fill(child: CwFond()),
                 SafeArea(
                   child: Column(children: [
-                Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: DecoCarte(bonnet: const Offset(-8, -14), taille: 30, child: entete())),
+                Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: EnteteAn(child: DecoCarte(bonnet: const Offset(-8, -14), taille: 30, child: entete()))),
                 Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommunaute(), PageProfil()]))),
               ])),
               ])),
