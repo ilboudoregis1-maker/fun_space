@@ -32,10 +32,10 @@ class _P extends State<Presse> {
       onTapUp: (_) => setState(() => bas = false),
       onTapCancel: () => setState(() => bas = false),
       onTap: () {
-        HapticFeedback.lightImpact();
+        HapticFeedback.mediumImpact();
         widget.onTap();
       },
-      child: AnimatedScale(scale: bas ? 0.94 : 1, duration: const Duration(milliseconds: 120), child: widget.child));
+      child: AnimatedScale(scale: bas ? 0.90 : 1, duration: Duration(milliseconds: bas ? 70 : 320), curve: bas ? Curves.easeOut : Curves.elasticOut, child: widget.child));
 }
 
 class Flotte extends StatefulWidget {
