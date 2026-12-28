@@ -21,4 +21,9 @@ for dossier,parent in (('values-v31','Light'),('values-night-v31','Black')):
         ecrire(p,'<resources><style name="LaunchTheme" parent="@android:style/Theme.%s.NoTitleBar">%s</style></resources>'%(parent,item))
 for p in (res+'/drawable/launch_background.xml',res+'/drawable-v21/launch_background.xml'):
     ecrire(p,'<layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@color/an_bg"/></layer-list>')
+for r,_,fs in os.walk(res):
+    for f in fs:
+        if f in ('styles.xml','launch_background.xml'):
+            p=os.path.join(r,f); s=open(p).read(); ecrire(p,s.replace('@color/an_bg','@color/an_splash'))
+ecrire(res+'/values/an_splash.xml','<resources><color name="an_splash">#F5F8FF</color></resources>')
 print('Icone 2027 plein cadre installee')

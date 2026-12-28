@@ -63,20 +63,27 @@ class _Heros extends State<Heros2027> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => RepaintBoundary(
       child: Container(
-          height: 230,
+          height: 138,
+          width: double.infinity,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE5F8FF), Colors.white, Color(0xFFFFEAF6)]),
-              border: Border.all(color: _violet.withOpacity(.25)),
-              boxShadow: [BoxShadow(color: _violet.withOpacity(.22), blurRadius: 30, offset: const Offset(0, 12))]),
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE5F8FF), Colors.white, Color(0xFFF3EAFF)]),
+              border: Border.all(color: _cyan.withOpacity(.6), width: 1.4),
+              boxShadow: [BoxShadow(color: _bleu.withOpacity(.18), blurRadius: 24, offset: const Offset(0, 10))]),
           child: AnimatedBuilder(
               animation: a,
-              builder: (_, __) => CustomPaint(
-                  painter: Orbites(a.value),
-                  child: Center(
-                      child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    degrade('2027', 78, a.value),
-                    Text(widget.voeu, style: const TextStyle(color: Color(0xFF0A1440), fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 1)),
-                  ]))))));
+              builder: (_, __) => Stack(children: [
+                    Positioned.fill(child: Opacity(opacity: .35, child: CustomPaint(painter: Orbites(a.value)))),
+                    Center(
+                        child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 18),
+                            child: Column(mainAxisSize: MainAxisSize.min, children: [
+                              degrade('2027', 56, a.value),
+                              const SizedBox(height: 4),
+                              FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(widget.voeu, style: const TextStyle(color: Color(0xFF0A1440), fontSize: 15, fontWeight: FontWeight.w700))),
+                            ]))),
+                  ]))));
 }

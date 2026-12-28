@@ -86,6 +86,6 @@ class _G extends State<Fondu> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => FadeTransition(
       opacity: a,
       child: SlideTransition(
-          position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
-          child: widget.child));
+          position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)),
+          child: ScaleTransition(scale: Tween(begin: .96, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutCubic)), child: widget.child)));
 }

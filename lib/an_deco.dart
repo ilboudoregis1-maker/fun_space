@@ -17,7 +17,7 @@ class OuvertureAn extends StatefulWidget {
 }
 
 class _OuvertureAnState extends State<OuvertureAn> {
-  bool _visible = estAn;
+  bool _visible = false;
 
   void _fermer() {
     if (mounted && _visible) setState(() => _visible = false);
