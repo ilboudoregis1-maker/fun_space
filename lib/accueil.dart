@@ -15,6 +15,7 @@ import 'effets.dart';
 import 'salle.dart';
 import 'commu.dart';
 import 'magie.dart';
+import 'design2027.dart';
 
 class PageAccueil extends StatelessWidget {
   final ValueChanged<int> versOnglet;
@@ -34,7 +35,7 @@ class PageAccueil extends StatelessWidget {
             versOnglet(3);
           })),
           const SizedBox(height: 14),
-          apparait(2, jouer(context)),
+          apparait(2, Reflet(jouer(context))),
           const SizedBox(height: 12),
           apparait(3, Row(children: [
             tuile(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Trouve des gens', 'Find people'), () => aller(context, const PageMembres())),
@@ -48,7 +49,7 @@ class PageAccueil extends StatelessWidget {
             tuile(const Color(0xFF00A8C6), Icons.sports_esports_rounded, t('Jeux', 'Games'), t('Tout explorer', 'Explore all'), () => versOnglet(1)),
           ])),
           section(t('Les meilleurs duos', 'Top duos')),
-          const BanniereDuos(),
+          const Reflet(BanniereDuos()),
           section(t('La communauté', 'Community'), t('Tout voir', 'See all'), () => versOnglet(3)),
           if (posts.value.isEmpty)
             boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
@@ -56,12 +57,7 @@ class PageAccueil extends StatelessWidget {
         ])),
       ]);
 
-  Widget apparait(int rang, Widget enfant) => TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 450 + rang * 130),
-      curve: Curves.easeOutCubic,
-      child: enfant,
-      builder: (_, v, e) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 30 * (1 - v)), child: e)));
+  Widget apparait(int rang, Widget enfant) => Surgit(rang, enfant);
 
   Widget tuile(Color c, IconData ic, String nom, String sous, VoidCallback f) => Expanded(
       child: Presse(
@@ -81,7 +77,7 @@ class PageAccueil extends StatelessWidget {
   Widget fete() {
     final d = DateTime.now();
     if (!((d.month == 12 && d.day >= 28) || (d.month == 1 && d.day <= 15))) return const SizedBox.shrink();
-    return Heros2027(t('Bonne année, la magie commence !', 'Happy New Year, let the magic begin!'));
+    return Carte2027(t('Bonne année, la magie commence !', 'Happy New Year, let the magic begin!'));
   }
 
   Widget bienvenue() {
@@ -143,7 +139,7 @@ class PageAccueil extends StatelessWidget {
       child: Row(children: [
         Container(width: 4, height: 18, decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(2))),
         const SizedBox(width: 8),
-        Expanded(child: Text(nom, style: st(17, clair))),
+        Expanded(child: Align(alignment: Alignment.centerLeft, child: Reflet(Text(nom, style: st(19, accent))))),
         if (action != null) GestureDetector(onTap: f, child: Text(action, style: st(13, accent))),
       ]));
 
@@ -151,7 +147,11 @@ class PageAccueil extends StatelessWidget {
       width: 46,
       height: 46,
       decoration: BoxDecoration(color: c.withOpacity(0.15), borderRadius: BorderRadius.circular(14)),
-      child: Icon(ic, color: c, size: 26));
+      child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 1400),
+          curve: Curves.elasticOut,
+          builder: (_, v, __) => Transform.rotate(angle: (1 - v) * 3, child: Transform.scale(scale: v, child: Icon(ic, color: c, size: 28)))));
 
   Widget rang(Color c, IconData ic, String nom, String sous, VoidCallback f) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
