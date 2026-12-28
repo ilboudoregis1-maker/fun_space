@@ -152,23 +152,28 @@ class _C extends State<PageCommu> {
         onRefresh: recharger,
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
           Container(
-              padding: const EdgeInsets.all(18),
-              decoration: neon(violet),
+              padding: const EdgeInsets.all(14),
+              decoration: verre(violet),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('Communauté', 'Community'), style: st(24)),
-                Text('${posts.value.length} ${t('publications', 'posts')}  ·  ${membres.length} ${t('membres actifs', 'active members')}', style: const TextStyle(color: Colors.white70)),
-                const SizedBox(height: 14),
                 Presse(
                     onTap: () => saisir(context, t('Nouvelle publication', 'New post'), publier),
-                    child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-                        child: Row(children: [
-                          avatar(pseudo.value, 18),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(t('Quoi de neuf ?', 'What’s new?'), style: const TextStyle(color: Color(0xFF6B6485), fontSize: 15))),
-                          const CircleAvatar(radius: 18, backgroundColor: violet, child: Icon(Icons.send_rounded, color: Colors.white, size: 18)),
-                        ]))),
+                    child: Row(children: [
+                      avatar(pseudo.value, 20),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(t('Quoi de neuf ?', 'What’s new?'), style: st(16, doux))),
+                      const CircleAvatar(radius: 20, backgroundColor: violet, child: Icon(Icons.send_rounded, color: Colors.white, size: 18)),
+                    ])),
+                const SizedBox(height: 10),
+                Wrap(spacing: 8, runSpacing: 4, children: [
+                  for (final (nom, debut) in [
+                    (t('🎉 Vœu 2027', '🎉 2027 wish'), t('Mon vœu pour 2027 : ', 'My wish for 2027: ')),
+                    (t('🙏 Merci', '🙏 Thanks'), t('Merci à ', 'Thanks to ')),
+                    (t('😄 Humeur', '😄 Mood'), t('Aujourd’hui je me sens ', 'Today I feel ')),
+                  ])
+                    ActionChip(label: Text(nom), onPressed: () => saisir(context, nom, publier, debut)),
+                ]),
+                const SizedBox(height: 4),
+                Text('${posts.value.length} ${t('publications', 'posts')}  ·  ${membres.length} ${t('membres actifs', 'active members')}', style: TextStyle(color: doux, fontSize: 12)),
               ])),
           if (membres.isNotEmpty) ...[
             const SizedBox(height: 16),
