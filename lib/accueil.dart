@@ -23,23 +23,52 @@ class PageAccueil extends StatelessWidget {
         const Positioned.fill(child: FondVivant()),
         ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
           banniere(),
-          fete(),
+          apparait(0, bienvenue()),
           const SizedBox(height: 14),
+          apparait(1, fete()),
+          const SizedBox(height: 14),
+          apparait(2, jouer(context)),
+          const SizedBox(height: 12),
+          apparait(3, Row(children: [
+            tuile(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Trouve des gens', 'Find people'), () => aller(context, const PageMembres())),
+            const SizedBox(width: 12),
+            tuile(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes', 'Anonymous replies'), () => aller(context, const PageQuestions())),
+          ])),
+          const SizedBox(height: 12),
+          apparait(4, Row(children: [
+            tuile(violet, Icons.menu_book_rounded, t('Journal', 'Diary'), t('Ta journée', 'Your day'), () => aller(context, const PageJournal())),
+            const SizedBox(width: 12),
+            tuile(const Color(0xFF00A8C6), Icons.sports_esports_rounded, t('Jeux', 'Games'), t('Tout explorer', 'Explore all'), () => versOnglet(1)),
+          ])),
+          section(t('Les meilleurs duos', 'Top duos')),
           const BanniereDuos(),
-          const SizedBox(height: 14),
-          bienvenue(),
-          const SizedBox(height: 14),
-          jouer(context),
-          section(t('Pour toi', 'For you')),
-          rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
-          rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),
-          rang(violet, Icons.menu_book_rounded, t('Mon journal intime', 'My private diary'), t('Comment s’est passée ta journée ?', 'How was your day?'), () => aller(context, const PageJournal())),
           section(t('La communauté', 'Community'), t('Tout voir', 'See all'), () => versOnglet(3)),
           if (posts.value.isEmpty)
             boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
           for (final p in posts.value.take(2)) cartePost(context, p),
         ]),
       ]);
+
+  Widget apparait(int rang, Widget enfant) => TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 450 + rang * 130),
+      curve: Curves.easeOutCubic,
+      child: enfant,
+      builder: (_, v, e) => Opacity(opacity: v, child: Transform.translate(offset: Offset(0, 30 * (1 - v)), child: e)));
+
+  Widget tuile(Color c, IconData ic, String nom, String sous, VoidCallback f) => Expanded(
+      child: Presse(
+          onTap: f,
+          child: Container(
+              height: 124,
+              padding: const EdgeInsets.all(14),
+              decoration: verre(c),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                pastille(c, ic),
+                const Spacer(),
+                Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(15, clair)),
+                Text(sous, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: doux, fontSize: 11)),
+              ]))));
 
   /// Bandeau du Nouvel An, affiché du 28 décembre au 15 janvier.
   Widget fete() {
@@ -56,25 +85,18 @@ class PageAccueil extends StatelessWidget {
         ? '${dist[mth.Random().nextInt(dist.length)]}'
         : h < 12 ? t('Débute bien la matinée', 'Have a great morning') : h < 18 ? t('Passe un bel après-midi', 'Have a lovely afternoon') : t('Passe une douce soirée', 'Have a sweet evening');
     final nom = pseudo.value;
-    return Container(
-        padding: const EdgeInsets.all(20),
-        decoration: neon(bleu),
-        child: Column(children: [
-          Row(children: [
-            CircleAvatar(radius: 32, backgroundColor: violet, child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(28))),
-            const SizedBox(width: 14),
-            Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('Bienvenue', 'Welcome'), style: const TextStyle(color: Colors.white70)),
-              Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(24)),
-            ])),
-            ValueListenableBuilder<bool>(
-                valueListenable: sonActif,
-                builder: (_, on, __) => IconButton(onPressed: basculerSon, icon: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: Colors.white70))),
-          ]),
-          const Divider(color: Colors.white24, height: 24),
-          Text(m, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15, fontStyle: FontStyle.italic)),
-        ]));
+    return Row(children: [
+      CircleAvatar(radius: 26, backgroundColor: violet, child: Text(nom.isEmpty ? '?' : nom[0].toUpperCase(), style: st(22))),
+      const SizedBox(width: 12),
+      Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('${t('Salut', 'Hi')} $nom', maxLines: 1, overflow: TextOverflow.ellipsis, style: st(20, clair)),
+        Text(m, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(color: doux, fontSize: 13)),
+      ])),
+      ValueListenableBuilder<bool>(
+          valueListenable: sonActif,
+          builder: (_, on, __) => IconButton(onPressed: basculerSon, icon: Icon(on ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: accent))),
+    ]);
   }
 
   Widget banniere() => ValueListenableBuilder<bool>(
@@ -96,17 +118,17 @@ class PageAccueil extends StatelessWidget {
   Widget jouer(BuildContext context) => Presse(
       onTap: () => aller(context, const PageSalle()),
       child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: verre(violet),
+          padding: const EdgeInsets.all(20),
+          decoration: neon(bleu),
           child: Row(children: [
-            Icon(Icons.groups_rounded, color: violet, size: 38),
+            const Icon(Icons.groups_rounded, color: Colors.white, size: 44),
             const SizedBox(width: 14),
             Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t('Jouer à plusieurs', 'Play together'), style: st(17, clair)),
-              Text(t('En local ou en ligne', 'Local or online'), style: TextStyle(color: doux, fontSize: 13)),
+              Text(t('Jouer à plusieurs', 'Play together'), style: st(19)),
+              Text(t('En local ou en ligne', 'Local or online'), style: const TextStyle(color: Colors.white70, fontSize: 13)),
             ])),
-            CircleAvatar(backgroundColor: violet.withOpacity(0.15), child: Icon(Icons.play_arrow_rounded, color: violet)),
+            CircleAvatar(radius: 24, backgroundColor: Colors.white, child: Icon(Icons.play_arrow_rounded, color: bleu, size: 30)),
           ])));
 
   Widget section(String nom, [String? action, VoidCallback? f]) => Padding(
