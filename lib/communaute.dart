@@ -1,3 +1,4 @@
+import 'fond_social.dart';
 import 'social_an.dart';
 import 'messages_locaux.dart';
 import 'chat_wow.dart';
@@ -186,7 +187,7 @@ class _PCState extends State<PageCommunaute>
   Widget build(BuildContext context) {
     if (_uid == null) return const PageCommu();
     return Stack(children: [
-      Positioned.fill(child: FondFrais(palettes: _palettesOnglets, page: _t.animation)),
+      Positioned.fill(child: FondFrais(palettes: _palettesOnglets, page: _t.animation)), const Positioned.fill(child: FondSocialAn()),
       Column(children: [ const BanniereSociale(),
         OngletsFrais(controller: _t, items: [
           (Icons.public_rounded, t('Public', 'Public'), const Color(0xFF7B2FFF)),

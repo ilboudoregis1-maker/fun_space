@@ -144,7 +144,7 @@ class _C extends State<PageCommu> {
     final liste = [...posts.value];
     if (onglet == 1) liste.sort((x, y) => y.likes - x.likes);
     if (onglet == 2) liste.retainWhere((p) => p.auteur.toLowerCase() == pseudo.value.toLowerCase());
-    final noms = [t('Récents', 'Latest'), t('Populaires', 'Top'), t('Les miens', 'Mine')];
+    final noms = [t('Récents', 'Latest'), t('Top', 'Top'), t('Les miens', 'Mine')];
     final membres = posts.value.map((p) => p.auteur).toSet();
     return RefreshIndicator(
         onRefresh: recharger,
