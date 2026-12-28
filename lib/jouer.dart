@@ -100,31 +100,56 @@ class _Jx extends State<PageJeux> {
     final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer'), t('Tour de défis', 'Challenge tour')];
     const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded, Icons.emoji_events_rounded];
     const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF), Color(0xFFEC4899)];
-    return Stack(children: [
-      Positioned.fill(child: FondFrais(palettes: _palettesJeux)),
-      GridView.count(
-      crossAxisCount: 2,
-      padding: const EdgeInsets.all(16),
-      mainAxisSpacing: 14,
-      crossAxisSpacing: 14,
-      childAspectRatio: 0.95,
-      children: [
-        for (var k = 0; k < noms.length; k++)
-          Apparait(delai: 70 * k, Presse(
-              onTap: () => k == 6 ? aller(context, const PageEntreePlateau()) : ouvrir(k, noms[k]),
-              child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teintes[k], Color.lerp(teintes[k], Colors.black, 0.3)!]),
-                      borderRadius: BorderRadius.circular(26),
-                      boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))]),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Flotte(Icon(icones[k], color: Colors.white, size: 48)),
-                    const Spacer(),
-                    Text(noms[k], maxLines: 2, style: st(17, Colors.white)),
-                  ])))),
-      ],
-    )]);
+    Widget carte(int k) => Expanded(
+        child: Apparait(
+            delai: 70 * k,
+            Presse(
+                onTap: () => ouvrir(k, noms[k]),
+                child: Container(
+                    height: 128,
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                        color: surface.withOpacity(0.9),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(color: teintes[k].withOpacity(0.45), width: 1.4),
+                        boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.22), blurRadius: 18, offset: const Offset(0, 8))]),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Container(
+                          width: 52,
+                          height: 52,
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teintes[k], Color.lerp(teintes[k], Colors.white, 0.35)!])),
+                          child: Flotte(Icon(icones[k], color: Colors.white, size: 30))),
+                      const Spacer(),
+                      Text(noms[k], maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16, clair)),
+                    ])))));
+    Widget large(int k, String sous, VoidCallback f) => Apparait(
+        delai: 60,
+        Presse(
+            onTap: f,
+            child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: neon(teintes[k]),
+                child: Row(children: [
+                  Flotte(Icon(icones[k], color: Colors.white, size: 44)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(noms[k], style: st(19, Colors.white)),
+                    Text(sous, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                  ])),
+                  const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 40),
+                ]))));
+    return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
+      large(5, t('En local ou en ligne', 'Local or online'), () => ouvrir(5, noms[5])),
+      const SizedBox(height: 14),
+      Row(children: [carte(0), const SizedBox(width: 14), carte(1)]),
+      const SizedBox(height: 14),
+      Row(children: [carte(2), const SizedBox(width: 14), carte(3)]),
+      const SizedBox(height: 14),
+      Row(children: [carte(4)]),
+      const SizedBox(height: 14),
+      large(6, t('Gagne le tournoi', 'Win the tour'), () => aller(context, const PageEntreePlateau())),
+    ]);
   }
 }
 

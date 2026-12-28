@@ -109,7 +109,7 @@ class _S extends State<Racine> {
                 SafeArea(
                   child: Column(children: [
                 Padding(padding: const EdgeInsets.fromLTRB(16, 10, 16, 0), child: entete()),
-                Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), const PageJeux(), const SizedBox(), PageCommunaute(), PageProfil()]))),
+                Expanded(child: Fondu(i, IndexedStack(index: i, children: [PageAccueil(changer), PageJeux(), const SizedBox(), PageCommunaute(), PageProfil()]))),
               ])),
               ])),
               bottomNavigationBar: Barre(i, changer, () => saisirPublication(context, (s) {

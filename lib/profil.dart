@@ -50,7 +50,7 @@ class PageProfil extends StatelessWidget {
     final miens = posts.value.where((p) => p.auteur.toLowerCase() == pseudo.value.toLowerCase()).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
       Stack(alignment: Alignment.topCenter, children: [
-        Container(height: 110, width: double.infinity, decoration: neon(violet)),
+        Container(height: 110, width: double.infinity, alignment: Alignment.topRight, padding: const EdgeInsets.all(14), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: decors[deco.value].$3)), child: Text('✦ 2027 ✦', style: st(14, Colors.white).copyWith(letterSpacing: 4))),
         Padding(
             padding: const EdgeInsets.only(top: 56),
             child: Column(children: [

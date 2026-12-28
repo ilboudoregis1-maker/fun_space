@@ -185,12 +185,11 @@ class _PCState extends State<PageCommunaute>
   Widget build(BuildContext context) {
     if (_uid == null) return const PageCommu();
     return Stack(children: [
-      Positioned.fill(child: FondFrais(palettes: _palettesOnglets, page: _t.animation)),
       Column(children: [
         OngletsFrais(controller: _t, items: [
           (Icons.public_rounded, t('Public', 'Public'), const Color(0xFF7B2FFF)),
-          (Icons.diversity_3_rounded, t('Communautés', 'Communities'), const Color(0xFF14B86A)),
-          (Icons.chat_bubble_rounded, 'Messages', const Color(0xFF3B82F6)),
+          (Icons.diversity_3_rounded, t('Groupes', 'Groups'), const Color(0xFF14B86A)),
+          (Icons.chat_bubble_rounded, 'Chat', const Color(0xFF3B82F6)),
           (Icons.groups_rounded, t('Membres', 'Members'), const Color(0xFFFF8A1F)),
           (Icons.auto_awesome_rounded, 'Wow', const Color(0xFFF0309A)),
         ]),
