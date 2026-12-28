@@ -102,6 +102,22 @@ class PageAccueil extends StatelessWidget {
                     GestureDetector(onTap: recharger, child: Icon(Icons.refresh_rounded, color: accent)),
                   ]))));
 
+  Widget jouer(BuildContext context) => Presse(
+      onTap: () => aller(context, const PageSalle()),
+      child: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: verre(violet),
+          child: Row(children: [
+            Icon(Icons.groups_rounded, color: violet, size: 38),
+            const SizedBox(width: 14),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('Jouer à plusieurs', 'Play together'), style: st(17, clair)),
+              Text(t('En local ou en ligne', 'Local or online'), style: TextStyle(color: doux, fontSize: 13)),
+            ])),
+            CircleAvatar(backgroundColor: violet.withOpacity(0.15), child: Icon(Icons.play_arrow_rounded, color: violet)),
+          ])));
+
   Widget section(String nom, [String? action, VoidCallback? f]) => Padding(
       padding: const EdgeInsets.fromLTRB(2, 22, 2, 10),
       child: Row(children: [
