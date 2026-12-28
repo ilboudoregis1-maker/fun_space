@@ -25,7 +25,7 @@ class PageAccueil extends StatelessWidget {
         banniere(),
         Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: ArtSalut(child: salut()))),
         const SizedBox(height: 14),
-        Apparait(delai: 80, DecoCarte(bonnet: const Offset(12, -2), child: ArtJouer(child: jouer(context)))),
+        Apparait(delai: 80, DecoCarte(bonnet: const Offset(12, -2), child: jouer(context))),
         section(t('Pour toi', 'For you')),
         rang(bleu, Icons.groups_2_rounded, t('Membres', 'Members'), t('Cherche et écris aux gens de Fun Space', 'Find and message people on Fun Space'), () => aller(context, const PageMembres())),
         rang(rose, Icons.forum_rounded, 'Questions', t('Réponses anonymes par lien', 'Anonymous replies by link'), () => aller(context, const PageQuestions())),

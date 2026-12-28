@@ -29,7 +29,8 @@ class EnteteAn extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    if (!estAn) return child;
+    return child; // entete-simple
+    // ignore: dead_code
     return DecoratedBox(
       decoration: BoxDecoration(color: _nuit, borderRadius: BorderRadius.circular(22)),
       child: Stack(children: [
