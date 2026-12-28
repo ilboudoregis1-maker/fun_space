@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 bool get estNoel {
   final d = DateTime.now();
-  return d.month == 12 && d.day <= 30;
+  return d.month == 12 && d.day <= 27;
 }
 
 const _rouge = Color(0xFFD01D38), _vert = Color(0xFF127A45), _or = Color(0xFFFFC93C);
