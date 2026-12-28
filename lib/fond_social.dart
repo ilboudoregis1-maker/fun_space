@@ -8,6 +8,6 @@ class FondSocialAn extends StatelessWidget {
   const FondSocialAn({super.key});
   @override
   Widget build(BuildContext context) => estAn
-      ? Image.memory(_neige, fit: BoxFit.cover, width: double.infinity, height: double.infinity, gaplessPlayback: true)
+      ? const ColoredBox(color: Color(0xFFEDEBFF), child: SizedBox.expand())
       : const SizedBox.shrink();
 }

@@ -22,7 +22,7 @@ class PageAccueil extends StatelessWidget {
   const PageAccueil(this.versOnglet, {super.key});
 
   @override
-  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FondAn()), const Positioned.fill(child: FeuxAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [if (estAn) MaquetteAn(nom: pseudo.value, fr: t('fr', 'en') == 'fr', duos: const BanniereDuos(), salut: salut(), jouer: jouer(context), membres: () => aller(context, const PageMembres())) else ...[BanniereAn(child: ArtDuos(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos()))), const SizedBox(height: 14),
+  Widget build(BuildContext context) => Stack(children: [const Positioned.fill(child: FondVivant()), const Positioned.fill(child: VillageNoel()), const Positioned.fill(child: FondAn()), ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [if (estAn) MaquetteAn(nom: pseudo.value, fr: t('fr', 'en') == 'fr', duos: const BanniereDuos(), salut: salut(), jouer: jouer(context), membres: () => aller(context, const PageMembres())) else ...[BanniereAn(child: ArtDuos(child: DecoCarte(neige: true, sapin: true, child: const BanniereDuos()))), const SizedBox(height: 14),
         banniere(),
         Apparait(DecoCarte(neige: true, bonhomme: true, cadeaux: true, bonnet: const Offset(14, 0), child: ArtSalut(child: salut()))),
         const SizedBox(height: 14),
