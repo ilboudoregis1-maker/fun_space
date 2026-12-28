@@ -61,21 +61,34 @@ Widget _rond(Widget enfant, VoidCallback f) => Presse(
     onTap: f,
     child: Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: surface, shape: BoxShape.circle, border: Border.all(color: accent.withOpacity(0.25))), child: enfant));
 
-Widget entete() => Padding(
-    padding: const EdgeInsets.only(bottom: 16),
-    child: Row(children: [
-      Expanded(
-          child: Align(
-              alignment: Alignment.centerLeft,
-              child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: ShaderMask(
-                      shaderCallback: (z) => const LinearGradient(colors: marque).createShader(z),
-                      child: Text('FUN · SPACE', style: st(24).copyWith(letterSpacing: 3)))))),
-      _rond(Text(t('EN', 'FR'), style: st(13, accent)), changerLangue),
-      const SizedBox(width: 8),
-      _rond(Icon(sombre.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: clair, size: 20), changerTheme),
-    ]));
+Widget entete() {
+  final c = decors[deco.value].$3;
+  return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+          color: surface.withOpacity(0.82),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: c[0].withOpacity(0.35), width: 1.3),
+          boxShadow: [BoxShadow(color: c[0].withOpacity(0.18), blurRadius: 18, offset: const Offset(0, 6))]),
+      child: Row(children: [
+        Container(width: 40, height: 40, decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c)), child: const Icon(Icons.auto_awesome_rounded, color: Colors.white)),
+        const SizedBox(width: 8),
+        Expanded(
+            child: FittedBox(
+                alignment: Alignment.centerLeft,
+                fit: BoxFit.scaleDown,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  ShaderMask(shaderCallback: (z) => LinearGradient(colors: c).createShader(z), child: Text('FUN·SPACE', style: st(21).copyWith(letterSpacing: 2))),
+                  Text('✦ 2027 ✦', style: st(11, doux).copyWith(letterSpacing: 4)),
+                ]))),
+        Builder(builder: (x) => _rond(Icon(Icons.palette_rounded, color: c[0], size: 20), () => ouvrirThemes(x))),
+        const SizedBox(width: 6),
+        _rond(Text(t('EN', 'FR'), style: st(13, accent)), changerLangue),
+        const SizedBox(width: 6),
+        _rond(Icon(sombre.value ? Icons.light_mode_rounded : Icons.dark_mode_rounded, color: clair, size: 20), changerTheme),
+      ]));
+}
 
 void aller(BuildContext c, Widget page) => Navigator.push(c, MaterialPageRoute(builder: (_) => page));
 void message(String s) => messager.currentState?.showSnackBar(SnackBar(content: Text(s)));
@@ -97,3 +110,39 @@ Future<void> saisir(BuildContext context, String label, void Function(String) ok
                     child: const Text('OK'))
               ]));
 }
+
+/// Thèmes clairs : nom, 3 couleurs de fond, 2 couleurs de décor.
+const decors = [
+  ('Clair', [Color(0xFFFFFFFF), Color(0xFFF3F7FF), Color(0xFFEAF6FF)], [Color(0xFF2563FF), Color(0xFF22D3EE)]),
+  ('Aurore', [Color(0xFFFFF0F8), Color(0xFFF6EEFF), Color(0xFFE9F4FF)], [Color(0xFF8B3DFF), Color(0xFFFF4FA3)]),
+  ('Océan', [Color(0xFFE6FBFF), Color(0xFFEFF9FF), Color(0xFFDDF0FF)], [Color(0xFF0091D5), Color(0xFF00BFA6)]),
+  ('Or 2027', [Color(0xFFFFFBEF), Color(0xFFFFF4DA), Color(0xFFFFFDF7)], [Color(0xFFE0A100), Color(0xFFFF7A1F)]),
+];
+final deco = ValueNotifier<int>((memoire.getInt('deco') ?? 0).clamp(0, 3).toInt());
+void choisirDeco(int i) {
+  deco.value = i;
+  memoire.setInt('deco', i);
+  if (sombre.value) changerTheme();
+}
+
+void ouvrirThemes(BuildContext context) => showModalBottomSheet(
+    context: context,
+    builder: (d) => SafeArea(
+        child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
+            child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+              for (var i = 0; i < decors.length; i++)
+                GestureDetector(
+                    onTap: () {
+                      choisirDeco(i);
+                      Navigator.pop(d);
+                    },
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Container(
+                          width: 58,
+                          height: 58,
+                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: decors[i].$3), border: Border.all(color: deco.value == i ? clair : Colors.transparent, width: 3))),
+                      const SizedBox(height: 8),
+                      Text(decors[i].$1, style: st(12, clair)),
+                    ])),
+            ]))));

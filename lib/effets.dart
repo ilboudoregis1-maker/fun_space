@@ -143,45 +143,40 @@ class _Fv extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
+    final d = decors[deco.value];
     final r = Offset.zero & s;
-    c.drawRect(
-        r,
-        Paint()
-          ..shader = LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: noir ? const [Color(0xFF0B1030), Color(0xFF070B1F), Color(0xFF0A1236)] : const [Color(0xFFEDE7FF), Color(0xFFF2F5FF), Color(0xFFE6F7FF)])
-              .createShader(r));
-    const orbes = [
-      [0xFF7B2FFF, 0.15, 0.10, 0.00, 300.0],
-      [0xFFF0309A, 0.90, 0.30, 0.25, 260.0],
-      [0xFF22D3EE, 0.20, 0.62, 0.50, 280.0],
-      [0xFFFF8A1F, 0.85, 0.88, 0.75, 240.0],
-    ];
-    for (final o in orbes) {
-      final ph = o[3].toDouble();
-      final cx = s.width * (o[1].toDouble() + 0.10 * m.sin(2 * m.pi * (v + ph)));
-      final cy = s.height * (o[2].toDouble() + 0.07 * m.cos(2 * m.pi * (v + ph)));
-      final rad = o[4].toDouble();
-      final col = Color(o[0].toInt());
-      c.drawCircle(
-          Offset(cx, cy),
-          rad,
-          Paint()
-            ..shader = RadialGradient(colors: [col.withOpacity(noir ? 0.34 : 0.26), col.withOpacity(0)]).createShader(Rect.fromCircle(center: Offset(cx, cy), radius: rad)));
+    c.drawRect(r, Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: noir ? const [Color(0xFF0B1030), Color(0xFF070B1F), Color(0xFF0A1236)] : d.$2).createShader(r));
+    final cols = d.$3;
+    for (var i = 0; i < 3; i++) {
+      final o = Offset(s.width * (i.isEven ? .95 : .05) + 20 * m.sin(2 * m.pi * (v + i / 3)), s.height * (.12 + .38 * i));
+      c.drawCircle(o, 190, Paint()..shader = RadialGradient(colors: [cols[i % 2].withOpacity(.2), cols[i % 2].withOpacity(0)]).createShader(Rect.fromCircle(center: o, radius: 190)));
     }
-    const teintes = [Color(0xFF7B2FFF), Color(0xFFF0309A), Color(0xFF22D3EE)];
-    for (var i = 0; i < 12; i++) {
-      final x = s.width * ((i * 0.381 + 0.07) % 1.0) + 14 * m.sin(2 * m.pi * (v * 2 + i * 0.17));
-      final mont = (v * (1 + (i % 3)) + i * 0.083) % 1.0;
-      final y = s.height * (1.05 - mont * 1.1);
-      final rr = 3.0 + (i % 4) * 2.0;
-      final col = teintes[i % 3];
-      c.drawCircle(Offset(x, y), rr, Paint()..color = col.withOpacity(0.10));
-      c.drawCircle(Offset(x, y), rr, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = col.withOpacity(0.35));
+    final trait = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    for (var i = 0; i < 2; i++) {
+      c.save();
+      c.translate(s.width * (i == 0 ? .9 : .1), s.height * (i == 0 ? .2 : .8));
+      c.rotate((i == 0 ? 1 : -1) * 2 * m.pi * v);
+      for (var k = 0; k < 3; k++) {
+        c.drawOval(Rect.fromCenter(center: Offset.zero, width: 170.0 + 60 * k, height: 70.0 + 26 * k), trait..color = cols[k % 2].withOpacity(.16));
+      }
+      c.drawCircle(const Offset(85, 0), 4, Paint()..color = cols[i].withOpacity(.6));
+      c.restore();
+    }
+    for (var i = 0; i < 18; i++) {
+      final x = s.width * ((i * .381 + .07) % 1);
+      final y = s.height * (1 - (v * (1 + i % 3) + i * .083) % 1);
+      final l = 3.0 + i % 3;
+      final p = Paint()
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round
+        ..color = cols[i % 2].withOpacity(.25 + .3 * m.sin(2 * m.pi * (v * 8 + i * .2)).abs());
+      c.drawLine(Offset(x - l, y), Offset(x + l, y), p);
+      c.drawLine(Offset(x, y - l), Offset(x, y + l), p);
     }
   }
 
   @override
-  bool shouldRepaint(_Fv o) => o.v != v || o.noir != noir;
+  bool shouldRepaint(_Fv o) => true;
 }

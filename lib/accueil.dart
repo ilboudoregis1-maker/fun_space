@@ -20,7 +20,6 @@ class PageAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(children: [
-        const Positioned.fill(child: FondVivant()),
         ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
           banniere(),
           apparait(0, bienvenue()),

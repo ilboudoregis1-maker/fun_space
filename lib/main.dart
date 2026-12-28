@@ -96,7 +96,7 @@ class _S extends State<Racine> {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-      animation: Listenable.merge([langue, posts, pseudo, points, sombre, photo]),
+      animation: Listenable.merge([langue, posts, pseudo, points, sombre, photo, deco]),
       builder: (context, _) => PopScope(
           canPop: i == 0,
           onPopInvokedWithResult: (sorti, _) {
@@ -104,6 +104,7 @@ class _S extends State<Racine> {
           },
           child: Scaffold(
               body: halo(Stack(children: [
+                const Positioned.fill(child: FondVivant()),
                 if (i == 0) const Positioned.fill(child: CwFond()),
                 SafeArea(
                   child: Column(children: [
