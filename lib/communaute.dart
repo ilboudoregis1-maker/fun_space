@@ -154,11 +154,12 @@ class PageCommunaute extends StatefulWidget {
 
 class _PCState extends State<PageCommunaute>
     with SingleTickerProviderStateMixin {
-  late final TabController _t = TabController(length: 5, vsync: this);
+  late final TabController _t = TabController(length: 4, vsync: this);
 
   @override
   void initState() {
     super.initState();
+    versPublic.addListener(_public);
     _profil();
   }
 
@@ -167,6 +168,8 @@ class _PCState extends State<PageCommunaute>
     super.didUpdateWidget(o);
     _profil();
   }
+
+  void _public() => _t.animateTo(0);
 
   Future<void> _profil() async {
     if (_uid == null) return;
@@ -177,6 +180,7 @@ class _PCState extends State<PageCommunaute>
 
   @override
   void dispose() {
+    versPublic.removeListener(_public);
     _t.dispose();
     super.dispose();
   }
@@ -191,9 +195,8 @@ class _PCState extends State<PageCommunaute>
           (Icons.diversity_3_rounded, t('Groupes', 'Groups'), const Color(0xFF14B86A)),
           (Icons.chat_bubble_rounded, 'Chat', const Color(0xFF3B82F6)),
           (Icons.groups_rounded, t('Membres', 'Members'), const Color(0xFFFF8A1F)),
-          (Icons.auto_awesome_rounded, 'Wow', const Color(0xFFF0309A)),
         ]),
-        Expanded(child: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres(), const PageWow()])),
+        Expanded(child: TabBarView(controller: _t, children: [PageCommu(), _Communautes(), _Messages(), const _Membres()])),
       ]),
     ]);
   }

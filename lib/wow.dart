@@ -4,8 +4,12 @@ import 'commun.dart';
 
 typedef _D = Map<String, dynamic>;
 
+final versPublic = ValueNotifier<int>(0);
+final majWow = ValueNotifier<int>(0);
+
 class PageWow extends StatefulWidget {
-  const PageWow({super.key});
+  final bool resume;
+  const PageWow({super.key, this.resume = false});
   @override
   State<PageWow> createState() => _PageWowState();
 }
@@ -21,11 +25,13 @@ class _PageWowState extends State<PageWow> with AutomaticKeepAliveClientMixin {
   @override
   void initState() {
     super.initState();
+    majWow.addListener(_maj);
     _maj();
   }
 
   @override
   void dispose() {
+    majWow.removeListener(_maj);
     _c.dispose();
     super.dispose();
   }
@@ -197,6 +203,23 @@ class _PageWowState extends State<PageWow> with AutomaticKeepAliveClientMixin {
     super.build(context);
     final cur = courant;
     final anciens = [for (final d in defis ?? <_D>[]) if (d != cur) d];
+    if (widget.resume) {
+      if (defis == null) return const SizedBox.shrink();
+      final reps = cur == null ? const [] : cur['reponses'] as List;
+      return Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (cur != null) _carteQuestion(cur),
+            for (var i = 0; i < reps.length && i < 3; i++) _reponse(reps[i] as _D, i),
+            TextButton.icon(
+                onPressed: () async {
+                  await Navigator.push(context, MaterialPageRoute(builder: (_) => Scaffold(appBar: AppBar(title: const Text('Waouh')), body: const PageWow())));
+                  _maj();
+                },
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: Text(t('Toutes les réponses et questions', 'All answers and questions'))),
+          ]));
+    }
     return RefreshIndicator(
         onRefresh: _maj,
         child: ListView(padding: const EdgeInsets.fromLTRB(14, 8, 14, 100), children: [
@@ -238,4 +261,58 @@ class _PageWowState extends State<PageWow> with AutomaticKeepAliveClientMixin {
           ],
         ]));
   }
+}
+
+class QuestionAccueil extends StatefulWidget {
+  final VoidCallback ouvrir;
+  const QuestionAccueil(this.ouvrir, {super.key});
+  @override
+  State<QuestionAccueil> createState() => _QuestionAccueil();
+}
+
+class _QuestionAccueil extends State<QuestionAccueil> {
+  String? question;
+
+  @override
+  void initState() {
+    super.initState();
+    majWow.addListener(_charger);
+    _charger();
+  }
+
+  @override
+  void dispose() {
+    majWow.removeListener(_charger);
+    super.dispose();
+  }
+
+  Future<void> _charger() async {
+    try {
+      final r = await base.rpc('defis_publics') as List;
+      for (final x in r) {
+        final d = x as Map;
+        if (d['statut'] == 'publie') {
+          if (mounted) setState(() => question = '${d['texte']}');
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+      onTap: widget.ouvrir,
+      child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: verre(const Color(0xFF7B2FFF)),
+          child: Row(children: [
+            const Icon(Icons.theater_comedy_rounded, color: Color(0xFF7B2FFF), size: 30),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t('Question du jour · réponse anonyme', 'Question of the day · anonymous'), style: TextStyle(color: doux, fontSize: 12)),
+              Text(question ?? t('Voir la question dans Social', 'See the question in Social'), style: st(15, clair)),
+            ])),
+            Icon(Icons.chevron_right_rounded, color: doux),
+          ])));
 }

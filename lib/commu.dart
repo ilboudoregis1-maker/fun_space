@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'commun.dart';
 import 'compte.dart';
+import 'wow.dart';
 
 String sansSymbole(String s) => s.replaceFirst(RegExp(r'^[^A-Za-zÀ-ÿ0-9]+'), '');
 
@@ -149,8 +150,12 @@ class _C extends State<PageCommu> {
     final noms = [t('Récents', 'Latest'), t('Top', 'Top'), t('Les miens', 'Mine')];
     final membres = posts.value.map((p) => p.auteur).toSet();
     return RefreshIndicator(
-        onRefresh: recharger,
+        onRefresh: () async {
+          majWow.value++;
+          await recharger();
+        },
         child: ListView(physics: const AlwaysScrollableScrollPhysics(), padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+          const PageWow(resume: true),
           Container(
               padding: const EdgeInsets.all(14),
               decoration: verre(violet),

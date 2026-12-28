@@ -1,6 +1,8 @@
 import 'duo_classement.dart';
 import 'communaute.dart' show PageMembres;
+import 'dart:async';
 import 'dart:math' as mth;
+import 'wow.dart';
 import 'distant.dart';
 import 'package:flutter/material.dart';
 import 'commun.dart';
@@ -20,14 +22,17 @@ class PageAccueil extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(children: [
-        ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), children: [
+        SingleChildScrollView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 28), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           banniere(),
           apparait(0, bienvenue()),
           const SizedBox(height: 14),
           apparait(1, fete()),
-          rebours(),
+          const Rebours(),
           const SizedBox(height: 14),
-          apparait(2, idee(context)),
+          apparait(2, QuestionAccueil(() {
+            versPublic.value++;
+            versOnglet(3);
+          })),
           const SizedBox(height: 14),
           apparait(2, jouer(context)),
           const SizedBox(height: 12),
@@ -48,57 +53,8 @@ class PageAccueil extends StatelessWidget {
           if (posts.value.isEmpty)
             boite(Text(t('Aucune publication pour le moment. Lance la première avec le bouton +', 'No post yet. Start with the + button'), style: TextStyle(color: doux))),
           for (final p in posts.value.take(2)) cartePost(context, p),
-        ]),
+        ])),
       ]);
-
-  Widget rebours() => StreamBuilder<int>(
-      stream: Stream.periodic(const Duration(seconds: 1), (i) => i),
-      builder: (_, __) {
-        final r = DateTime(2027).difference(DateTime.now());
-        if (r.isNegative) return const SizedBox.shrink();
-        Widget bloc(int n, String nom, Color c) => Expanded(
-            child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: verre(c),
-                child: Column(children: [
-                  Text('$n'.padLeft(2, '0'), style: st(22, c)),
-                  Text(nom, style: TextStyle(color: doux, fontSize: 11)),
-                ])));
-        return Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Row(children: [
-              bloc(r.inDays, t('jours', 'days'), bleu),
-              bloc(r.inHours % 24, t('heures', 'hours'), violet),
-              bloc(r.inMinutes % 60, 'min', rose),
-              bloc(r.inSeconds % 60, 'sec', const Color(0xFF00A8C6)),
-            ]));
-      });
-
-  Widget idee(BuildContext context) {
-    final idees = [
-      t('Ton meilleur souvenir de 2026 ?', 'Your best memory of 2026?'),
-      t('Un vœu pour 2027 ?', 'A wish for 2027?'),
-      t('Qui veux-tu remercier cette année ?', 'Who do you want to thank this year?'),
-      t('Ton objectif pour 2027 ?', 'Your goal for 2027?'),
-    ];
-    final q = idees[DateTime.now().day % idees.length];
-    return Presse(
-        onTap: () => saisir(context, q, publier),
-        child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: verre(rose),
-            child: Row(children: [
-              pastille(rose, Icons.lightbulb_rounded),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('Question du jour', 'Question of the day'), style: TextStyle(color: doux, fontSize: 12)),
-                Text(q, style: st(15, clair)),
-              ])),
-              Icon(Icons.edit_rounded, color: accent),
-            ])));
-  }
 
   Widget apparait(int rang, Widget enfant) => TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -214,4 +170,49 @@ class PageAccueil extends StatelessWidget {
                 ])),
                 Icon(Icons.chevron_right_rounded, color: doux),
               ]))));
+}
+
+class Rebours extends StatefulWidget {
+  const Rebours({super.key});
+  @override
+  State<Rebours> createState() => _Rebours();
+}
+
+class _Rebours extends State<Rebours> {
+  late final Timer minuteur;
+
+  @override
+  void initState() {
+    super.initState();
+    minuteur = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    minuteur.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = DateTime(2027).difference(DateTime.now());
+    if (r.isNegative) return const SizedBox.shrink();
+    Widget bloc(int n, String nom, Color c) => Expanded(
+        child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 4),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: verre(c),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text('$n'.padLeft(2, '0'), style: st(22, c)),
+              Text(nom, style: TextStyle(color: doux, fontSize: 11)),
+            ])));
+    return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: Row(children: [
+          bloc(r.inDays, t('jours', 'days'), bleu),
+          bloc(r.inHours % 24, t('heures', 'hours'), violet),
+          bloc(r.inMinutes % 60, 'min', rose),
+          bloc(r.inSeconds % 60, 'sec', const Color(0xFF00A8C6)),
+        ]));
+  }
 }

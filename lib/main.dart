@@ -45,6 +45,9 @@ ThemeData theme(bool noir) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (d) => Padding(
+      padding: const EdgeInsets.all(12),
+      child: Text('Erreur : ${d.exceptionAsString()}', maxLines: 6, textDirection: TextDirection.ltr, style: const TextStyle(color: Colors.red, fontSize: 12)));
   await ouvrirStock();
   await preparerMessages();
   await Supabase.initialize(url: adresse, publishableKey: cle);
