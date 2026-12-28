@@ -440,6 +440,13 @@ class _PlateauEtat extends State<PagePlateau> {
   void connecter() {
     final c = base.channel('plateau-${widget.code}');
     canal = c;
+    Timer.periodic(const Duration(seconds: 4), (tm) {
+      if (!mounted || canal != c) {
+        tm.cancel();
+      } else if (connecte && (etat['v'] as num) > 0) {
+        envoyer();
+      }
+    });
     final arrivee = DateTime.now().millisecondsSinceEpoch;
     c.onBroadcast(
         event: 'etat',
@@ -1143,9 +1150,10 @@ class _PlateauEtat extends State<PagePlateau> {
       return Stack(children: [
         Column(children: [
           entete,
-          Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 168), child: plateau)),
+          Expanded(child: Padding(padding: const EdgeInsets.fromLTRB(8, 2, 8, 2), child: plateau)),
+          SizedBox(height: bc.maxHeight * 0.34, child: Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 8), child: Align(alignment: Alignment.bottomCenter, child: boite(panneau(context))))),
         ]),
-        Positioned(left: 10, right: 10, bottom: 8, child: boite(panneau(context), maxH: bc.maxHeight * 0.45)),
+        
       ]);
     }));
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'plateau.dart';
 import 'entree_plateau.dart';
 import 'icones.dart';
@@ -253,6 +254,13 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
   void connecter() {
     final c = base.channel('salle-${widget.code}');
     canal = c;
+    Timer.periodic(const Duration(seconds: 4), (tm) {
+      if (!mounted || canal != c) {
+        tm.cancel();
+      } else if (connecte && (etat['v'] as num) > 0) {
+        envoyer();
+      }
+    });
     final arrivee = DateTime.now().millisecondsSinceEpoch;
     c.onBroadcast(
         event: 'etat',
@@ -607,9 +615,18 @@ class _J extends State<PagePartie> with SingleTickerProviderStateMixin {
               ]));
   }
 
+  Widget ecranFixe(List<Widget> enfants) => LayoutBuilder(
+      builder: (_, b) => SizedBox.expand(
+          child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.topCenter,
+              child: SizedBox(
+                  width: b.maxWidth,
+                  child: Padding(padding: const EdgeInsets.all(16), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: enfants))))));
+
   Widget ongletJeu() {
     final x = tour;
-    return ListView(padding: const EdgeInsets.all(16), children: [
+    return ecranFixe([
       Container(
           padding: const EdgeInsets.all(14),
           decoration: verre(),

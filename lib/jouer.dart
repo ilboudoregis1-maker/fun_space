@@ -97,58 +97,57 @@ class _Jx extends State<PageJeux> {
 
   @override
   Widget build(BuildContext context) {
-    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?'), t('À plusieurs', 'Multiplayer'), t('Tour de défis', 'Challenge tour')];
-    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded, Icons.groups_rounded, Icons.emoji_events_rounded];
-    const teintes = [Color(0xFF14B86A), Color(0xFFF0309A), Color(0xFF3B82F6), Color(0xFF9D5CFF), Color(0xFFD9690F), Color(0xFF7B2FFF), Color(0xFFEC4899)];
-    Widget carte(int k) => Expanded(
-        child: Apparait(
-            delai: 70 * k,
-            Presse(
-                onTap: () => ouvrir(k, noms[k]),
-                child: Container(
-                    height: 128,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                        color: surface.withOpacity(0.9),
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: teintes[k].withOpacity(0.45), width: 1.4),
-                        boxShadow: [BoxShadow(color: teintes[k].withOpacity(0.22), blurRadius: 18, offset: const Offset(0, 8))]),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(17), gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [teintes[k], Color.lerp(teintes[k], Colors.white, 0.35)!])),
-                          child: Flotte(Icon(icones[k], color: Colors.white, size: 30))),
-                      const Spacer(),
-                      Text(noms[k], maxLines: 1, overflow: TextOverflow.ellipsis, style: st(16, clair)),
-                    ])))));
-    Widget large(int k, String sous, VoidCallback f) => Apparait(
-        delai: 60,
+    final noms = [t('La roue', 'Wheel'), t('Vérité / Action', 'Truth / Dare'), t('Morpion', 'Tic-tac-toe'), 'Memory', t('Tu préfères ?', 'Would you rather?')];
+    const icones = [Icons.casino_rounded, Icons.theater_comedy_rounded, Icons.grid_3x3_rounded, Icons.style_rounded, Icons.compare_arrows_rounded];
+    const duos = [
+      [Color(0xFF00C9A7), Color(0xFF0072FF)],
+      [Color(0xFFFF5FA2), Color(0xFF8B2CFF)],
+      [Color(0xFF4776E6), Color(0xFF8E54E9)],
+      [Color(0xFFFF9A2E), Color(0xFFFF3D6E)],
+      [Color(0xFF7B2FFF), Color(0xFF00C6FF)],
+    ];
+
+    Widget tuile(int rang, List<Color> c, IconData ic, String nom, String sous, double h, VoidCallback f) => Apparait(
+        delai: 70 * rang,
         Presse(
             onTap: f,
             child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: neon(teintes[k]),
-                child: Row(children: [
-                  Flotte(Icon(icones[k], color: Colors.white, size: 44)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(noms[k], style: st(19, Colors.white)),
-                    Text(sous, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-                  ])),
-                  const Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 40),
+                height: h,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(28),
+                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: c),
+                    boxShadow: [BoxShadow(color: c.last.withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 8))]),
+                child: Stack(children: [
+                  Positioned(right: -18, top: -12, child: Transform.rotate(angle: -0.25, child: Icon(ic, size: h * 0.82, color: Colors.white24))),
+                  Padding(
+                      padding: const EdgeInsets.all(14),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.end, children: [
+                        Icon(ic, color: Colors.white, size: 30),
+                        const Spacer(),
+                        Text(nom, maxLines: 1, overflow: TextOverflow.ellipsis, style: st(18, Colors.white)),
+                        if (sous.isNotEmpty) Text(sous, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+                      ])),
                 ]))));
+
+    Widget jeu(int k) => tuile(k + 2, duos[k], icones[k], noms[k], '', 132, () => ouvrir(k, noms[k]));
+
     return ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 24), children: [
-      large(5, t('En local ou en ligne', 'Local or online'), () => ouvrir(5, noms[5])),
+      tuile(0, const [Color(0xFFFFB300), Color(0xFFEC4899), Color(0xFF6D28D9)], Icons.emoji_events_rounded, t('Tour de Défis', 'Challenge tour'), t('Gagne le tournoi', 'Win the tour'), 170, () => aller(context, const PageEntreePlateau())),
       const SizedBox(height: 14),
-      Row(children: [carte(0), const SizedBox(width: 14), carte(1)]),
+      tuile(1, const [Color(0xFF0B1E6D), Color(0xFF2563EB)], Icons.public_rounded, t('Jouer en ligne', 'Play online'), t('Crée une salle et invite', 'Create a room and invite'), 120, () => aller(context, PagePartie(code: _codeSalle()))),
+      const SizedBox(height: 10),
+      Row(children: [
+        Expanded(child: OutlinedButton.icon(onPressed: rejoindreSalle, icon: const Icon(Icons.login_rounded), label: Text(t('J’ai un code', 'I have a code')))),
+        const SizedBox(width: 10),
+        Expanded(child: OutlinedButton.icon(onPressed: () => lancerLocal(5, ''), icon: const Icon(Icons.phone_android_rounded), label: Text(t('Sur ce tél.', 'This phone')))),
+      ]),
       const SizedBox(height: 14),
-      Row(children: [carte(2), const SizedBox(width: 14), carte(3)]),
+      Row(children: [Expanded(child: jeu(0)), const SizedBox(width: 14), Expanded(child: jeu(1))]),
       const SizedBox(height: 14),
-      Row(children: [carte(4)]),
+      Row(children: [Expanded(child: jeu(2)), const SizedBox(width: 14), Expanded(child: jeu(3))]),
       const SizedBox(height: 14),
-      large(6, t('Gagne le tournoi', 'Win the tour'), () => aller(context, const PageEntreePlateau())),
+      jeu(4),
     ]);
   }
 }
