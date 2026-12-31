@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'stock.dart';
+import 'langue.dart';
+import 'donnees.dart' show pseudo;
 
 /// Surprise plein écran du Nouvel An 2027.
 class Minuit extends StatefulWidget {
