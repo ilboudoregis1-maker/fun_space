@@ -1,3 +1,4 @@
+import 'minuit.dart';
 import 'wow_notif.dart';
 import 'noel.dart';
 import 'messages_locaux.dart' show preparerMessages;
@@ -58,7 +59,7 @@ void main() async {
   base.auth.onAuthStateChange.listen((_) => synchroniser(), onError: (_) {});
   runApp(Noel(child: ValueListenableBuilder<bool>(
       valueListenable: sombre,
-      builder: (_, noir, __) => MaterialApp(builder: (ctx, enfant) => Etincelles(child: enfant ?? const SizedBox()), navigatorKey: cleNav, 
+      builder: (_, noir, __) => MaterialApp(builder: (ctx, enfant) => Minuit(child: Etincelles(child: enfant ?? const SizedBox())), navigatorKey: cleNav, 
           scaffoldMessengerKey: messager,
           debugShowCheckedModeBanner: false,
           scrollBehavior: const MaterialScrollBehavior().copyWith(physics: const BouncingScrollPhysics()),

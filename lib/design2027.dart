@@ -1,3 +1,4 @@
+import 'minuit.dart';
 import 'dart:math' as m;
 import 'package:flutter/material.dart';
 
@@ -24,6 +25,7 @@ class _Carte2027 extends State<Carte2027> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) => GestureDetector(
       onTap: () => boum.forward(from: 0),
+      onLongPress: () => Minuit.apercu.value = true,
       child: AnimatedBuilder(
           animation: Listenable.merge([a, boum]),
           builder: (_, __) {
